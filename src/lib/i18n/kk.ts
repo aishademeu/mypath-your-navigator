@@ -240,6 +240,17 @@ export const kk: Dict = {
     save: "☆ Сақтау",
     addToPlan: "Жоспарға қосу",
     applyGuide: "Өтініш гиді →",
+    availableCount: "Қолжетімді мүмкіндіктер: {n}",
+    emptyHint: "Сүзгілерді тазалап немесе іздеу сұрауын өзгертіп көріңіз.",
+    openRegistration: "Тіркелу шарттары ресми сайтта көрсетілген.",
+    formatPrefix: "Формат",
+    costPrefix: "Құны",
+    sourcePrefix: "Дереккөз",
+    telegramChannel: "Telegram арнасы",
+    openTelegram: "Telegram-да ашу",
+    officialWebsite: "Ресми сайт",
+    saveOpportunity: "Мүмкіндікті сақтау",
+
     demoDataNote: "Үлгі деректер — шынайы мүмкіндіктер жақында шығады.",
   },
   apply: {
