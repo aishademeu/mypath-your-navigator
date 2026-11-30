@@ -277,8 +277,8 @@ function AdminPortalPage() {
                     <th className="p-4">{dict.admin.user}</th>
                     <th className="p-4">{dict.admin.amount}</th>
                     <th className="p-4">{dict.admin.noteReceipt}</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4">Actions</th>
+                    <th className="p-4">{dict.admin.status}</th>
+                    <th className="p-4">{dict.admin.actions}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-navy/5">
