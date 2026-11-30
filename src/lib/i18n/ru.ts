@@ -292,6 +292,7 @@ export const ru: Dict = {
       archived: "В архиве",
     },
     allStatuses: "Все",
+    pastDue: "Просрочено",
     deadline: "Дедлайн",
     tasks: "Задачи",
     addTask: "+ Добавить задачу",
