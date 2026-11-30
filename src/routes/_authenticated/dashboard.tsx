@@ -103,19 +103,15 @@ function Dashboard() {
   });
 
   const nextSteps: string[] = [];
-  if (!done) nextSteps.push("Complete your profile setup");
-  if (savedNotApplied > 0)
-    nextSteps.push(
-      `${savedNotApplied} saved opportunit${savedNotApplied === 1 ? "y" : "ies"} — start an application`,
-    );
-  if (overdueTasks.length > 0)
-    nextSteps.push(
-      `${overdueTasks.length} task${overdueTasks.length === 1 ? "" : "s"} past due date`,
-    );
-  if (missingPortfolioSections.length > 0 && portfolioItemCount < 5)
-    nextSteps.push(`Add ${missingPortfolioSections[0]} to your portfolio`);
-  if (nextSteps.length === 0)
-    nextSteps.push("You're all caught up. Browse opportunities to find your next application.");
+  if (!done) nextSteps.push(dict.dashboard.completeProfile);
+  if (savedNotApplied > 0) nextSteps.push(dict.dashboard.savedNotApplied.replace("{n}", String(savedNotApplied)));
+  if (overdueTasks.length > 0) nextSteps.push(dict.dashboard.tasksOverdue.replace("{n}", String(overdueTasks.length)));
+  if (missingPortfolioSections.length > 0 && portfolioItemCount < 5) {
+    const section = missingPortfolioSections[0] as keyof typeof dict.dashboard.portfolioSections;
+    const sectionLabel = dict.dashboard.portfolioSections[section] ?? missingPortfolioSections[0];
+    nextSteps.push(dict.dashboard.addSectionToPortfolio.replace("{section}", sectionLabel));
+  }
+  if (nextSteps.length === 0) nextSteps.push(dict.dashboard.noNextSteps);
 
   // {dict.dashboard.upcomingDeadlines} from saved opportunities
   const savedOppIds = new Set((applications ?? []).map((a) => a.opportunity_id));
@@ -153,7 +149,7 @@ function Dashboard() {
               to="/onboarding"
               className="rounded-xl border border-navy/15 px-4 py-2 text-sm font-medium hover:bg-navy/5 transition"
             >
-              Complete profile setup →
+              {dict.dashboard.completeProfile} →
             </Link>
           )}
         </div>
@@ -178,13 +174,13 @@ function Dashboard() {
                 to="/opportunities"
                 className="rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-ivory hover:opacity-90"
               >
-                Browse opportunities
+                {dict.dashboard.browseOpportunities}
               </Link>
               <Link
                 to="/my-plan"
                 className="rounded-xl border border-navy/15 px-4 py-2 text-xs font-medium hover:bg-navy/5"
               >
-                My Plan →
+                {dict.dashboard.goToMyPlan}
               </Link>
             </div>
           </div>
@@ -237,13 +233,13 @@ function Dashboard() {
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS_COLORS[app.status] ?? "bg-navy/5 text-navy"}`}
                           >
-                            {STATUS_LABELS[app.status] ?? app.status}
+                            {dict.myPlan.statuses[app.status as keyof typeof dict.myPlan.statuses] ?? app.status}
                           </span>
                         )}
                         <span
                           className={`text-xs font-semibold ${urgent ? "text-destructive" : "text-navy/60"}`}
                         >
-                          {daysLeft <= 0 ? "Today" : daysLeft === 1 ? "1 day" : `${daysLeft} days`}
+                          {daysLeft <= 0 ? dict.dashboard.today : daysLeft === 1 ? dict.dashboard.oneDay : dict.dashboard.days.replace("{n}", String(daysLeft))}
                         </span>
                       </div>
                     </div>
@@ -263,7 +259,7 @@ function Dashboard() {
                 to="/my-plan"
                 className="text-sm font-medium underline text-navy/60 hover:text-navy"
               >
-                View My Plan →
+                {dict.dashboard.goToMyPlan}
               </Link>
             </div>
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -295,7 +291,7 @@ function Dashboard() {
                     </div>
                     {appTasks.length > 0 && (
                       <div className="mt-3 text-xs text-navy/60">
-                        {doneTasks}/{appTasks.length} tasks done
+                        {dict.dashboard.tasksDone.replace("{done}", String(doneTasks)).replace("{total}", String(appTasks.length))}
                         <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-navy/10">
                           <div
                             className="h-full rounded-full bg-growth transition-all"
@@ -305,7 +301,7 @@ function Dashboard() {
                       </div>
                     )}
                     <div className="mt-2 text-xs text-navy/50">
-                      Deadline: {formatDate(opp.deadline, "en")}
+                      {dict.dashboard.deadline}: {formatDate(opp.deadline, lang)}
                     </div>
                   </Link>
                 );
@@ -340,7 +336,7 @@ function Dashboard() {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-navy/5 px-3 py-1 text-[11px] font-medium text-navy/70">
-                      {o.category as Category}
+                      {dict.categories[o.category as Category] ?? o.category}
                     </span>
                     {!eligible && (
                       <span className="text-[10px] font-medium text-destructive/80">
@@ -361,14 +357,14 @@ function Dashboard() {
                 </div>
                 <div className="mt-4 flex gap-2 border-t border-navy/5 pt-4">
                   <div className="flex-1 text-xs text-navy/50 self-center">
-                    Due {formatDate(o.deadline, "en")}
+                    {dict.dashboard.deadline}: {formatDate(o.deadline, lang)}
                   </div>
                   <Link
                     to="/apply-guide/$id"
                     params={{ id: o.id }}
                     className="rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-ivory hover:opacity-90"
                   >
-                    View →
+                    {dict.dashboard.apply}
                   </Link>
                 </div>
               </div>
@@ -386,7 +382,7 @@ function Dashboard() {
                 to="/portfolio"
                 className="text-sm font-medium underline text-navy/60 hover:text-navy"
               >
-                Edit →
+                {dict.dashboard.editArrow}
               </Link>
             </div>
             <div className="mt-3">
@@ -403,7 +399,7 @@ function Dashboard() {
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2.5">
               {Object.entries(portfolioSectionCounts).map(([k, n]) => (
-                <div key={k} className="rounded-xl bg-ivory p-3">
+                <div key={dict.dashboard.portfolioSections[k as keyof typeof dict.dashboard.portfolioSections] ?? k} className="rounded-xl bg-ivory p-3">
                   <div className="text-xs font-semibold uppercase tracking-wider text-navy/50 capitalize">
                     {k}
                   </div>
@@ -429,10 +425,10 @@ function Dashboard() {
                 {dict.dashboard.mentorPromptTitle}
               </div>
               <p className="mt-2 text-sm text-ivory/70 leading-relaxed">
-                Ask about opportunities, applications, or what's missing from your portfolio.
+                {dict.dashboard.mentorCardSub}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                {["What opportunities should I apply to?", "What's missing from my portfolio?"].map(
+                {[dict.dashboard.mentorPromptOpportunities, dict.dashboard.mentorPromptPortfolio].map(
                   (p) => (
                     <Link
                       key={p}
