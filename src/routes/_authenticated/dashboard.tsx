@@ -15,6 +15,7 @@ import { rankOpportunities } from "@/lib/matching";
 import { formatDate } from "@/lib/format";
 import { useOpportunities } from "@/lib/supabase-hooks";
 import { useI18n } from "@/lib/i18n";
+import { OpportunityCover } from "@/components/OpportunityCover";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
@@ -331,8 +332,11 @@ function Dashboard() {
             {recs.slice(0, 6).map(({ opp: o, eligible, reasons }) => (
               <div
                 key={o.id}
-                className="flex flex-col justify-between rounded-2xl border border-navy/10 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg"
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-navy/10 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg"
               >
+                <div className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-2xl">
+                  <OpportunityCover category={o.category} label={dict.categories[o.category as Category] ?? o.category} compact />
+                </div>
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-navy/5 px-3 py-1 text-[11px] font-medium text-navy/70">
