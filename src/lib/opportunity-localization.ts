@@ -178,3 +178,19 @@ export function localizeOpportunities(
 ): Opportunity[] {
   return opportunities.map((opportunity) => localizeOpportunity(opportunity, language));
 }
+
+export function localizeCountry(value: string, language: OpportunityLanguage): string {
+  const normalized = value.trim();
+  if (normalized.toLowerCase() === "kazakhstan") {
+    return language === "ru" ? "Казахстан" : language === "kk" ? "Қазақстан" : "Kazakhstan";
+  }
+  if (/^[A-Z]{2}$/.test(normalized)) {
+    try {
+      const locale = language === "ru" ? "ru-RU" : language === "kk" ? "kk-KZ" : "en";
+      return new Intl.DisplayNames([locale], { type: "region" }).of(normalized) ?? normalized;
+    } catch {
+      return normalized;
+    }
+  }
+  return normalized;
+}
