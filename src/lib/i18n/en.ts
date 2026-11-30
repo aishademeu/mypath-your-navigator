@@ -250,6 +250,17 @@ export const en = {
     save: "☆ Save",
     addToPlan: "Add to My Plan",
     applyGuide: "View details →",
+    availableCount: "{n} opportunities available",
+    emptyHint: "Try clearing a filter or changing your search.",
+    openRegistration: "Registration details are listed on the official website.",
+    formatPrefix: "Format",
+    costPrefix: "Cost",
+    sourcePrefix: "Source",
+    telegramChannel: "Telegram channel",
+    openTelegram: "Open Telegram",
+    officialWebsite: "Official website",
+    saveOpportunity: "Save opportunity",
+
     demoDataNote: "Sample data — real opportunities coming soon.",
   },
   apply: {
