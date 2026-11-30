@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/my-plan")({
       { title: "MyPath — My Plan" },
       {
         name: "description",
-        content: "Track all your applications in one place — from saved to submitted.",
+        content: "{dict.myPlan.sub}",
       },
     ],
   }),
@@ -66,7 +66,7 @@ const STATUS_COLORS: Record<Status, string> = {
 };
 
 function MyPlan() {
-  const { lang } = useI18n();
+  const { lang, dict } = useI18n();
   const { user } = useSession();
   const { data: applications, isLoading } = useApplications(user);
   const { data: allTasks } = useApplicationTasks(user?.id);
@@ -88,12 +88,11 @@ function MyPlan() {
   }, [applications, filterStatus]);
 
   const oppFor = (opportunityId: string) => {
-    const fromLib = opportunityById(opportunityId);
-    if (fromLib) return fromLib;
     const fromDb = (rawOpps ?? []).find(
       (o: any) => String(o.id) === opportunityId || o.id === opportunityId,
     );
-    return fromDb ?? null;
+    if (fromDb) return fromDb;
+    return opportunityById(opportunityId) ?? null;
   };
 
   const tasksFor = (opportunityId: string): ApplicationTaskRow[] =>
@@ -124,9 +123,9 @@ function MyPlan() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-navy/50">
-              My Plan
+              {dict.myPlan.kicker}
             </div>
-            <h1 className="mt-1 font-display text-3xl md:text-4xl">Application Tracker</h1>
+            <h1 className="mt-1 font-display text-3xl md:text-4xl">{dict.myPlan.title}</h1>
             <p className="mt-1.5 text-sm text-navy/60">
               Track all your applications in one place — from saved to submitted.
             </p>
@@ -136,7 +135,7 @@ function MyPlan() {
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-ivory hover:opacity-90"
           >
             <Plus className="h-4 w-4" />
-            Find opportunities
+            {dict.myPlan.addOpportunity}
           </Link>
         </div>
 
@@ -154,7 +153,7 @@ function MyPlan() {
               onClick={() => setFilterStatus(s)}
               className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${filterStatus === s ? "bg-navy text-ivory" : "border border-navy/15 hover:bg-navy/5"}`}
             >
-              {STATUS_LABELS[s]}
+              {dict.myPlan.statuses[s]}
               {counts[s] > 0 && <span className="ml-1 opacity-60">{counts[s]}</span>}
             </button>
           ))}
@@ -164,21 +163,21 @@ function MyPlan() {
         <div className="mt-6 space-y-3">
           {isLoading && (
             <div className="rounded-2xl border border-navy/10 bg-white p-8 text-center text-sm text-navy/50">
-              Loading…
+              {dict.common.loading}
             </div>
           )}
 
           {!isLoading && filtered.length === 0 && (
             <div className="rounded-2xl border border-dashed border-navy/15 p-10 text-center">
-              <div className="text-lg font-semibold text-navy">No applications here yet.</div>
+              <div className="text-lg font-semibold text-navy">{dict.myPlan.noApplications}</div>
               <p className="mt-2 text-sm text-navy/60">
-                Save opportunities from the Opportunities page to track them here.
+                {dict.myPlan.noApplicationsSub}
               </p>
               <Link
                 to="/opportunities"
                 className="mt-5 inline-flex items-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-ivory hover:opacity-90"
               >
-                Browse opportunities →
+                {dict.dashboard.browseOpportunities} →
               </Link>
             </div>
           )}
@@ -207,11 +206,11 @@ function MyPlan() {
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${STATUS_COLORS[app.status as Status] ?? "bg-navy/5 text-navy"}`}
                       >
-                        {STATUS_LABELS[app.status as Status] ?? app.status}
+                        {dict.myPlan.statuses[app.status as Status] ?? app.status}
                       </span>
                       {opp?.category && (
                         <span className="rounded-full bg-navy/5 px-2.5 py-0.5 text-[11px] text-navy/60">
-                          {opp.category as string}
+                          {dict.categories[opp.category as keyof typeof dict.categories] ?? opp.category}
                         </span>
                       )}
                     </div>
@@ -228,14 +227,14 @@ function MyPlan() {
                               : ""
                           }
                         >
-                          Deadline: {formatDate(opp.deadline, "en")}
-                          {daysLeft !== null && daysLeft >= 0 && ` (${daysLeft}d)`}
-                          {daysLeft !== null && daysLeft < 0 && " (past)"}
+                          {dict.myPlan.deadline}: {formatDate(opp.deadline, lang)}
+                          {daysLeft !== null && daysLeft >= 0 && ` (${dict.dashboard.days.replace("{n}", String(daysLeft))})`}
+                          {daysLeft !== null && daysLeft < 0 && ` (${dict.myPlan.pastDue})`}
                         </span>
                       )}
                       {tasks.length > 0 && (
                         <span>
-                          {doneTasks}/{tasks.length} tasks done
+                          {dict.myPlan.tasksComplete.replace("{done}", String(doneTasks)).replace("{total}", String(tasks.length))}
                         </span>
                       )}
                     </div>
@@ -251,7 +250,7 @@ function MyPlan() {
                     {/* Status changer */}
                     <div className="mb-4">
                       <label className="text-xs font-semibold uppercase tracking-wider text-navy/50 block mb-2">
-                        Status
+                        {dict.myPlan.changeStatus}
                       </label>
                       <div className="flex flex-wrap gap-1.5">
                         {ALL_STATUSES.map((s) => (
@@ -275,7 +274,7 @@ function MyPlan() {
                     {/* Tasks */}
                     <div>
                       <label className="text-xs font-semibold uppercase tracking-wider text-navy/50 block mb-2">
-                        Tasks
+                        {dict.myPlan.tasks}
                       </label>
                       <div className="space-y-2">
                         {tasks.map((task) => (
@@ -319,7 +318,7 @@ function MyPlan() {
                       <div className="mt-2 flex gap-2">
                         <input
                           type="text"
-                          placeholder="Add a task… (e.g. Write research essay)"
+                          placeholder={dict.myPlan.taskPlaceholder}
                           value={newTaskText[app.opportunity_id] ?? ""}
                           onChange={(e) =>
                             setNewTaskText((p) => ({ ...p, [app.opportunity_id]: e.target.value }))
@@ -345,7 +344,7 @@ function MyPlan() {
                         rel="noopener noreferrer"
                         className="mt-4 block text-xs font-medium text-navy/70 underline hover:text-navy"
                       >
-                        Official website ↗
+                        {dict.opportunities.officialWebsite} ↗
                       </a>
                     )}
                   </div>
