@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import {
   useSession,
   useProfile,
   useOnboarding,
+  useSaveOnboarding,
   usePortfolio,
   useUpdateProfile,
   useAddPortfolio,
@@ -18,6 +19,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { useI18n, LANGS, type Lang } from "@/lib/i18n";
 import { usePro } from "@/lib/pro";
+import { INTERESTS, OPPORTUNITY_TYPES, GOALS } from "@/lib/onboarding-options";
 import { polishPortfolioFn, generateParentInviteFn } from "@/lib/server-functions";
 
 export const Route = createFileRoute("/_authenticated/profile")({ component: ProfilePage });
@@ -38,6 +40,7 @@ function ProfilePage() {
   const { user } = useSession();
   const { data: profile } = useProfile(user);
   const { data: onboarding } = useOnboarding(user);
+  const savePreferences = useSaveOnboarding(user?.id);
   const { data: portfolio } = usePortfolio(user);
   const { data: saved } = useSavedOpportunities(user);
   const updateProfile = useUpdateProfile(user?.id);
@@ -55,6 +58,23 @@ function ProfilePage() {
   const [generatingCode, setGeneratingCode] = useState(false);
   const [miniBioEdit, setMiniBioEdit] = useState(false);
   const [miniBioDraft, setMiniBioDraft] = useState("");
+  const [editingPreferences, setEditingPreferences] = useState(false);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [selectedOpportunityTypes, setSelectedOpportunityTypes] = useState<string[]>([]);
+  const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
+  const [preferencesNotice, setPreferencesNotice] = useState<string | null>(null);
+  const [preferencesError, setPreferencesError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!onboarding) return;
+    const stored = onboarding.interests ?? [];
+    const storedTypes = stored.filter((value) =>
+      OPPORTUNITY_TYPES.includes(value as (typeof OPPORTUNITY_TYPES)[number]),
+    );
+    setSelectedInterests(stored.filter((value) => !storedTypes.includes(value)));
+    setSelectedOpportunityTypes(storedTypes);
+    setSelectedGoals(onboarding.goals ?? []);
+  }, [onboarding]);
 
   const savedList = useMemo(() => {
     const ids = new Set((saved ?? []).map((s) => s.opportunity_id));
@@ -84,6 +104,38 @@ function ProfilePage() {
   const handleSaveMiniBio = async () => {
     await updateProfile.mutateAsync({ mini_bio: miniBioDraft.trim() });
     setMiniBioEdit(false);
+  };
+
+  const handleSavePreferences = async () => {
+    setPreferencesNotice(null);
+    setPreferencesError(null);
+    try {
+      await savePreferences.mutateAsync({
+        interests: [...new Set([...selectedInterests, ...selectedOpportunityTypes])],
+        strengths: onboarding?.strengths ?? [],
+        problems: onboarding?.problems ?? [],
+        goals: selectedGoals,
+        dream: onboarding?.dream ?? null,
+        experience_level: onboarding?.experience_level ?? null,
+        completed_at: onboarding?.completed_at ?? new Date().toISOString(),
+      });
+      setEditingPreferences(false);
+      setPreferencesNotice(dict.profile.preferencesSaved);
+    } catch {
+      setPreferencesError(dict.profile.preferencesError);
+    }
+  };
+
+  const resetPreferences = () => {
+    const stored = onboarding?.interests ?? [];
+    const storedTypes = stored.filter((value) =>
+      OPPORTUNITY_TYPES.includes(value as (typeof OPPORTUNITY_TYPES)[number]),
+    );
+    setSelectedInterests(stored.filter((value) => !storedTypes.includes(value)));
+    setSelectedOpportunityTypes(storedTypes);
+    setSelectedGoals(onboarding?.goals ?? []);
+    setEditingPreferences(false);
+    setPreferencesError(null);
   };
 
   if (preview) {
