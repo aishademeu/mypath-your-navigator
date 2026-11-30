@@ -181,9 +181,11 @@ function PricingPage() {
                 {dict.pro.activationTitle}
               </h3>
               <p className="mt-2 text-sm text-navy/70 leading-relaxed">
-                {lang === "ru"
-                  ? "Стоимость: 5,000 ₸ / месяц. Переведите 5,000 ₸ на Kaspi (+7 775 229 66 31, Айша Д.) и укажите имя отправителя или номер квитанции ниже. Администратор проверит перевод и активирует Pro."
-                  : "Price: 5,000 KZT / month. Transfer 5,000 KZT to Kaspi (+7 775 229 66 31, Aisha D.) and provide your sender name or receipt note below. An admin will verify and activate your Pro status."}
+                {lang === "kk"
+                  ? "Ай сайынғы құны: 5 000 ₸. Төлем жасау үшін MyPath әкімшісінен Kaspi реквизиттерін алыңыз. Аударымнан кейін жіберушінің атын немесе түбіртек нөмірін төменге енгізіңіз. Әкімші төлемді тексеріп, Pro нұсқасын іске қосады."
+                  : lang === "ru"
+                    ? "Стоимость: 5,000 ₸ / месяц. Переведите 5,000 ₸ на Kaspi и укажите имя отправителя или номер квитанции ниже. Администратор проверит перевод и активирует Pro."
+                    : "Price: 5,000 KZT / month. Follow the payment details provided by MyPath and enter your sender name or receipt note below. An admin will verify and activate your Pro status."}
               </p>
 
               {submittedStatus ? (
