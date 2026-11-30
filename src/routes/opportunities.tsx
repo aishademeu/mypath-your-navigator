@@ -548,10 +548,10 @@ function OpportunitiesPage() {
                 <div className="mt-1 font-display text-xl font-bold text-navy">
                   {active.deadline ? formatDate(active.deadline, lang, { dateStyle: "long" }) : dict.opportunities.noDeadline}
                 </div>
-                {active.deadline && (
+                {active.deadline && daysLeft(active.deadline) !== null && (
                   <div className="mt-1 text-xs font-semibold text-[#C23524]">
                     ⏳{" "}
-                    {daysLeft(active.deadline) !== null && daysLeft(active.deadline)! <= 0
+                    {daysLeft(active.deadline)! <= 0
                       ? dict.opportunities.lastDay
                       : dict.opportunities.daysLeft.replace("{n}", String(daysLeft(active.deadline)))}
                   </div>
