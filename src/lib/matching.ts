@@ -84,6 +84,19 @@ export function matchOpportunity(opp: Opportunity, ctx: ProfileContext): MatchRe
   if (interestHits.length)
     reasons.push(`Aligns with your interest in ${interestHits.slice(0, 2).join(" & ")}`);
 
+  const selectedOpportunityTypes = new Set([
+    "Scholarships",
+    "Competitions",
+    "Research",
+    "Internships",
+    "Summer Programs",
+    "Volunteering",
+    "Hackathons",
+    "Leadership Programs",
+  ]);
+  const categoryHit = selectedOpportunityTypes.has(opp.category) && interests.includes(opp.category);
+  if (categoryHit) reasons.push("Matches your preferred opportunity type");
+
   // problems overlap via keywords
   const problems = ctx.problems ?? [];
   const problemBag = problems.flatMap((p) => FIELD_KEYWORDS[p] ?? []);
@@ -115,13 +128,14 @@ export function matchOpportunity(opp: Opportunity, ctx: ProfileContext): MatchRe
     qualitativeBadge = "Check Eligibility";
   } else if (interestHits.length > 0 && problemHits > 0) {
     qualitativeBadge = "Top Fit";
-  } else if (interestHits.length > 0 || problemHits > 0) {
+  } else if (interestHits.length > 0 || problemHits > 0 || categoryHit) {
     qualitativeBadge = "Recommended";
   }
 
   // Internal rank score only for sorting
   let score = 50;
   score += interestHits.length * 20;
+  score += categoryHit ? 15 : 0;
   score += Math.min(problemHits, 3) * 10;
   if (!eligible) score -= 40;
 
