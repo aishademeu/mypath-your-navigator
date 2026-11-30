@@ -518,6 +518,9 @@ export const kk: Dict = {
     ],
     placeholder: "Тәлімгерден кез келген нәрсені сұра…",
     send: "Жіберу",
+    fallbackName: "досым",
+    promptsTitle: "Pro сұраулары",
+    sendError: "Хабарлама жіберілмеді. Қайталап көр.",
   },
   analyze: {
     kicker: "AI-талдау",
