@@ -662,6 +662,7 @@ export const en = {
     Other: "Other",
   },
   pro: {
+    receiptPlaceholder: "e.g. Kaspi transfer, 19:30",
     priceNote: "Billed monthly. Cancel anytime.",
     ctaTelegram: "Get Pro",
     ctaWhatsapp: "or via WhatsApp",
