@@ -159,7 +159,6 @@ export function localizeOpportunity(
     return {
       ...opportunity,
       category,
-      fields: opportunity.fields.map((field) => localizeOpportunityField(field, language)),
     };
   }
 
@@ -172,7 +171,6 @@ export function localizeOpportunity(
       language,
       opportunity.requirements,
     ),
-    fields: opportunity.fields.map((field) => localizeOpportunityField(field, language)),
     category: (CATEGORY_MAP[record.category ?? ""] ?? category) as Category,
   };
 }
