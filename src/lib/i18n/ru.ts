@@ -127,6 +127,7 @@ export const ru: Dict = {
     errCountry: "Пожалуйста, укажи страну",
     errPhone: "Укажи корректный номер телефона",
     somethingWrong: "Что-то пошло не так.",
+    accountCreated: "Аккаунт создан. Можешь пользоваться MyPath уже сейчас, а email подтвердить позже.",
     errPasswordLetter: "Пароль должен содержать хотя бы одну букву",
     errPasswordNumber: "Пароль должен содержать хотя бы одну цифру",
     errPasswordRequired: "Введи пароль",
