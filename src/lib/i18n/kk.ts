@@ -280,6 +280,7 @@ export const kk: Dict = {
   opportunities: {
     verified: "Тексерілген",
     daysLeft: "{n} күн қалды",
+    noDeadline: "Мерзімі көрсетілмеген",
     lastDay: "Соңғы күн",
     closed: "Жабылды",
     filters: "Сүзгілер",
