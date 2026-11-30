@@ -25,7 +25,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useI18n } from "@/lib/i18n";
-import { localizeCountry } from "@/lib/opportunity-localization";
+import { localizeCountry, localizeOpportunityField } from "@/lib/opportunity-localization";
 
 export const Route = createFileRoute("/opportunities")({
   validateSearch: (search: Record<string, unknown>): { cat?: string; q?: string } => ({
@@ -607,7 +607,7 @@ function OpportunitiesPage() {
                       key={f}
                       className="rounded-full bg-lavender/25 px-2.5 py-0.5 text-[11px] font-semibold text-navy"
                     >
-                      {f}
+                      {localizeOpportunityField(f, lang)}
                     </span>
                   ))}
                 </div>
