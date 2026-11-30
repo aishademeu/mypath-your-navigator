@@ -11,6 +11,7 @@ import {
 } from "@/lib/supabase-hooks";
 import { exportPortfolioPDF } from "@/lib/pdf-export";
 import { Plus, X, Check } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/portfolio")({
   component: PortfolioPage,
@@ -41,6 +42,7 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 function PortfolioPage() {
+  const { dict } = useI18n();
   const { user } = useSession();
   const { data: profile } = usePortfolio(user); // using same hook (returns portfolio rows)
   const add = useAddPortfolioItem(user?.id);
@@ -121,12 +123,11 @@ function PortfolioPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-navy/50">
-              Portfolio
+              {dict.portfolio.kicker}
             </div>
-            <h1 className="mt-1 font-display text-3xl md:text-4xl">Your Portfolio</h1>
+            <h1 className="mt-1 font-display text-3xl md:text-4xl">{dict.portfolio.title}</h1>
             <p className="mt-1.5 text-sm text-navy/60">
-              Document achievements, projects, research, leadership, volunteering, certificates,
-              skills, and awards. Export a clean PDF at any time.
+              {dict.portfolio.sub}
             </p>
           </div>
           <button
@@ -134,7 +135,7 @@ function PortfolioPage() {
             disabled={exporting}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-clay-deep px-5 py-2.5 text-sm font-semibold text-ivory hover:opacity-90 disabled:opacity-60"
           >
-            {exporting ? "Preparing PDF…" : "Export PDF"}
+            {exporting ? dict.portfolio.exportingPDF : dict.portfolio.exportPDF}
           </button>
         </div>
 
@@ -143,16 +144,16 @@ function PortfolioPage() {
           {sections.map(([sectionKey, itemsInSection]) => (
             <section key={sectionKey} className="rounded-2xl border border-navy/10 bg-white p-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl">{SECTION_LABELS[sectionKey] ?? sectionKey}</h2>
+                <h2 className="font-display text-xl">{dict.portfolio.sections[sectionKey as keyof typeof dict.portfolio.sections]?.label ?? sectionKey}</h2>
                 <button
                   onClick={() => startAdd(sectionKey)}
                   className="inline-flex items-center gap-1 rounded-full bg-navy/5 px-2.5 py-1 text-xs font-medium text-navy hover:bg-navy/10"
                 >
-                  <Plus className="h-3 w-3" /> Add
+                  <Plus className="h-3 w-3" /> {dict.portfolio.addItem.replace("+ ", "")}
                 </button>
               </div>
               {itemsInSection.length === 0 ? (
-                <p className="mt-4 text-sm text-navy/50">No items yet. Click ‘Add’ to start.</p>
+                <p className="mt-4 text-sm text-navy/50">{dict.portfolio.emptySection}</p>
               ) : (
                 <ul className="mt-4 space-y-3">
                   {itemsInSection.map((it) => (
@@ -178,7 +179,7 @@ function PortfolioPage() {
                             rel="noopener"
                             className="mt-1 inline-block text-xs underline text-navy/70 hover:text-navy"
                           >
-                            View link ↗
+                            {dict.common.view} ↗
                           </a>
                         )}
                       </div>
@@ -209,36 +210,36 @@ function PortfolioPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
             <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-lg">
               <h3 className="font-display text-xl">
-                {editing === "new" ? "Add" : "Edit"} {SECTION_LABELS[newSection] ?? newSection}
+                {editing === "new" ? dict.common.add : dict.common.edit} {dict.portfolio.sections[newSection as keyof typeof dict.portfolio.sections]?.label ?? newSection}
               </h3>
               <div className="mt-4 space-y-3">
                 <input
-                  placeholder="Title"
+                  placeholder={dict.portfolio.dialogTitle}
                   value={newItem.title}
                   onChange={(e) => setNewItem((p) => ({ ...p, title: e.target.value }))}
                   className="w-full rounded-xl border border-navy/15 px-3 py-2 text-sm"
                 />
                 <input
-                  placeholder="Organization (optional)"
+                  placeholder={dict.portfolio.dialogOrg}
                   value={newItem.organization}
                   onChange={(e) => setNewItem((p) => ({ ...p, organization: e.target.value }))}
                   className="w-full rounded-xl border border-navy/15 px-3 py-2 text-sm"
                 />
                 <input
-                  placeholder="Date (e.g. 2024)"
+                  placeholder={dict.portfolio.dialogDate}
                   value={newItem.date}
                   onChange={(e) => setNewItem((p) => ({ ...p, date: e.target.value }))}
                   className="w-full rounded-xl border border-navy/15 px-3 py-2 text-sm"
                 />
                 <textarea
-                  placeholder="Description"
+                  placeholder={dict.portfolio.dialogDescription}
                   rows={3}
                   value={newItem.description}
                   onChange={(e) => setNewItem((p) => ({ ...p, description: e.target.value }))}
                   className="w-full rounded-xl border border-navy/15 px-3 py-2 text-sm"
                 />
                 <input
-                  placeholder="Link (optional)"
+                  placeholder={dict.portfolio.dialogLink}
                   value={newItem.link}
                   onChange={(e) => setNewItem((p) => ({ ...p, link: e.target.value }))}
                   className="w-full rounded-xl border border-navy/15 px-3 py-2 text-sm"
