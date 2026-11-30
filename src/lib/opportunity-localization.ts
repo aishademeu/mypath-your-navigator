@@ -197,3 +197,62 @@ export function localizeCountry(value: string, language: OpportunityLanguage): s
   }
   return normalized;
 }
+
+export function localizeMatchBadge(value: string, language: OpportunityLanguage): string {
+  const labels: Record<string, Record<OpportunityLanguage, string>> = {
+    Explore: { en: "Explore", ru: "Изучить", kk: "Зерттеу" },
+    "Check Eligibility": { en: "Check eligibility", ru: "Проверь требования", kk: "Талаптарды тексер" },
+    "Top Fit": { en: "Top fit", ru: "Отличное совпадение", kk: "Өте жақсы сәйкестік" },
+    Recommended: { en: "Recommended", ru: "Рекомендуем", kk: "Ұсынылады" },
+  };
+  return labels[value]?.[language] ?? value;
+}
+
+export function localizeMatchReason(value: string, language: OpportunityLanguage): string {
+  const exact: Record<string, Record<OpportunityLanguage, string>> = {
+    "Addresses causes you care about": {
+      en: "Addresses causes you care about",
+      ru: "Связано с темами, которые тебе важны",
+      kk: "Саған маңызды мәселелермен байланысты",
+    },
+    "Strong signal for university applications": {
+      en: "Strong signal for university applications",
+      ru: "Усилит твою заявку в университет",
+      kk: "Университетке өтініміңді күшейтеді",
+    },
+    "Matches your goal to compete": {
+      en: "Matches your goal to compete",
+      ru: "Соответствует твоей цели участвовать в конкурсах",
+      kk: "Байқауларға қатысу мақсатыңа сай",
+    },
+    "Matches your goal to build": {
+      en: "Matches your goal to build",
+      ru: "Поможет воплотить проект в жизнь",
+      kk: "Жоба жасау мақсатыңа сай",
+    },
+    "Includes mentorship": {
+      en: "Includes mentorship",
+      ru: "Предусмотрено наставничество",
+      kk: "Тәлімгерлік қарастырылған",
+    },
+    "Hands-on skill building": {
+      en: "Hands-on skill building",
+      ru: "Практическое развитие навыков",
+      kk: "Дағдыларды тәжірибе арқылы дамыту",
+    },
+    "A broad, high-signal opportunity worth considering": {
+      en: "A broad, high-signal opportunity worth considering",
+      ru: "Перспективная возможность, которую стоит рассмотреть",
+      kk: "Қарастыруға тұрарлық перспективалы мүмкіндік",
+    },
+  };
+  if (value.startsWith("Aligns with your interest in ")) {
+    const interests = value.slice("Aligns with your interest in ".length);
+    return language === "ru"
+      ? `Соответствует твоим интересам: ${interests}`
+      : language === "kk"
+        ? `Қызығушылықтарыңа сай: ${interests}`
+        : value;
+  }
+  return exact[value]?.[language] ?? value;
+}
