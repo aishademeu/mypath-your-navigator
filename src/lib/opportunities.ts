@@ -14,6 +14,8 @@ export type Category =
 
 export type Opportunity = {
   id: string;
+  /** Stable content-catalog key when the database uses a UUID as its primary key. */
+  localizationId?: string;
   title: string;
   org: string;
   category: Category;
