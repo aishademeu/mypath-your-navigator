@@ -2,13 +2,13 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Logo } from "./Logo";
 import { useSession, useProfile } from "@/lib/supabase-hooks";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, LANGS, type Lang } from "@/lib/i18n";
 
 export function Navbar() {
   const navigate = useNavigate();
   const { user } = useSession();
   const { data: profile } = useProfile(user);
-  const { dict } = useI18n();
+  const { dict, lang, setLang } = useI18n();
 
   const firstName = (profile?.name ?? user?.email?.split("@")[0] ?? "").split(" ")[0];
 
@@ -48,6 +48,18 @@ export function Navbar() {
           </nav>
 
           <div className="flex flex-none items-center gap-2">
+            <label className="sr-only" htmlFor="global-language">{dict.profile.languageTitle}</label>
+            <select
+              id="global-language"
+              aria-label={dict.profile.languageTitle}
+              value={lang}
+              onChange={(event) => setLang(event.target.value as Lang)}
+              className="min-h-9 max-w-[112px] rounded-xl border border-input bg-white/80 px-2 text-xs font-semibold text-navy outline-none focus:border-navy"
+            >
+              {LANGS.map((item) => (
+                <option key={item.code} value={item.code}>{item.native}</option>
+              ))}
+            </select>
             {user ? (
               <>
                 <span className="hidden text-sm text-muted-foreground lg:inline">{firstName}</span>
