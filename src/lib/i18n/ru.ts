@@ -659,6 +659,7 @@ export const ru: Dict = {
     Other: "Другое",
   },
   pro: {
+    receiptPlaceholder: "Например: перевод через Kaspi, 19:30",
     priceNote: "Оплата ежемесячно. Отмена в любой момент.",
     ctaTelegram: "Оформить Pro",
     ctaWhatsapp: "или через WhatsApp",
