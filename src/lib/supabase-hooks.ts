@@ -335,10 +335,12 @@ export function useAddChat(userId: string | undefined) {
 
 // ---- Dynamic Opportunities ----
 import { OPPORTUNITIES, type Opportunity, type Category } from "@/lib/opportunities";
+import { localizeOpportunities, type OpportunityLanguage } from "@/lib/opportunity-localization";
 
-export function useOpportunities() {
+export function useOpportunities(language: OpportunityLanguage = "en") {
   return useQuery({
     queryKey: ["opportunities"],
+    select: (opportunities) => localizeOpportunities(opportunities, language),
     queryFn: async () => {
       try {
         const today = new Date().toISOString().split("T")[0];
