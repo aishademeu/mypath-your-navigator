@@ -266,11 +266,7 @@ function ProfilePage() {
             <div className="mt-5 rounded-2xl border border-navy/10 bg-ivory/70 p-4">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-navy/60">
-                  {lang === "ru"
-                    ? "Мини-биография"
-                    : lang === "kk"
-                      ? "Қысқаша мәлімет"
-                      : "Mini Bio"}
+                  {dict.profile.miniBio}
                 </span>
                 {!miniBioEdit && (
                   <button
@@ -325,11 +321,7 @@ function ProfilePage() {
                     profile.mini_bio
                   ) : (
                     <span className="italic text-navy/40">
-                      {lang === "ru"
-                        ? "Напиши коротко о себе. AI Ментор будет использовать это как ориентир."
-                        : lang === "kk"
-                          ? "Өзіңіз туралы қысқаша жазыңыз. AI Тәлімгер осы мәліметті басшылыққа алады."
-                          : "Add a short note about who you are. AI Mentor uses this as real context."}
+                      {dict.profile.miniBioHint}
                     </span>
                   )}
                 </p>
@@ -343,18 +335,10 @@ function ProfilePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg md:text-xl text-navy">
-                {lang === "ru"
-                  ? "Пригласить родителя"
-                  : lang === "kk"
-                    ? "Ата-ананы шақыру"
-                    : "Invite a Parent"}
+                {dict.profile.inviteParent}
               </h2>
               <p className="mt-1 text-xs text-navy/60">
-                {lang === "ru"
-                  ? "Родитель сможет видеть твои цели, общее направление и портфолио. Твои диалоги с AI Ментором остаются строго приватными."
-                  : lang === "kk"
-                    ? "Ата-анаңыз сіздің мақсаттарыңыз бен жетістіктеріңізді көре алады. AI Тәлімгермен жеке диалогтарыңыз құпия қалады."
-                    : "Parents can view high-level milestones and portfolio progress. Your AI Mentor chats remain strictly private."}
+                {dict.profile.inviteParentHint}
               </p>
             </div>
             <div>
