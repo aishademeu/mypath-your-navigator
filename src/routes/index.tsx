@@ -200,7 +200,7 @@ function Landing() {
                     <div className="text-sm font-semibold text-navy">{o.title}</div>
                     <div className="text-xs text-navy/50">{dict.categories[o.category as keyof typeof dict.categories] ?? o.category}</div>
                   </div>
-                  <div className="text-xs text-navy/60">{dict.dashboard.deadline} {formatDate(o.deadline, lang)}</div>
+                  <div className="text-xs text-navy/60">{dict.dashboard.deadline} {o.deadline ? formatDate(o.deadline, lang) : dict.opportunities.noDeadline}</div>
                 </div>
               ))}
             </div>
