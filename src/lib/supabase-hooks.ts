@@ -357,6 +357,7 @@ export function useOpportunities(language: OpportunityLanguage = "en") {
 
         const dbMapped: Opportunity[] = data.map((row: any) => ({
           id: String(row.id),
+          localizationId: typeof row.slug === "string" ? row.slug : undefined,
           title: row.title,
           org: row.org,
           category: (row.category || "Scholarships") as Category,
