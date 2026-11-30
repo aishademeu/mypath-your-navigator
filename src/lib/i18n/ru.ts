@@ -267,7 +267,7 @@ export const ru: Dict = {
     tasksOverdue: "{n} задач требуют внимания",
     portfolioIncomplete: "Портфолио заполнено на {n}%",
     browseOpportunities: "Смотреть возможности",
-  ,
+  },
   opportunities: {
     verified: "Проверено",
     daysLeft: "Осталось {n} дн.",
