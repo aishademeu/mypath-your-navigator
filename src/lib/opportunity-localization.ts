@@ -1,0 +1,79 @@
+import catalog from "../../data/opportunities.json";
+import type { Opportunity, Category } from "@/lib/opportunities";
+
+export type OpportunityLanguage = "en" | "ru" | "kk";
+
+type LocalizedValue = Partial<Record<OpportunityLanguage, string>>;
+type LocalizedList = Partial<Record<OpportunityLanguage, string[]>>;
+
+type CatalogRecord = {
+  id: string;
+  title?: LocalizedValue;
+  description?: LocalizedValue;
+  requirements_checklist?: LocalizedList;
+  category?: string;
+};
+
+const CATEGORY_MAP: Record<string, Category> = {
+  scholarship: "Scholarships",
+  internship: "Internships",
+  research: "Research",
+  fellowship: "Research",
+  competition: "Competitions",
+  hackathon: "Competitions",
+  leadership: "Leadership Programs",
+  exchange: "Leadership Programs",
+  entrepreneurship: "Projects",
+  course: "Projects",
+  summer_school: "Summer Programs",
+  volunteering: "Volunteering",
+};
+
+const byId = new Map((catalog as CatalogRecord[]).map((record) => [record.id, record]));
+
+function localizedText(
+  value: LocalizedValue | undefined,
+  language: OpportunityLanguage,
+  fallback: string,
+): string {
+  return value?.[language]?.trim() || value?.en?.trim() || fallback;
+}
+
+function localizedList(
+  value: LocalizedList | undefined,
+  language: OpportunityLanguage,
+  fallback: string[],
+): string[] {
+  const translated = value?.[language];
+  if (translated?.length) return translated;
+  const english = value?.en;
+  return english?.length ? english : fallback;
+}
+
+/** Applies curated RU/KK/EN copy without changing stable IDs or eligibility data. */
+export function localizeOpportunity(
+  opportunity: Opportunity,
+  language: OpportunityLanguage,
+): Opportunity {
+  const record = byId.get(opportunity.id);
+  if (!record) return opportunity;
+
+  return {
+    ...opportunity,
+    title: localizedText(record.title, language, opportunity.title),
+    description: localizedText(record.description, language, opportunity.description),
+    requirements: localizedList(
+      record.requirements_checklist,
+      language,
+      opportunity.requirements,
+    ),
+    category: (CATEGORY_MAP[record.category ?? ""] ?? opportunity.category) as Category,
+  };
+}
+
+export function localizeOpportunities(
+  opportunities: Opportunity[],
+  language: OpportunityLanguage,
+): Opportunity[] {
+  return opportunities.map((opportunity) => localizeOpportunity(opportunity, language));
+}
