@@ -14,7 +14,7 @@ function ParentPortalPage() {
   const { user } = useSession();
   const { data: profile } = useProfile(user);
   const { data: links, refetch: refetchLinks } = useParentStudentLinks(user?.id);
-  const { dict, lang } = useI18n();
+  const { dict } = useI18n();
 
   const [inviteCode, setInviteCode] = useState("");
   const [linking, setLinking] = useState(false);
@@ -65,7 +65,7 @@ function ParentPortalPage() {
     queryFn: async () => {
       const { data } = await (supabase as any)
         .from("my_path_actions")
-        .select("*")
+        .select("action,why_it_matters,expected_outcome")
         .eq("user_id", activeStudentId)
         .eq("status", "active")
         .maybeSingle();
@@ -79,7 +79,7 @@ function ParentPortalPage() {
     queryFn: async () => {
       const { data } = await (supabase as any)
         .from("career_hypotheses")
-        .select("*")
+        .select("direction_name,why_it_appeared,next_experiment")
         .eq("user_id", activeStudentId)
         .eq("status", "active");
       return data ?? [];
@@ -92,7 +92,7 @@ function ParentPortalPage() {
     queryFn: async () => {
       const { data } = await supabase
         .from("portfolio_items")
-        .select("*")
+        .select("id,section,title,description")
         .eq("user_id", activeStudentId);
       return data ?? [];
     },
@@ -168,7 +168,7 @@ function ParentPortalPage() {
               {/* {dict.parent.studentProfile} Card */}
               <div className="rounded-3xl border border-navy/10 bg-white p-6">
                 <div className="text-xs uppercase tracking-wider text-navy/50 font-semibold">
-                  Student Profile
+                  {dict.parent.studentProfile}
                 </div>
                 <h3 className="mt-2 font-display text-2xl text-navy">
                   {studentProfile?.name || dict.parent.student}
