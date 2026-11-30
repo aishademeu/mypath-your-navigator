@@ -108,7 +108,18 @@ function ApplyGuide() {
   const { dict, lang } = useI18n();
   const opp = useMemo(() => localizeOpportunity(rawOpp, lang), [rawOpp, lang]);
 
-  const steps = useMemo(() => applyGuideFor(opp), [opp]);
+  const steps = useMemo(
+    () =>
+      applyGuideFor(opp).map((step) => {
+        const copy = dict.apply.steps[step.key as keyof typeof dict.apply.steps];
+        return {
+          ...step,
+          title: copy?.title ?? step.title,
+          desc: copy?.description ?? step.desc ?? step.description,
+        };
+      }),
+    [opp, dict],
+  );
   const completedMap = useMemo(() => {
     const m = new Map<string, boolean>();
     (progress ?? []).forEach((p) => m.set(p.step_key, p.completed));
@@ -236,7 +247,7 @@ function ApplyGuide() {
                         <div className={`font-semibold ${done ? "line-through text-navy/50" : ""}`}>
                           {s.title}
                         </div>
-                        <p className="mt-1 text-sm text-navy/70">{s.desc}</p>
+                        <p className="mt-1 text-sm text-navy/70">{s.desc ?? s.description}</p>
                       </div>
                     </div>
                   </div>
