@@ -177,7 +177,7 @@ function MyPlan() {
             const tasks = tasksFor(app.opportunity_id);
             const doneTasks = tasks.filter((t) => t.completed).length;
             const isExpanded = expandedId === app.opportunity_id;
-            const daysLeft = opp
+            const daysLeft = opp?.deadline
               ? Math.ceil((new Date(opp.deadline).getTime() - Date.now()) / 86400000)
               : null;
 
