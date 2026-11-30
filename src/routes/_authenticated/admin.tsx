@@ -26,7 +26,7 @@ function AdminPortalPage() {
   );
   const [ingestText, setIngestText] = useState("");
   const [ingestChannel, setIngestChannel] = useState("edu_strategies");
-  const [ingest{dict.admin.status}, setIngestStatus] = useState<string | null>(null);
+  const [ingestStatus, setIngestStatus] = useState<string | null>(null);
   const [expiring, setExpiring] = useState(false);
 
   // 1. Fetch opportunities for moderation
@@ -57,7 +57,7 @@ function AdminPortalPage() {
   });
 
   // 3. Fetch telegram sources
-  const { data: sources = [], refetch: refetch{dict.admin.source}s } = useQuery({
+  const { data: sources = [], refetch: refetchSources } = useQuery({
     queryKey: ["admin-sources"],
     enabled: profile?.role === "admin",
     queryFn: async () => {
@@ -67,7 +67,7 @@ function AdminPortalPage() {
   });
 
   // 4. Fetch users
-  const { data: users = [], refetch: refetch{dict.admin.user}s } = useQuery({
+  const { data: users = [], refetch: refetchUsers } = useQuery({
     queryKey: ["admin-users"],
     enabled: profile?.role === "admin",
     queryFn: async () => {
@@ -211,8 +211,8 @@ function AdminPortalPage() {
                     <th className="p-4">{dict.admin.titleOrg}</th>
                     <th className="p-4">{dict.admin.category}</th>
                     <th className="p-4">{dict.admin.deadline}</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4">Source</th>
+                    <th className="p-4">{dict.admin.status}</th>
+                    <th className="p-4">{dict.admin.source}</th>
                     <th className="p-4">{dict.admin.actions}</th>
                   </tr>
                 </thead>
@@ -235,7 +235,7 @@ function AdminPortalPage() {
                                 : "bg-destructive/10 text-destructive"
                           }`}
                         >
-                          {o.status}
+                          {dict.admin[o.status === "pending_review" ? "pendingReview" : o.status as keyof typeof dict.admin] ?? o.status}
                         </span>
                       </td>
                       <td className="p-4 text-navy/60">
@@ -274,7 +274,7 @@ function AdminPortalPage() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-ivory text-navy/60 uppercase tracking-wider border-b border-navy/10">
                   <tr>
-                    <th className="p-4">User</th>
+                    <th className="p-4">{dict.admin.user}</th>
                     <th className="p-4">{dict.admin.amount}</th>
                     <th className="p-4">{dict.admin.noteReceipt}</th>
                     <th className="p-4">Status</th>
@@ -289,7 +289,7 @@ function AdminPortalPage() {
                         <div className="text-navy/50">{p.profiles?.email}</div>
                       </td>
                       <td className="p-4 font-mono font-bold text-navy">{p.amount_kzt} ₸</td>
-                      <td className="p-4 max-w-sm text-navy/80">{p.receipt_note || "{dict.admin.noNote}"}</td>
+                      <td className="p-4 max-w-sm text-navy/80">{p.receipt_note || dict.admin.noNote}</td>
                       <td className="p-4">
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
@@ -316,7 +316,7 @@ function AdminPortalPage() {
                               onClick={() => handleVerifyPayment(p.id, "rejected")}
                               className="rounded bg-destructive/10 px-2 py-1 text-[10px] font-semibold text-destructive hover:bg-destructive/20"
                             >
-                              Reject
+                              {dict.admin.reject}
                             </button>
                           </>
                         )}
@@ -342,8 +342,7 @@ function AdminPortalPage() {
             <div className="rounded-3xl border border-navy/10 bg-white p-6 shadow-sm">
               <h3 className="font-display text-lg text-navy">{dict.admin.ingestionTest}</h3>
               <p className="mt-1 text-xs text-navy/60">
-                Paste any raw Telegram channel post. The AI pipeline will classify, extract
-                structured schema, deduplicate, and store into the database.
+                {dict.admin.ingestionDescription}
               </p>
               <form onSubmit={handleIngestTelegram} className="mt-4 space-y-3">
                 <select
@@ -388,7 +387,7 @@ function AdminPortalPage() {
                   >
                     <div>
                       <span className="font-semibold text-navy">@{s.channel_username}</span>
-                      <div className="text-navy/50">{s.title || "{dict.admin.monitoredChannel}"}</div>
+                      <div className="text-navy/50">{s.title || dict.admin.monitoredChannel}</div>
                     </div>
                     <span className="rounded-full bg-growth/20 px-2 py-0.5 text-[10px] font-bold text-growth">
                       {dict.admin.active}
@@ -400,14 +399,14 @@ function AdminPortalPage() {
           </div>
         )}
 
-        {/* Tab 4: User {dict.admin.role}s */}
+        {/* Tab 4: User Roles */}
         {tab === "users" && (
           <div className="mt-6 overflow-x-auto rounded-3xl border border-navy/10 bg-white shadow-sm">
             <table className="w-full text-left text-xs">
               <thead className="bg-ivory text-navy/60 uppercase tracking-wider border-b border-navy/10">
                 <tr>
                   <th className="p-4">{dict.admin.nameEmail}</th>
-                  <th className="p-4">Role</th>
+                  <th className="p-4">{dict.admin.role}</th>
                   <th className="p-4">{dict.admin.countryCity}</th>
                   <th className="p-4">{dict.admin.changeRole}</th>
                 </tr>
@@ -445,7 +444,7 @@ function AdminPortalPage() {
                               : "border border-navy/10 hover:bg-navy/5"
                           }`}
                         >
-                          {r}
+                          {r === "student" ? dict.admin.studentRole : r === "parent" ? dict.admin.parentRole : dict.admin.adminRole}
                         </button>
                       ))}
                     </td>
