@@ -525,6 +525,9 @@ export const en = {
     ],
     placeholder: "Ask your mentor…",
     send: "Send",
+    fallbackName: "friend",
+    promptsTitle: "Pro prompts",
+    sendError: "Your message could not be sent. Please try again.",
   },
   analyze: {
     kicker: "AI Analysis",
