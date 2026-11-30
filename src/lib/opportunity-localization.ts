@@ -247,7 +247,11 @@ export function localizeMatchReason(value: string, language: OpportunityLanguage
     },
   };
   if (value.startsWith("Aligns with your interest in ")) {
-    const interests = value.slice("Aligns with your interest in ".length);
+    const interests = value
+      .slice("Aligns with your interest in ".length)
+      .split(" & ")
+      .map((interest) => localizeOpportunityField(interest, language))
+      .join(language === "ru" ? " и " : language === "kk" ? " және " : " & ");
     return language === "ru"
       ? `Соответствует твоим интересам: ${interests}`
       : language === "kk"
