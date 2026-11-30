@@ -16,7 +16,7 @@ import {
   useToggleSaved,
 } from "@/lib/supabase-hooks";
 import { formatDate } from "@/lib/format";
-import { localizeOpportunity, localizeCountry } from "@/lib/opportunity-localization";
+import { localizeOpportunity, localizeCountry, localizeMatchBadge, localizeMatchReason } from "@/lib/opportunity-localization";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/apply-guide/$id")({
@@ -162,7 +162,7 @@ function ApplyGuide() {
                 {dict.categories[opp.category]}
               </span>
               <span className="rounded-full bg-gradient-to-r from-growth to-lavender px-3 py-1 text-[11px] font-semibold text-navy">
-                {match.qualitativeBadge}
+                {localizeMatchBadge(match.qualitativeBadge, lang)}
               </span>
               {!match.eligible && (
                 <span className="rounded-full bg-destructive/20 px-3 py-1 text-[11px]">
@@ -262,7 +262,7 @@ function ApplyGuide() {
             <h2 className="font-display text-lg">{dict.apply.whyFits}</h2>
             <ul className="mt-2 space-y-1 text-sm text-navy/75">
               {match.reasons.map((r, i) => (
-                <li key={i}>• {r}</li>
+                <li key={i}>• {localizeMatchReason(r, lang)}</li>
               ))}
             </ul>
           </section>
