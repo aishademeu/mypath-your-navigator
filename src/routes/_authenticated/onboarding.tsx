@@ -108,7 +108,7 @@ function Onboarding() {
 
   const finish = async () => {
     await save.mutateAsync({
-      interests: state.interests,
+      interests: [...new Set([...state.interests, ...state.opportunityTypes])],
       problems: [],
       strengths: [],
       goals: state.goals,
