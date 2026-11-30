@@ -117,11 +117,7 @@ function AnalyzePage() {
                 {activeHypotheses.length > 0 ? dict.analyze.currentTitle : dict.analyze.intro}
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-navy/70">
-                {lang === "ru"
-                  ? "AI анализирует твои реальные ответы, находит скрытые противоречия и формулирует гипотезы траектории без пустых процентов."
-                  : lang === "kk"
-                    ? "AI нақты жауаптарыңды талдап, бос пайызсыз негізделген бағыт гипотезаларын жасайды."
-                    : "AI engages with your real statements, detects missing angles, and formulates working hypotheses without generic percentage scores."}
+                {dict.analyze.currentSub}
               </p>
               <button
                 onClick={startAdaptiveInterview}
@@ -135,11 +131,7 @@ function AnalyzePage() {
             {activeHypotheses.length > 0 && (
               <div className="space-y-6">
                 <div className="text-xs font-semibold uppercase tracking-wider text-navy/60">
-                  {lang === "ru"
-                    ? "Сформированные гипотезы:"
-                    : lang === "kk"
-                      ? "Қалыптасқан гипотезалар:"
-                      : "Active Working Hypotheses:"}
+                  {dict.analyze.activeHypotheses}
                 </div>
                 <div className="grid gap-5 md:grid-cols-2">
                   {activeHypotheses.map((h, i) => (
@@ -213,22 +205,14 @@ function AnalyzePage() {
                 />
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-navy/50">
-                    {lang === "ru"
-                      ? "Качественный анализ без тестов с вариантами"
-                      : "Qualitative reasoning without multiple-choice"}
+                    {dict.analyze.qualitativeNote}
                   </span>
                   <button
                     type="submit"
                     disabled={loading || !inputAnswer.trim()}
                     className="min-h-[44px] rounded-full bg-navy px-6 py-2.5 text-sm font-semibold text-ivory shadow transition hover:bg-navy/90 disabled:opacity-50"
                   >
-                    {loading
-                      ? "Analyzing..."
-                      : lang === "ru"
-                        ? "Ответить →"
-                        : lang === "kk"
-                          ? "Жауап беру →"
-                          : "Send Answer →"}
+                    {loading ? dict.analyze.analyzing : dict.analyze.sendAnswer}
                   </button>
                 </div>
               </form>
@@ -242,25 +226,13 @@ function AnalyzePage() {
             <div className="rounded-3xl border border-growth/20 bg-gradient-to-br from-growth/10 via-white to-gold/10 p-6 md:p-8">
               <span className="inline-flex items-center gap-1 rounded-full bg-growth/20 px-3 py-1 text-xs font-bold text-growth">
                 ✓{" "}
-                {lang === "ru"
-                  ? "Анализ завершен"
-                  : lang === "kk"
-                    ? "Талдау аяқталды"
-                    : "Analysis Complete"}
+                {dict.analyze.analysisComplete}
               </span>
               <h2 className="mt-3 font-display text-2xl md:text-3xl text-navy">
-                {lang === "ru"
-                  ? "Твои 3–5 траекторных гипотез"
-                  : lang === "kk"
-                    ? "Сенің 3–5 траекториялық гипотезаң"
-                    : "Your Directional Hypotheses"}
+                {dict.analyze.directionalHypotheses}
               </h2>
               <p className="mt-1 text-sm text-navy/70">
-                {lang === "ru"
-                  ? "Это не окончательный приговор или гарантированная профессия. Это качественные гипотезы, подкрепленные твоими реальными ответами."
-                  : lang === "kk"
-                    ? "Бұл соңғы шешім емес, сенің нақты жауаптарыңа негізделген жұмыс гипотезалары."
-                    : "These are hypotheses to test, not final diagnoses. Each is backed by evidence from your actual responses."}
+                {dict.analyze.doneSub}
               </p>
             </div>
 
@@ -292,13 +264,8 @@ function AnalyzePage() {
   );
 }
 
-function HypothesisCard({
-  hypothesis: h,
-  lang,
-}: {
-  hypothesis: CareerHypothesis | any;
-  lang: string;
-}) {
+function HypothesisCard({ hypothesis: h }: { hypothesis: CareerHypothesis | any }) {
+  const { dict } = useI18n();
   const evidenceList: string[] = Array.isArray(h.evidence)
     ? h.evidence
     : [String(h.evidence || "")];
@@ -310,11 +277,7 @@ function HypothesisCard({
       <div>
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold uppercase tracking-wider text-growth">
-            {lang === "ru"
-              ? "Рабочая гипотеза"
-              : lang === "kk"
-                ? "Жұмыс гипотезасы"
-                : "Working Hypothesis"}
+            {dict.analyze.workingHypothesis}
           </span>
           <span className="rounded-full bg-navy/5 px-2.5 py-0.5 text-[10px] font-semibold text-navy/60">
             {h.status ? dict.analyze[h.status as keyof typeof dict.analyze] ?? h.status : dict.analyze.active}
@@ -329,11 +292,7 @@ function HypothesisCard({
         {evidenceList.length > 0 && (
           <div className="mt-4 rounded-2xl bg-ivory p-3.5">
             <span className="text-[10px] font-bold uppercase tracking-wider text-navy/50">
-              {lang === "ru"
-                ? "Фактические свидетельства:"
-                : lang === "kk"
-                  ? "Нақты дәлелдер:"
-                  : "Evidence from your answers:"}
+              {dict.analyze.evidence}
             </span>
             <ul className="mt-1.5 space-y-1 text-xs text-navy/80">
               {evidenceList.map((e, idx) => (
@@ -347,11 +306,7 @@ function HypothesisCard({
         {unknownsList.length > 0 && (
           <div className="mt-3 rounded-2xl bg-lavender/15 p-3.5 text-xs text-navy/80">
             <span className="text-[10px] font-bold uppercase tracking-wider text-navy/60">
-              {lang === "ru"
-                ? "Что предстоит выяснить:"
-                : lang === "kk"
-                  ? "Әлі анықталмаған жайттар:"
-                  : "What we still don't know:"}
+              {dict.analyze.unknowns}
             </span>
             <p className="mt-1">{unknownsList[0]}</p>
           </div>
@@ -376,11 +331,7 @@ function HypothesisCard({
       {h.next_experiment && (
         <div className="mt-5 border-t border-navy/5 pt-3.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-navy/50">
-            {lang === "ru"
-              ? "Практический эксперимент:"
-              : lang === "kk"
-                ? "Практикалық эксперимент:"
-                : "Next Experiment:"}
+            {dict.analyze.nextExperiment}
           </span>
           <p className="mt-1 text-xs font-medium text-navy">⚡ {h.next_experiment}</p>
         </div>
