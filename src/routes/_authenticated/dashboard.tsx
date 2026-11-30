@@ -14,6 +14,7 @@ import { openOpportunities, type Category } from "@/lib/opportunities";
 import { rankOpportunities } from "@/lib/matching";
 import { formatDate } from "@/lib/format";
 import { useOpportunities } from "@/lib/supabase-hooks";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
@@ -57,13 +58,14 @@ function greeting(name: string): string {
 }
 
 function Dashboard() {
+  const { lang } = useI18n();
   const { user } = useSession();
   const { data: profile } = useProfile(user);
   const { data: onboarding } = useOnboarding(user);
   const { data: portfolio } = usePortfolio(user);
   const { data: applications } = useApplications(user);
   const { data: allTasks } = useApplicationTasks(user?.id);
-  const { data: rawOpps } = useOpportunities();
+  const { data: rawOpps } = useOpportunities(lang);
 
   const firstName = (profile?.name ?? user?.email?.split("@")[0] ?? "there").split(" ")[0];
   const done = !!onboarding?.completed_at;
