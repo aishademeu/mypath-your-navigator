@@ -20,13 +20,14 @@ function MentorPage() {
   const { isPro, openUpgrade } = usePro();
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chat?.length, thinking]);
 
-  const firstName = (profile?.name ?? "friend").split(" ")[0];
+  const firstName = (profile?.name ?? dict.mentor.fallbackName).split(" ")[0];
 
   const send = async (text: string) => {
     if (!text.trim() || thinking) return;
@@ -39,6 +40,7 @@ function MentorPage() {
 
     const userMessage = text.trim();
     setInput("");
+    setSendError(null);
     setThinking(true);
 
     try {
@@ -52,6 +54,7 @@ function MentorPage() {
       await qc.invalidateQueries({ queryKey: ["chat", user?.id] });
     } catch (err) {
       console.error("Mentor call failed:", err);
+      setSendError(dict.mentor.sendError);
     } finally {
       setThinking(false);
     }
@@ -102,7 +105,7 @@ function MentorPage() {
                 </div>
                 <div className="mt-6">
                   <div className="mb-2 flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-navy/50">
-                    <span>Pro prompts</span>
+                    <span>{dict.mentor.promptsTitle}</span>
                     <ProBadge />
                   </div>
                   <div className="flex flex-wrap justify-center gap-2">
@@ -161,6 +164,11 @@ function MentorPage() {
             )}
             <div ref={endRef} />
           </div>
+          {sendError && (
+            <p role="alert" className="border-t border-red-100 bg-red-50 px-5 py-3 text-sm text-red-800">
+              {sendError}
+            </p>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
