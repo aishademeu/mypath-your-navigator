@@ -362,7 +362,7 @@ export function useOpportunities(language: OpportunityLanguage = "en") {
           org: row.org,
           category: (row.category || "Scholarships") as Category,
           description: row.description,
-          deadline: row.deadline || "2026-12-31",
+          deadline: row.deadline || "",
           minAge: row.min_age || undefined,
           maxAge: row.max_age || undefined,
           minGrade: row.min_grade || undefined,
