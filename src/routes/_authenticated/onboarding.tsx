@@ -3,56 +3,9 @@ import { useState } from "react";
 import { Logo } from "@/components/Logo";
 import { useSession, useSaveOnboarding } from "@/lib/supabase-hooks";
 import { useI18n, LANGS, type Lang } from "@/lib/i18n";
+import { INTERESTS, OPPORTUNITY_TYPES, GOALS } from "@/lib/onboarding-options";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: Onboarding });
-
-const INTERESTS = [
-  "Technology",
-  "Science",
-  "Mathematics",
-  "Engineering",
-  "Business",
-  "Entrepreneurship",
-  "Arts",
-  "Design",
-  "Music",
-  "Writing",
-  "Film & Media",
-  "Sports",
-  "Social Impact",
-  "Leadership",
-  "Law",
-  "Psychology",
-  "Healthcare",
-  "Environment",
-  "Education",
-  "History",
-  "Philosophy",
-  "Languages",
-];
-
-const OPPORTUNITY_TYPES = [
-  "Scholarships",
-  "Competitions",
-  "Research",
-  "Internships",
-  "Summer Programs",
-  "Volunteering",
-  "Hackathons",
-  "Leadership Programs",
-  "Courses",
-];
-
-const GOALS = [
-  "Build projects",
-  "Find competitions",
-  "Prepare for universities",
-  "Develop skills",
-  "Get scholarships",
-  "Do research",
-  "Start something of my own",
-  "Build my portfolio",
-];
 
 const STEPS = [
   {
