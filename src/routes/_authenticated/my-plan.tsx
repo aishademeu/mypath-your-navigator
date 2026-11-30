@@ -265,7 +265,7 @@ function MyPlan() {
                                 : "border border-navy/15 bg-white hover:bg-navy/5"
                             }`}
                           >
-                            {STATUS_LABELS[s]}
+                            {dict.myPlan.statuses[s]}
                           </button>
                         ))}
                       </div>
