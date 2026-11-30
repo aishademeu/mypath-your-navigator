@@ -25,7 +25,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useI18n } from "@/lib/i18n";
-import { localizeCountry, localizeOpportunityField } from "@/lib/opportunity-localization";
+import { localizeCountry, localizeOpportunityField, localizeMatchBadge, localizeMatchReason } from "@/lib/opportunity-localization";
 
 export const Route = createFileRoute("/opportunities")({
   validateSearch: (search: Record<string, unknown>): { cat?: string; q?: string } => ({
@@ -76,7 +76,7 @@ const OpportunityCard = memo(function OpportunityCard({
   onView,
   onSave,
 }: CardProps) {
-  const { dict } = useI18n();
+  const { dict, lang } = useI18n();
   const { user } = useSession();
   const addApplication = useAddApplication(user?.id);
   const urgent = days !== null && days <= 7;
@@ -105,7 +105,7 @@ const OpportunityCard = memo(function OpportunityCard({
               </span>
             )}
             <span className="rounded-full bg-gradient-to-r from-growth/20 to-lavender/30 px-3 py-1 text-[11px] font-bold text-navy">
-              {qualitativeBadge}
+              {localizeMatchBadge(qualitativeBadge, lang)}
             </span>
           </div>
         </div>
@@ -129,7 +129,7 @@ const OpportunityCard = memo(function OpportunityCard({
         {/* Why it matches */}
         {reason && (
           <div className="mt-3 rounded-2xl bg-lavender/15 px-3.5 py-2 text-xs text-navy/80 font-medium">
-            💡 {reason}
+            💡 {localizeMatchReason(reason, lang)}
           </div>
         )}
 
