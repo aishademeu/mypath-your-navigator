@@ -117,7 +117,7 @@ function Dashboard() {
   if (nextSteps.length === 0)
     nextSteps.push("You're all caught up. Browse opportunities to find your next application.");
 
-  // Upcoming deadlines from saved opportunities
+  // {dict.dashboard.upcomingDeadlines} from saved opportunities
   const savedOppIds = new Set((applications ?? []).map((a) => a.opportunity_id));
   const upcomingDeadlines = (openOpportunities(rawOpps) ?? [])
     .filter((o) => savedOppIds.has(o.id))
@@ -143,9 +143,9 @@ function Dashboard() {
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-3xl md:text-5xl">{greeting(firstName)}</h1>
+            <h1 className="font-display text-3xl md:text-5xl">{(new Date().getHours() < 12 ? dict.dashboard.welcome : new Date().getHours() < 17 ? dict.dashboard.welcomeAfternoon : dict.dashboard.welcomeEvening).replace("{name}", firstName)}</h1>
             <p className="mt-1.5 text-sm text-navy/60 md:text-base">
-              Here is what needs your attention.
+              {dict.dashboard.todaySub}
             </p>
           </div>
           {!done && (
@@ -163,7 +163,7 @@ function Dashboard() {
           {/* Next Steps */}
           <div className="rounded-2xl border border-navy/10 bg-white p-5 shadow-sm">
             <h2 className="font-semibold text-sm uppercase tracking-wider text-navy/50">
-              Your next steps
+              {dict.dashboard.nextSteps}
             </h2>
             <ul className="mt-4 space-y-2.5">
               {nextSteps.map((step, i) => (
@@ -199,12 +199,12 @@ function Dashboard() {
                 to="/my-plan"
                 className="text-xs font-medium underline text-navy/60 hover:text-navy"
               >
-                View all →
+                {dict.dashboard.viewAll}
               </Link>
             </div>
             {upcomingDeadlines.length === 0 ? (
               <div className="mt-6 text-center py-6">
-                <p className="text-sm text-navy/50">No upcoming deadlines.</p>
+                <p className="text-sm text-navy/50">{dict.dashboard.noDeadlines}</p>
                 <p className="mt-1 text-xs text-navy/40">
                   Save opportunities to track their deadlines here.
                 </p>
@@ -258,7 +258,7 @@ function Dashboard() {
         {inProgressApps.length > 0 && (
           <section className="mt-8">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-xl md:text-2xl">In progress</h2>
+              <h2 className="font-display text-xl md:text-2xl">{dict.dashboard.inProgress}</h2>
               <Link
                 to="/my-plan"
                 className="text-sm font-medium underline text-navy/60 hover:text-navy"
@@ -318,16 +318,16 @@ function Dashboard() {
         <section className="mt-10 md:mt-12">
           <div className="flex items-end justify-between mb-5">
             <div>
-              <h2 className="font-display text-xl md:text-2xl">Recommended opportunities</h2>
+              <h2 className="font-display text-xl md:text-2xl">{dict.dashboard.recommended}</h2>
               <p className="mt-1 text-xs text-navy/60">
-                Based on your grade, location, and interests.
+                {dict.dashboard.recommendationSub}
               </p>
             </div>
             <Link
               to="/opportunities"
               className="text-sm font-medium underline text-navy/60 hover:text-navy"
             >
-              Browse all →
+              {dict.dashboard.browseAll}
             </Link>
           </div>
 
@@ -344,7 +344,7 @@ function Dashboard() {
                     </span>
                     {!eligible && (
                       <span className="text-[10px] font-medium text-destructive/80">
-                        Check eligibility
+                        {dict.dashboard.checkEligibility}
                       </span>
                     )}
                   </div>
@@ -381,7 +381,7 @@ function Dashboard() {
           {/* Portfolio */}
           <div className="rounded-2xl border border-navy/10 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl">Portfolio</h2>
+              <h2 className="font-display text-xl">{dict.dashboard.myPortfolio}</h2>
               <Link
                 to="/portfolio"
                 className="text-sm font-medium underline text-navy/60 hover:text-navy"
@@ -391,7 +391,7 @@ function Dashboard() {
             </div>
             <div className="mt-3">
               <div className="flex items-center justify-between text-xs text-navy/60 mb-1.5">
-                <span>Completeness</span>
+                <span>{dict.dashboard.portfolioProgress}</span>
                 <span className="font-semibold text-navy">{portfolioProgress}%</span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-navy/10">
@@ -415,7 +415,7 @@ function Dashboard() {
               to="/portfolio"
               className="mt-4 block rounded-xl border border-navy/15 px-4 py-2.5 text-center text-sm font-medium hover:bg-navy/5 transition"
             >
-              Go to Portfolio →
+              {dict.dashboard.goToPortfolio}
             </Link>
           </div>
 
@@ -426,7 +426,7 @@ function Dashboard() {
                 AI Mentor
               </div>
               <div className="mt-2 font-display text-xl md:text-2xl">
-                Get help with your next step.
+                {dict.dashboard.mentorPromptTitle}
               </div>
               <p className="mt-2 text-sm text-ivory/70 leading-relaxed">
                 Ask about opportunities, applications, or what's missing from your portfolio.
@@ -450,7 +450,7 @@ function Dashboard() {
                 to="/mentor"
                 className="inline-flex items-center gap-2 rounded-xl bg-ivory px-5 py-2.5 text-sm font-semibold text-navy hover:opacity-90"
               >
-                Open AI Mentor →
+                {dict.dashboard.openMentor}
               </Link>
             </div>
           </div>
