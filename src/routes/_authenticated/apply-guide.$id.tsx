@@ -16,7 +16,7 @@ import {
   useToggleSaved,
 } from "@/lib/supabase-hooks";
 import { formatDate } from "@/lib/format";
-import { localizeOpportunity } from "@/lib/opportunity-localization";
+import { localizeOpportunity, localizeCountry } from "@/lib/opportunity-localization";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/apply-guide/$id")({
@@ -174,7 +174,7 @@ function ApplyGuide() {
               <InfoTile label={dict.apply.region}>
                 {opp.countries === "worldwide" || !opp.countries
                   ? dict.opportunities.worldwide
-                  : (opp.countries as string[]).join(", ")}
+                  : (opp.countries as string[]).map((country) => localizeCountry(country, lang)).join(", ")}
               </InfoTile>
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
