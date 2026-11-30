@@ -660,6 +660,7 @@ export const ru: Dict = {
   },
   pro: {
     receiptPlaceholder: "Например: перевод через Kaspi, 19:30",
+    senderTransferNote: "Имя отправителя / номер перевода",
     paymentSubmitted: "Ваш платёж отправлен на проверку администратором. Статус: В обработке.",
     paymentError: "Не удалось отправить платёж",
     upgradeButton: "Оформить подписку (5 000 ₸)",
