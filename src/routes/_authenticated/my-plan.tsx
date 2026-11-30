@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/my-plan")({
       { title: "MyPath — My Plan" },
       {
         name: "description",
-        content: "{dict.myPlan.sub}",
+        content: "Track applications, deadlines, and tasks in one place.",
       },
     ],
   }),
@@ -44,16 +44,6 @@ const ALL_STATUSES: Status[] = [
   "rejected",
   "archived",
 ];
-
-const STATUS_LABELS: Record<Status, string> = {
-  saved: "Saved",
-  planning: "Planning",
-  in_progress: "In Progress",
-  submitted: "Submitted",
-  accepted: "Accepted",
-  rejected: "Not accepted",
-  archived: "Archived",
-};
 
 const STATUS_COLORS: Record<Status, string> = {
   saved: "bg-navy/8 text-navy",
@@ -127,7 +117,7 @@ function MyPlan() {
             </div>
             <h1 className="mt-1 font-display text-3xl md:text-4xl">{dict.myPlan.title}</h1>
             <p className="mt-1.5 text-sm text-navy/60">
-              Track all your applications in one place — from saved to submitted.
+              {dict.myPlan.sub}
             </p>
           </div>
           <Link
@@ -145,7 +135,7 @@ function MyPlan() {
             onClick={() => setFilterStatus("all")}
             className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${filterStatus === "all" ? "bg-navy text-ivory" : "border border-navy/15 hover:bg-navy/5"}`}
           >
-            All {counts.all > 0 && <span className="ml-1 opacity-60">{counts.all}</span>}
+            {dict.myPlan.allStatuses} {counts.all > 0 && <span className="ml-1 opacity-60">{counts.all}</span>}
           </button>
           {ALL_STATUSES.map((s) => (
             <button
@@ -301,10 +291,11 @@ function MyPlan() {
                             </span>
                             {task.due_date && (
                               <span className="text-xs text-navy/50">
-                                {formatDate(task.due_date, "en")}
+                                {formatDate(task.due_date, lang)}
                               </span>
                             )}
                             <button
+                              aria-label={dict.myPlan.deleteApplication}
                               onClick={() => deleteTask.mutate(task.id)}
                               className="text-navy/30 hover:text-destructive transition"
                             >
@@ -327,6 +318,7 @@ function MyPlan() {
                           className="flex-1 min-h-[40px] rounded-xl border border-navy/15 bg-white px-3.5 py-2 text-sm outline-none focus:border-navy focus:ring-1 focus:ring-clay/30"
                         />
                         <button
+                          aria-label={dict.myPlan.addTask}
                           onClick={() => handleAddTask(app)}
                           disabled={addingTask[app.opportunity_id]}
                           className="min-h-[40px] rounded-xl bg-navy px-3.5 py-2 text-sm font-semibold text-ivory disabled:opacity-50 hover:opacity-90"
