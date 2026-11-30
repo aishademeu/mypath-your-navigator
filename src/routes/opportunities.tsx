@@ -220,7 +220,7 @@ function OpportunitiesPage() {
   const { data: saved } = useSavedOpportunities(user);
   const toggleSaved = useToggleSaved(user?.id);
 
-  const { data: rawOpportunities } = useOpportunities();
+  const { data: rawOpportunities } = useOpportunities(lang);
   // Expired listings drop out automatically: the deadline is compared to today.
   const openList = useMemo(() => openOpportunities(rawOpportunities), [rawOpportunities]);
 
