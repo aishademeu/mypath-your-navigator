@@ -160,6 +160,21 @@ function Landing() {
           </div>
         </div>
 
+        {featuredOpportunities[0] && (
+          <div className="mx-auto mt-8 w-full max-w-sm rotate-1 overflow-hidden rounded-3xl border border-white/70 bg-white shadow-[0_18px_55px_-28px_rgba(11,31,58,.4)] md:hidden">
+            <OpportunityCover
+              category={featuredOpportunities[0].category}
+              label={dict.categories[featuredOpportunities[0].category] ?? featuredOpportunities[0].category}
+              compact
+            />
+            <div className="p-4">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-growth">{dict.landing.sampleOpportunities}</div>
+              <div className="mt-1 font-display text-base leading-snug text-navy">{featuredOpportunities[0].title}</div>
+              <div className="mt-1 text-xs text-navy/55">{featuredOpportunities[0].org}</div>
+            </div>
+          </div>
+        )}
+
         {/* Category pills — visual indicator of what's inside */}
           <div className="mt-10 flex flex-wrap gap-2 md:mt-12">
             {Object.keys(dict.categories).filter((cat) => cat !== "Other").map((cat) => (
