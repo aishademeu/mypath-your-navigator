@@ -100,7 +100,7 @@ function Dashboard() {
   // {dict.dashboard.upcomingDeadlines} from saved opportunities
   const savedOppIds = new Set((applications ?? []).map((a) => a.opportunity_id));
   const upcomingDeadlines = (openOpportunities(rawOpps) ?? [])
-    .filter((o) => savedOppIds.has(o.id))
+    .filter((o) => savedOppIds.has(o.id) && Boolean(o.deadline))
     .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime())
     .slice(0, 5);
 
@@ -285,7 +285,7 @@ function Dashboard() {
                       </div>
                     )}
                     <div className="mt-2 text-xs text-navy/50">
-                      {dict.dashboard.deadline}: {formatDate(opp.deadline, lang)}
+                      {dict.dashboard.deadline}: {opp.deadline ? formatDate(opp.deadline, lang) : dict.opportunities.noDeadline}
                     </div>
                   </Link>
                 );
@@ -344,7 +344,7 @@ function Dashboard() {
                 </div>
                 <div className="mt-4 flex gap-2 border-t border-navy/5 pt-4">
                   <div className="flex-1 text-xs text-navy/50 self-center">
-                    {dict.dashboard.deadline}: {formatDate(o.deadline, lang)}
+                    {dict.dashboard.deadline}: {o.deadline ? formatDate(o.deadline, lang) : dict.opportunities.noDeadline}
                   </div>
                   <Link
                     to="/apply-guide/$id"
