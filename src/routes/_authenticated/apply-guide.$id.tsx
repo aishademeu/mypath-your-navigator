@@ -143,6 +143,9 @@ function ApplyGuide() {
         <div className="relative mt-4 overflow-hidden rounded-[1.75rem] border border-navy/10 bg-gradient-to-br from-navy via-[#1a2e5c] to-[#22417a] p-6 text-ivory md:rounded-[2rem] md:p-8">
           <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-lavender/30 blur-3xl" />
           <div className="relative">
+            <div className="-mx-6 -mt-6 mb-5 overflow-hidden md:-mx-8 md:-mt-8">
+              <OpportunityCover category={opp.category} label={dict.categories[opp.category] ?? opp.category} />
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-white/10 px-3 py-1 text-[11px]">
                 {dict.categories[opp.category]}
