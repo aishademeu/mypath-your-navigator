@@ -181,6 +181,7 @@ export const en = {
       "Apply to a saved opportunity this week",
       "Chat with your AI Mentor for guidance",
     ],
+    recommendationSub: "Based on your grade, location, and interests.",
     recommended: "Recommended opportunities",
     browseAll: "Browse all →",
     match: "{n}% match",
