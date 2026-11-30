@@ -149,7 +149,7 @@ function AnalyzePage() {
             <div className="rounded-3xl border border-navy/10 bg-white p-6 md:p-8 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-lavender/30 px-3 py-1 text-xs font-semibold text-navy">
-                  ✦ {dimension || (lang === "ru" ? "Адаптивный опрос" : "Adaptive Discovery")}
+                  ✦ {dimension || dict.analyze.adaptiveDiscovery}
                 </span>
                 <span className="text-xs text-navy/50">
                   {history.filter((h) => h.role === "user").length + 1} / 3-4
@@ -192,13 +192,7 @@ function AnalyzePage() {
                 <textarea
                   value={inputAnswer}
                   onChange={(e) => setInputAnswer(e.target.value)}
-                  placeholder={
-                    lang === "ru"
-                      ? "Напиши своими словами, без шаблонных фраз. Чем искреннее ответ, тем точнее гипотезы..."
-                      : lang === "kk"
-                        ? "Өз сөзіңмен шынайы жауап бер. Жауап неғұрлым шынайы болса, гипотезалар соғұрлым дәл болады..."
-                        : "Answer honestly in your own words. The more candid you are, the sharper your hypotheses will be..."
-                  }
+                  placeholder={dict.analyze.answerPlaceholder}
                   rows={3}
                   disabled={loading}
                   className="w-full rounded-2xl border border-navy/20 bg-white p-4 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-lavender/30 disabled:opacity-50"
@@ -238,7 +232,7 @@ function AnalyzePage() {
 
             <div className="grid gap-5 md:grid-cols-2">
               {activeHypotheses.map((h, i) => (
-                <HypothesisCard key={h.id || i} hypothesis={h} lang={lang} />
+                <HypothesisCard key={h.id || i} hypothesis={h} />
               ))}
             </div>
 
