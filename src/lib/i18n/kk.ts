@@ -572,6 +572,7 @@ export const kk: Dict = {
     parentAccessSub:
       "Прогресіңізді ата-анаңызбен бөлісіңіз. AI-тәлімгермен сұхбаттарыңыз әрқашан құпия сақталады.",
     generateCode: "Шақыру кодын жасау",
+    createCode: "Код жасау",
     generatingCode: "Жасалуда…",
     inviteCodeLabel: "Бұл кодты ата-анаңызға беріңіз:",
     inviteCodeNote: "Ата-анаңыз MyPath аккаунтын ашып, қосылу үшін осы кодты енгізеді.",
