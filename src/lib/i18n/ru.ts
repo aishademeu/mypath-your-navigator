@@ -242,6 +242,17 @@ export const ru: Dict = {
     save: "☆ Сохранить",
     applyGuide: "Гид по подаче →",
     addToPlan: "Добавить в план",
+    availableCount: "Доступно возможностей: {n}",
+    emptyHint: "Попробуйте сбросить фильтры или изменить поисковый запрос.",
+    openRegistration: "Условия регистрации указаны на официальном сайте.",
+    formatPrefix: "Формат",
+    costPrefix: "Стоимость",
+    sourcePrefix: "Источник",
+    telegramChannel: "Telegram-канал",
+    openTelegram: "Открыть в Telegram",
+    officialWebsite: "Официальный сайт",
+    saveOpportunity: "Сохранить возможность",
+
     demoDataNote: "Пример данных — настоящие возможности скоро появятся.",
   },
   apply: {
