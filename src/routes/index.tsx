@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
   component: Landing,
   head: () => ({
     meta: [
-      { title: "MyPath — {dict.landing.titleA} {dict.landing.titleB} Plan your next step." },
+      { title: "MyPath — Find opportunities. Build your portfolio. Plan your next step." },
       {
         name: "description",
         content:
@@ -83,13 +83,12 @@ function Landing() {
               {dict.landing.badge}
             </div>
             <h1 className="mt-6 font-display text-4xl leading-[1.05] tracking-tight text-navy sm:text-5xl md:text-6xl text-balance">
-              Find opportunities.
+              {dict.landing.titleA}
               <br />
-              <span className="text-clay-deep">Build your portfolio.</span>
+              <span className="text-clay-deep">{dict.landing.titleB}</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-navy/70 md:text-lg">
-              MyPath helps students find scholarships, competitions, research programs, and
-              internships — organize applications, and build a strong portfolio, all in one place.
+              {dict.landing.sub}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
@@ -155,12 +154,12 @@ function Landing() {
               className="relative overflow-hidden rounded-2xl border border-navy/10 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg"
             >
               <div
-                className={`absolute -right-6 -top-6 h-24 w-24 rounded-full ${s.accent} opacity-60`}
+                className={`absolute -right-6 -top-6 h-24 w-24 rounded-full ${["bg-sage", "bg-sand", "bg-lavender/40", "bg-growth/30"][index]} opacity-60`}
               />
               <div className="relative">
                 <div className="font-mono text-xs font-bold text-navy/30">{String(index + 1).padStart(2, "0")}</div>
-                <div className="mt-2 font-display text-xl text-navy">{s.title}</div>
-                <p className="mt-3 text-sm leading-relaxed text-navy/70">{s.body}</p>
+                <div className="mt-2 font-display text-xl text-navy">{s.t}</div>
+                <p className="mt-3 text-sm leading-relaxed text-navy/70">{s.d}</p>
               </div>
             </div>
           ))}
@@ -179,9 +178,7 @@ function Landing() {
                 {dict.landing.whyTitle}
               </h2>
               <p className="mt-4 text-navy/70 leading-relaxed">
-                Every opportunity is real — scholarships, research programs, competitions,
-                internships, summer programs, volunteering, hackathons, leadership programs, and
-                courses. Filter by grade, location, deadline, and cost.
+                {dict.landing.whySub}
               </p>
               <Link
                 to="/opportunities"
@@ -194,21 +191,16 @@ function Landing() {
               <div className="text-xs font-semibold uppercase tracking-wider text-navy/50 mb-3">
                 {dict.landing.sampleOpportunities}
               </div>
-              {[
-                { title: "Lumiere Research Program", cat: "Research", deadline: "Oct 15" },
-                { title: "Google Science Fair", cat: "Competition", deadline: "Nov 1" },
-                { title: "Davis UWC Scholarship", cat: "Scholarship", deadline: "Nov 15" },
-                { title: "MIT PRIMES", cat: "Research", deadline: "Dec 1" },
-              ].map((o) => (
+              {featuredOpportunities.map((o) => (
                 <div
-                  key={o.title}
+                  key={o.id}
                   className="flex items-center justify-between py-2.5 border-b border-navy/8 last:border-0"
                 >
                   <div>
                     <div className="text-sm font-semibold text-navy">{o.title}</div>
-                    <div className="text-xs text-navy/50">{o.cat}</div>
+                    <div className="text-xs text-navy/50">{dict.categories[o.category as keyof typeof dict.categories] ?? o.category}</div>
                   </div>
-                  <div className="text-xs text-navy/60">Due {o.deadline}</div>
+                  <div className="text-xs text-navy/60">{dict.dashboard.deadline} {formatDate(o.deadline, lang)}</div>
                 </div>
               ))}
             </div>
@@ -224,20 +216,7 @@ function Landing() {
               <div className="text-xs font-semibold uppercase tracking-wider text-navy/50 mb-3">
                 {dict.landing.portfolioPreview}
               </div>
-              {[
-                {
-                  section: "Achievements",
-                  title: "1st Place — Regional Math Olympiad",
-                  date: "2024",
-                },
-                { section: "Projects", title: "AI Crop Disease Detector", date: "2024" },
-                {
-                  section: "Leadership",
-                  title: "Model UN President — School Club",
-                  date: "2023–2024",
-                },
-                { section: "Research", title: "Water Quality Analysis Paper", date: "2024" },
-              ].map((item) => (
+              {dict.landing.portfolioExamples.map((item) => (
                 <div key={item.title} className="py-2.5 border-b border-navy/8 last:border-0">
                   <div className="text-xs text-navy/50 uppercase tracking-wider">
                     {item.section}
@@ -264,11 +243,7 @@ function Landing() {
                 professional PDF anytime.
               </p>
               <div className="mt-6 space-y-2 text-sm text-navy/70">
-                {[
-                  "Add, edit, delete, and reorder items",
-                  "Completeness indicator with specific suggestions",
-                  "Export professional PDF — ready for applications",
-                ].map((f) => (
+                {dict.landing.portfolioFeaturePoints.map((f) => (
                   <div key={f} className="flex items-center gap-2">
                     <span className="h-1.5 w-1.5 rounded-full bg-growth flex-none" />
                     {f}
