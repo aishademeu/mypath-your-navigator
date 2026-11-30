@@ -202,13 +202,13 @@ function Dashboard() {
               <div className="mt-6 text-center py-6">
                 <p className="text-sm text-navy/50">{dict.dashboard.noDeadlines}</p>
                 <p className="mt-1 text-xs text-navy/40">
-                  Save opportunities to track their deadlines here.
+                  
                 </p>
                 <Link
                   to="/opportunities"
                   className="mt-4 inline-block rounded-xl border border-navy/15 px-4 py-2 text-xs font-medium hover:bg-navy/5"
                 >
-                  Browse opportunities
+                  {dict.dashboard.browseOpportunities}
                 </Link>
               </div>
             ) : (
@@ -286,7 +286,7 @@ function Dashboard() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold flex-none ${STATUS_COLORS[app.status] ?? ""}`}
                       >
-                        {STATUS_LABELS[app.status] ?? app.status}
+                        {dict.myPlan.statuses[app.status as keyof typeof dict.myPlan.statuses] ?? app.status}
                       </span>
                     </div>
                     {appTasks.length > 0 && (
