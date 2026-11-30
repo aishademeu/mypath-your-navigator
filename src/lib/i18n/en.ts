@@ -579,6 +579,7 @@ export const en = {
     parentAccessSub:
       "Share your progress with a parent or guardian. Your AI Mentor conversations are always private.",
     generateCode: "Generate invite code",
+    createCode: "Create code",
     generatingCode: "Generating…",
     inviteCodeLabel: "Share this code with your parent:",
     inviteCodeNote: "Your parent will create a MyPath account and enter this code to connect.",
