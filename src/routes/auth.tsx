@@ -3,7 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { Logo } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, LANGS, type Lang } from "@/lib/i18n";
 
 type Search = { mode?: "signup" | "login"; role?: "student" | "parent" };
 
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { dict } = useI18n();
+  const { dict, lang, setLang } = useI18n();
   const { mode, role: initialRole } = Route.useSearch();
   const isSignup = mode === "signup";
   const navigate = useNavigate();
@@ -279,6 +279,20 @@ function AuthPage() {
               </Link>
             </div>
 
+            <div className="mb-4 flex justify-end">
+              <label className="sr-only" htmlFor="auth-language">{dict.profile.languageTitle}</label>
+              <select
+                id="auth-language"
+                aria-label={dict.profile.languageTitle}
+                value={lang}
+                onChange={(event) => setLang(event.target.value as Lang)}
+                className="min-h-9 rounded-xl border border-input bg-white px-3 text-xs font-semibold text-navy outline-none focus:border-navy"
+              >
+                {LANGS.map((item) => (
+                  <option key={item.code} value={item.code}>{item.native}</option>
+                ))}
+              </select>
+            </div>
             <h2 className="font-display text-2xl md:text-3xl">
               {isSignup ? dict.auth.signupTitle : dict.auth.loginTitle}
             </h2>
