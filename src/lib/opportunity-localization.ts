@@ -38,6 +38,15 @@ const CATEGORY_MAP: Record<string, Category> = {
 
 const FIELD_LABELS: Record<string, Partial<Record<OpportunityLanguage, string>>> = {
 
+  sustainable_development: { ru: "Устойчивое развитие", kk: "Тұрақты даму" },
+  english_language: { ru: "Английский язык", kk: "Ағылшын тілі" },
+  language_learning: { ru: "Изучение языков", kk: "Тіл үйрену" },
+  networking: { ru: "Профессиональные связи", kk: "Кәсіби байланыстар" },
+  advocacy: { ru: "Адвокация", kk: "Адвокация" },
+  sciences: { ru: "Естественные науки", kk: "Жаратылыстану ғылымдары" },
+  policy: { ru: "Государственная политика", kk: "Мемлекеттік саясат" },
+
+
   academic_preparation: { ru: "Академическая подготовка", kk: "Академиялық дайындық" },
   civic_engagement: { ru: "Гражданское участие", kk: "Азаматтық қатысу" },
   construction: { ru: "Строительство", kk: "Құрылыс" },
