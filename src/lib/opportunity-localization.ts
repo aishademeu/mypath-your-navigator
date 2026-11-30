@@ -8,6 +8,7 @@ type LocalizedList = Partial<Record<OpportunityLanguage, string[]>>;
 
 type CatalogRecord = {
   id: string;
+  organization?: string;
   title?: LocalizedValue;
   description?: LocalizedValue;
   requirements_checklist?: LocalizedList;
@@ -29,7 +30,11 @@ const CATEGORY_MAP: Record<string, Category> = {
   volunteering: "Volunteering",
 };
 
-const byId = new Map((catalog as CatalogRecord[]).map((record) => [record.id, record]));
+const catalogRecords = catalog as CatalogRecord[];
+const byId = new Map(catalogRecords.map((record) => [record.id, record]));
+const byEnglishTitle = new Map(
+  catalogRecords.map((record) => [record.title?.en?.trim().toLowerCase() ?? "", record]),
+);
 
 function localizedText(
   value: LocalizedValue | undefined,
@@ -55,7 +60,8 @@ export function localizeOpportunity(
   opportunity: Opportunity,
   language: OpportunityLanguage,
 ): Opportunity {
-  const record = byId.get(opportunity.id);
+  const record =
+    byId.get(opportunity.id) ?? byEnglishTitle.get(opportunity.title.trim().toLowerCase());
   if (!record) return opportunity;
 
   return {
