@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { useI18n } from "@/lib/i18n";
 import { useSession, useProfile } from "@/lib/supabase-hooks";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -18,13 +19,14 @@ function AdminPortalPage() {
   const qc = useQueryClient();
   const { user } = useSession();
   const { data: profile, isLoading } = useProfile(user);
+  const { dict } = useI18n();
 
   const [tab, setTab] = useState<"opportunities" | "payments" | "telegram" | "users">(
     "opportunities",
   );
   const [ingestText, setIngestText] = useState("");
   const [ingestChannel, setIngestChannel] = useState("edu_strategies");
-  const [ingestStatus, setIngestStatus] = useState<string | null>(null);
+  const [ingest{dict.admin.status}, setIngestStatus] = useState<string | null>(null);
   const [expiring, setExpiring] = useState(false);
 
   // 1. Fetch opportunities for moderation
@@ -55,7 +57,7 @@ function AdminPortalPage() {
   });
 
   // 3. Fetch telegram sources
-  const { data: sources = [], refetch: refetchSources } = useQuery({
+  const { data: sources = [], refetch: refetch{dict.admin.source}s } = useQuery({
     queryKey: ["admin-sources"],
     enabled: profile?.role === "admin",
     queryFn: async () => {
@@ -65,7 +67,7 @@ function AdminPortalPage() {
   });
 
   // 4. Fetch users
-  const { data: users = [], refetch: refetchUsers } = useQuery({
+  const { data: users = [], refetch: refetch{dict.admin.user}s } = useQuery({
     queryKey: ["admin-users"],
     enabled: profile?.role === "admin",
     queryFn: async () => {
@@ -82,7 +84,7 @@ function AdminPortalPage() {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <div className="p-10 text-center">Checking credentials...</div>
+        <div className="p-10 text-center">{dict.admin.loading}</div>
       </div>
     );
   }
@@ -94,9 +96,9 @@ function AdminPortalPage() {
         <Navbar />
         <div className="mx-auto max-w-lg p-10 text-center">
           <div className="text-4xl">🔒</div>
-          <h1 className="mt-4 font-display text-2xl text-navy">Admin Access Required</h1>
+          <h1 className="mt-4 font-display text-2xl text-navy">{dict.admin.accessRequired}</h1>
           <p className="mt-2 text-sm text-navy/60">
-            Your account is not authorized as a platform administrator.
+            {dict.admin.unauthorized}
           </p>
         </div>
       </div>
@@ -124,7 +126,7 @@ function AdminPortalPage() {
   const handleIngestTelegram = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ingestText.trim()) return;
-    setIngestStatus("Processing AI extraction & deduplication...");
+    setIngestStatus(dict.admin.processingIngestion);
     try {
       const res = await (ingestTelegramPostFn as any)({
         data: {
@@ -133,11 +135,11 @@ function AdminPortalPage() {
           text: ingestText,
         },
       });
-      setIngestStatus(`Status: ${res.status}`);
+      setIngestStatus(dict.admin.statusResult.replace("{status}", String(res.status)));
       setIngestText("");
       await refetchOpps();
     } catch (err: any) {
-      setIngestStatus(`Error: ${err.message}`);
+      setIngestStatus(dict.admin.errorResult.replace("{error}", String(err.message)));
     }
   };
 
@@ -145,10 +147,10 @@ function AdminPortalPage() {
     setExpiring(true);
     try {
       const res = await triggerAutoExpirationFn();
-      alert(`Expired ${res?.expiredCount || 0} opportunities past deadline.`);
+      alert(dict.admin.expirationSuccess.replace("{n}", String(res?.expiredCount || 0)));
       await refetchOpps();
     } catch (err: any) {
-      alert("Expiration failed: " + err.message);
+      alert(dict.admin.expirationFailed.replace("{error}", String(err.message)));
     } finally {
       setExpiring(false);
     }
@@ -161,16 +163,16 @@ function AdminPortalPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-navy/10 pb-4">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-growth">
-              Platform Administration
+              {dict.admin.kicker}
             </div>
-            <h1 className="mt-1 font-display text-3xl text-navy">MyPath Command Center</h1>
+            <h1 className="mt-1 font-display text-3xl text-navy">{dict.admin.title}</h1>
           </div>
           <button
             disabled={expiring}
             onClick={handleTriggerExpiration}
             className="rounded-full border border-navy/15 bg-white px-4 py-2 text-xs font-semibold text-navy hover:bg-navy/5 shadow-sm"
           >
-            {expiring ? "Processing..." : "⏰ Trigger Auto-Expiration"}
+            {expiring ? dict.admin.processing : `⏰ ${dict.admin.triggerExpiration}`}
           </button>
         </div>
 
@@ -178,13 +180,13 @@ function AdminPortalPage() {
         <div className="mt-6 flex flex-wrap gap-2 border-b border-navy/5 pb-2">
           {(
             [
-              ["opportunities", `Opportunities (${opps.length})`],
+              ["opportunities", dict.admin.opportunities.replace("{n}", String(opps.length))],
               [
                 "payments",
-                `Manual Subscriptions (${payments.filter((p: any) => p.status === "pending").length} pending)`,
+                dict.admin.payments.replace("{n}", String(payments.filter((p: any) => p.status === "pending").length)),
               ],
-              ["telegram", "Telegram Ingestion"],
-              ["users", "User Roles"],
+              ["telegram", dict.admin.telegram],
+              ["users", dict.admin.users],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -206,12 +208,12 @@ function AdminPortalPage() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-ivory text-navy/60 uppercase tracking-wider border-b border-navy/10">
                   <tr>
-                    <th className="p-4">Title & Org</th>
-                    <th className="p-4">Category</th>
-                    <th className="p-4">Deadline</th>
+                    <th className="p-4">{dict.admin.titleOrg}</th>
+                    <th className="p-4">{dict.admin.category}</th>
+                    <th className="p-4">{dict.admin.deadline}</th>
                     <th className="p-4">Status</th>
                     <th className="p-4">Source</th>
-                    <th className="p-4">Actions</th>
+                    <th className="p-4">{dict.admin.actions}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-navy/5">
@@ -222,7 +224,7 @@ function AdminPortalPage() {
                         <div className="text-navy/50">{o.org}</div>
                       </td>
                       <td className="p-4">{o.category}</td>
-                      <td className="p-4 font-mono">{o.deadline || "Rolling"}</td>
+                      <td className="p-4 font-mono">{o.deadline || dict.admin.rolling}</td>
                       <td className="p-4">
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
@@ -237,7 +239,7 @@ function AdminPortalPage() {
                         </span>
                       </td>
                       <td className="p-4 text-navy/60">
-                        {o.source_channel ? `@${o.source_channel}` : "Manual"}
+                        {o.source_channel ? `@${o.source_channel}` : dict.admin.manual}
                       </td>
                       <td className="p-4 flex gap-1.5">
                         {o.status !== "approved" && (
@@ -245,7 +247,7 @@ function AdminPortalPage() {
                             onClick={() => handleModerateOpp(o.id, "approved")}
                             className="rounded bg-growth/20 px-2 py-1 text-[10px] font-semibold text-growth hover:bg-growth/30"
                           >
-                            Approve
+                            {dict.admin.approve}
                           </button>
                         )}
                         {o.status !== "rejected" && (
@@ -253,7 +255,7 @@ function AdminPortalPage() {
                             onClick={() => handleModerateOpp(o.id, "rejected")}
                             className="rounded bg-destructive/10 px-2 py-1 text-[10px] font-semibold text-destructive hover:bg-destructive/20"
                           >
-                            Reject
+                            {dict.admin.reject}
                           </button>
                         )}
                       </td>
@@ -273,8 +275,8 @@ function AdminPortalPage() {
                 <thead className="bg-ivory text-navy/60 uppercase tracking-wider border-b border-navy/10">
                   <tr>
                     <th className="p-4">User</th>
-                    <th className="p-4">Amount</th>
-                    <th className="p-4">Note / Receipt</th>
+                    <th className="p-4">{dict.admin.amount}</th>
+                    <th className="p-4">{dict.admin.noteReceipt}</th>
                     <th className="p-4">Status</th>
                     <th className="p-4">Actions</th>
                   </tr>
@@ -283,11 +285,11 @@ function AdminPortalPage() {
                   {payments.map((p: any) => (
                     <tr key={p.id}>
                       <td className="p-4">
-                        <div className="font-semibold text-navy">{p.profiles?.name || "User"}</div>
+                        <div className="font-semibold text-navy">{p.profiles?.name || dict.admin.user}</div>
                         <div className="text-navy/50">{p.profiles?.email}</div>
                       </td>
                       <td className="p-4 font-mono font-bold text-navy">{p.amount_kzt} ₸</td>
-                      <td className="p-4 max-w-sm text-navy/80">{p.receipt_note || "No note"}</td>
+                      <td className="p-4 max-w-sm text-navy/80">{p.receipt_note || "{dict.admin.noNote}"}</td>
                       <td className="p-4">
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
@@ -308,7 +310,7 @@ function AdminPortalPage() {
                               onClick={() => handleVerifyPayment(p.id, "approved")}
                               className="rounded bg-growth px-2.5 py-1 text-[10px] font-bold text-ivory hover:opacity-90"
                             >
-                              Approve & Unlock Pro
+                              {dict.admin.approveUnlock}
                             </button>
                             <button
                               onClick={() => handleVerifyPayment(p.id, "rejected")}
@@ -324,7 +326,7 @@ function AdminPortalPage() {
                   {payments.length === 0 && (
                     <tr>
                       <td colSpan={5} className="p-6 text-center text-navy/50 italic">
-                        No manual payment submissions.
+                        {dict.admin.noPayments}
                       </td>
                     </tr>
                   )}
@@ -338,7 +340,7 @@ function AdminPortalPage() {
         {tab === "telegram" && (
           <div className="mt-6 grid gap-6 md:grid-cols-2">
             <div className="rounded-3xl border border-navy/10 bg-white p-6 shadow-sm">
-              <h3 className="font-display text-lg text-navy">Direct Message Ingestion Test</h3>
+              <h3 className="font-display text-lg text-navy">{dict.admin.ingestionTest}</h3>
               <p className="mt-1 text-xs text-navy/60">
                 Paste any raw Telegram channel post. The AI pipeline will classify, extract
                 structured schema, deduplicate, and store into the database.
@@ -357,7 +359,7 @@ function AdminPortalPage() {
                   value={ingestText}
                   onChange={(e) => setIngestText(e.target.value)}
                   rows={6}
-                  placeholder="Paste Telegram post text here..."
+                  placeholder={dict.admin.telegramPlaceholder}
                   className="w-full rounded-xl border border-navy/15 bg-white p-3 text-xs outline-none focus:border-navy font-mono"
                 />
                 <button
@@ -365,7 +367,7 @@ function AdminPortalPage() {
                   disabled={!ingestText.trim()}
                   className="rounded-full bg-navy px-5 py-2 text-xs font-semibold text-ivory hover:bg-navy/90 disabled:opacity-50"
                 >
-                  Ingest & Process
+                  {dict.admin.ingestProcess}
                 </button>
                 {ingestStatus && (
                   <p className="mt-2 text-xs font-semibold text-growth">{ingestStatus}</p>
@@ -374,9 +376,9 @@ function AdminPortalPage() {
             </div>
 
             <div className="rounded-3xl border border-navy/10 bg-white p-6 shadow-sm">
-              <h3 className="font-display text-lg text-navy">Approved Channels</h3>
+              <h3 className="font-display text-lg text-navy">{dict.admin.approvedChannels}</h3>
               <p className="mt-1 text-xs text-navy/60">
-                Telegram channels monitored by background workers & webhook integrations.
+                {dict.admin.channelsDescription}
               </p>
               <div className="mt-4 space-y-2">
                 {sources.map((s: any) => (
@@ -386,10 +388,10 @@ function AdminPortalPage() {
                   >
                     <div>
                       <span className="font-semibold text-navy">@{s.channel_username}</span>
-                      <div className="text-navy/50">{s.title || "Monitored channel"}</div>
+                      <div className="text-navy/50">{s.title || "{dict.admin.monitoredChannel}"}</div>
                     </div>
                     <span className="rounded-full bg-growth/20 px-2 py-0.5 text-[10px] font-bold text-growth">
-                      Active
+                      {dict.admin.active}
                     </span>
                   </div>
                 ))}
@@ -398,28 +400,28 @@ function AdminPortalPage() {
           </div>
         )}
 
-        {/* Tab 4: User Roles */}
+        {/* Tab 4: User {dict.admin.role}s */}
         {tab === "users" && (
           <div className="mt-6 overflow-x-auto rounded-3xl border border-navy/10 bg-white shadow-sm">
             <table className="w-full text-left text-xs">
               <thead className="bg-ivory text-navy/60 uppercase tracking-wider border-b border-navy/10">
                 <tr>
-                  <th className="p-4">Name & Email</th>
+                  <th className="p-4">{dict.admin.nameEmail}</th>
                   <th className="p-4">Role</th>
-                  <th className="p-4">Country / City</th>
-                  <th className="p-4">Change Role</th>
+                  <th className="p-4">{dict.admin.countryCity}</th>
+                  <th className="p-4">{dict.admin.changeRole}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-navy/5">
                 {users.map((u: any) => (
                   <tr key={u.id}>
                     <td className="p-4 font-semibold text-navy">
-                      <div>{u.name || "Unnamed"}</div>
+                      <div>{u.name || dict.admin.unnamed}</div>
                       <div className="text-navy/50 font-normal">{u.email}</div>
                     </td>
                     <td className="p-4">
                       <span className="rounded-full bg-navy/5 px-2.5 py-0.5 text-[11px] font-bold text-navy">
-                        {u.role || "student"}
+                        {dict.admin[(u.role || "student") as keyof typeof dict.admin] ?? u.role ?? dict.admin.student}
                       </span>
                     </td>
                     <td className="p-4 text-navy/60">
