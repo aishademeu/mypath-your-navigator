@@ -124,6 +124,7 @@ export const kk: Dict = {
     errCountry: "Еліңді көрсет",
     errPhone: "Дұрыс телефон нөмірін жаз",
     somethingWrong: "Бір нәрсе дұрыс болмады.",
+    accountCreated: "Аккаунт жасалды. MyPath-ты қазір пайдалана аласың, email-ды кейін растай аласың.",
     errPasswordLetter: "Құпиясөзде кемінде бір әріп болуы керек",
     errPasswordNumber: "Құпиясөзде кемінде бір сан болуы керек",
     errPasswordRequired: "Құпиясөзді енгіз",
