@@ -288,13 +288,7 @@ function ProfilePage() {
                     onChange={(e) => setMiniBioDraft(e.target.value)}
                     maxLength={300}
                     rows={2}
-                    placeholder={
-                      lang === "ru"
-                        ? "1–2 предложения о себе своими словами (например: 'Учусь в 10 классе, интересуюсь робототехникой и мечтаю запустить свой проект')"
-                        : lang === "kk"
-                          ? "Өзіңіз туралы 1-2 сөйлем (мысалы: '10-сынып оқушысымын, робототехникаға қызығамын')"
-                          : "1-2 sentences about yourself in your own words (e.g. '10th grader passionate about robotics and social tech')"
-                    }
+                    placeholder={dict.profile.miniBioPlaceholder}
                     className="w-full rounded-xl border border-navy/20 bg-white p-3 text-sm outline-none focus:border-navy"
                   />
                   <div className="flex items-center justify-between">
@@ -355,13 +349,7 @@ function ProfilePage() {
                   onClick={handleGenerateParentInvite}
                   className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-ivory hover:bg-navy/90"
                 >
-                  {generatingCode
-                    ? dict.profile.generating
-                    : lang === "ru"
-                      ? "Создать код"
-                      : lang === "kk"
-                        ? "Код жасау"
-                        : dict.profile.generateCode}
+                  {generatingCode ? dict.profile.generating : dict.profile.createCode}
                 </button>
               )}
             </div>
