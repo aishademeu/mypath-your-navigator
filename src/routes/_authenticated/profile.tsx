@@ -107,7 +107,7 @@ function ProfilePage() {
             {/* Banner preview */}
             <div className="relative h-48 w-full overflow-hidden bg-gradient-to-r from-navy via-[#1b3565] to-lavender md:h-56">
               {profile.banner_url && (
-                <img src={profile.banner_url} alt="Banner" className="h-full w-full object-cover" />
+                <img src={profile.banner_url} alt={dict.profile.bannerAlt} className="h-full w-full object-cover" />
               )}
             </div>
 
@@ -117,7 +117,7 @@ function ProfilePage() {
                 {profile.avatar_url ? (
                   <img
                     src={profile.avatar_url}
-                    alt="Avatar"
+                    alt={dict.profile.avatarAlt}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -127,7 +127,7 @@ function ProfilePage() {
 
               <div className="mt-4">
                 <h1 className="font-display text-3xl md:text-4xl">
-                  {profile.name ?? "MyPath Student"}
+                  {profile.name ?? dict.profile.defaultName}
                 </h1>
                 <div className="mt-1 text-sm text-navy/60">
                   {profile.country ?? ""} {profile.city ? `· ${profile.city}` : ""} ·{" "}
@@ -194,7 +194,7 @@ function ProfilePage() {
             {profile.banner_url ? (
               <img
                 src={profile.banner_url}
-                alt="Profile Banner"
+                alt={dict.profile.bannerAlt}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -211,7 +211,7 @@ function ProfilePage() {
                   {profile.avatar_url ? (
                     <img
                       src={profile.avatar_url}
-                      alt={profile.name ?? "Avatar"}
+                      alt={profile.name ?? dict.profile.avatarAlt}
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -227,14 +227,14 @@ function ProfilePage() {
                 <span
                   className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${isPro ? "bg-gradient-to-r from-gold to-lavender text-navy" : "bg-navy/5 text-navy/70"}`}
                 >
-                  {isPro ? "✦ Pro Member" : "Free Plan"}
+                  {isPro ? "✦ " + dict.profile.proMember : dict.profile.freePlan}
                 </span>
                 {!isPro && (
                   <Link
                     to="/pricing"
                     className="text-xs font-semibold text-growth underline underline-offset-4"
                   >
-                    Upgrade to Pro
+                    {dict.profile.upgradePro}
                   </Link>
                 )}
               </div>
@@ -360,7 +360,7 @@ function ProfilePage() {
             <div>
               {inviteCode ? (
                 <div className="flex items-center gap-2 rounded-2xl bg-lavender/20 px-4 py-2">
-                  <span className="text-xs text-navy/70">Code:</span>
+                  <span className="text-xs text-navy/70">{dict.profile.code}:</span>
                   <span className="font-mono text-sm font-bold tracking-wider text-navy">
                     {inviteCode}
                   </span>
@@ -372,12 +372,12 @@ function ProfilePage() {
                   className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-ivory hover:bg-navy/90"
                 >
                   {generatingCode
-                    ? "Generating..."
+                    ? dict.profile.generating
                     : lang === "ru"
                       ? "Создать код"
                       : lang === "kk"
                         ? "Код жасау"
-                        : "Generate Invite Code"}
+                        : dict.profile.generateCode}
                 </button>
               )}
             </div>
@@ -399,12 +399,12 @@ function ProfilePage() {
               onSave={(v) => updateProfile.mutate({ country: v })}
             />
             <Editable
-              label="City"
+              label={dict.profile.fields.city}
               value={profile.city ?? ""}
               onSave={(v) => updateProfile.mutate({ city: v })}
             />
             <Editable
-              label="School"
+              label={dict.profile.fields.school}
               value={profile.school ?? ""}
               onSave={(v) => updateProfile.mutate({ school: v })}
             />
@@ -454,7 +454,7 @@ function ProfilePage() {
             <div>
               <h2 className="font-display text-2xl md:text-3xl">{dict.profile.portfolio}</h2>
               <p className="text-xs text-navy/60">
-                Real proof of your capabilities and accomplishments.
+                {dict.profile.portfolioProof}
               </p>
             </div>
           </div>
@@ -693,7 +693,7 @@ function ItemDialog({
             onClick={handleAIPolish}
             className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-gold/30 to-lavender/40 px-3 py-1 text-xs font-semibold text-navy hover:opacity-90 disabled:opacity-40"
           >
-            ✦ {polishing ? "Polishing..." : "AI Polish"}
+            ✦ {polishing ? dict.profile.polishing : dict.profile.aiPolish}
           </button>
         </div>
 
@@ -740,7 +740,7 @@ function ItemDialog({
 
           {missingInfoPrompt && (
             <div className="rounded-xl bg-lavender/20 p-3 text-xs text-navy/80">
-              💡 <b>Tip:</b> {missingInfoPrompt}
+              💡 <b>{dict.profile.tip}:</b> {missingInfoPrompt}
             </div>
           )}
         </div>
