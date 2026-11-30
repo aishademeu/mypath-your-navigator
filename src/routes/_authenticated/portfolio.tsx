@@ -27,20 +27,6 @@ export const Route = createFileRoute("/_authenticated/portfolio")({
   }),
 });
 
-// Map of section keys to user‑friendly titles (matches i18n dict)
-const SECTION_LABELS: Record<string, string> = {
-  achievements: "Achievements",
-  projects: "Projects",
-  research: "Research",
-  leadership: "Leadership",
-  volunteering: "Volunteering",
-  certificates: "Certificates",
-  skills: "Skills",
-  awards: "Awards",
-  about: "About",
-  story: "Story",
-};
-
 function PortfolioPage() {
   const { dict } = useI18n();
   const { user } = useSession();
@@ -141,6 +127,14 @@ function PortfolioPage() {
 
         {/* Sections grid */}
         <div className="mt-8 space-y-8">
+          {sections.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-navy/15 bg-white/70 p-10 text-center">
+              <p className="text-sm text-navy/60">{dict.portfolio.emptyPortfolio}</p>
+              <button onClick={() => startAdd("projects")} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-ivory">
+                <Plus className="h-4 w-4" /> {dict.portfolio.addItem.replace("+ ", "")}
+              </button>
+            </div>
+          )}
           {sections.map(([sectionKey, itemsInSection]) => (
             <section key={sectionKey} className="rounded-2xl border border-navy/10 bg-white p-5">
               <div className="flex items-center justify-between">
@@ -250,13 +244,13 @@ function PortfolioPage() {
                   onClick={() => setEditing(null)}
                   className="rounded-xl border border-navy/15 px-4 py-2 text-sm font-medium hover:bg-navy/5"
                 >
-                  Cancel
+                  {dict.common.cancel}
                 </button>
                 <button
                   onClick={saveItem}
                   className="rounded-xl bg-clay-deep px-4 py-2 text-sm font-semibold text-ivory hover:opacity-90"
                 >
-                  Save
+                  {dict.common.save}
                 </button>
               </div>
             </div>
