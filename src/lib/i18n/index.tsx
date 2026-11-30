@@ -64,7 +64,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         .then(({ data }) => {
           const pref = (data as { preferred_lang?: string } | null)?.preferred_lang as
             Lang | undefined;
-          if (pref && DICTS[pref] && pref !== (window.localStorage.getItem(STORAGE_KEY) as Lang)) {
+          if (pref && DICTS[pref] && !window.localStorage.getItem(STORAGE_KEY)) {
             setLangState(pref);
             window.localStorage.setItem(STORAGE_KEY, pref);
           }
