@@ -658,6 +658,7 @@ export const kk: Dict = {
   },
   pro: {
     receiptPlaceholder: "Мысалы: Kaspi арқылы аударым, 19:30",
+    senderTransferNote: "Жіберушінің аты / аударым нөмірі",
     paymentSubmitted: "Төлеміңіз әкімші тексеруіне жіберілді. Күйі: Күтуде.",
     paymentError: "Төлемді жіберу сәтсіз аяқталды",
     upgradeButton: "Pro жазылымын рәсімдеу (5 000 ₸)",
