@@ -20,7 +20,7 @@ export type Opportunity = {
   org: string;
   category: Category;
   description: string;
-  deadline: string; // ISO YYYY-MM-DD
+  deadline: string; // ISO YYYY-MM-DD; empty when the source has not published a deadline
   minAge?: number;
   maxAge?: number;
   minGrade?: number; // 6-12
@@ -6848,9 +6848,11 @@ export function openOpportunities(
   return sourceList.filter((o) => !o.deadline || o.deadline >= today);
 }
 
-export function daysLeft(deadline: string, now: Date = new Date()): number {
+export function daysLeft(deadline: string, now: Date = new Date()): number | null {
+  if (!deadline) return null;
   const end = Date.parse(`${deadline}T00:00:00Z`);
   const start = Date.parse(`${now.toISOString().slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(end)) return null;
   return Math.round((end - start) / 86400000);
 }
 
