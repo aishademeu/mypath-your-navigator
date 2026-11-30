@@ -48,8 +48,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const stored = window.localStorage.getItem(STORAGE_KEY) as Lang | null;
-    if (stored && DICTS[stored]) setLangState(stored);
-    // Also mirror from profile once signed in
+    if (stored && DICTS[stored]) {
+      setLangState(stored);
+      return;
+    }
+    // Use the saved profile preference only when this browser has no language choice yet.
     supabase.auth.getSession().then(({ data }) => {
       const uid = data.session?.user?.id;
       if (!uid) return;
