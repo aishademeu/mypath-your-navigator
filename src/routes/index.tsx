@@ -268,13 +268,13 @@ function Landing() {
               search={{ mode: "signup" }}
               className="rounded-xl bg-ivory px-6 py-3.5 text-sm font-semibold text-navy transition hover:opacity-90"
             >
-              Create free account
+              {dict.landing.ctaStart}
             </Link>
             <Link
               to="/opportunities"
               className="rounded-xl border border-ivory/25 px-6 py-3.5 text-sm font-semibold text-ivory transition hover:bg-white/10"
             >
-              Browse opportunities
+              {dict.landing.ctaExplore}
             </Link>
           </div>
         </div>
