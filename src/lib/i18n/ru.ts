@@ -520,6 +520,9 @@ export const ru: Dict = {
     ],
     placeholder: "Спроси у ментора что угодно…",
     send: "Отправить",
+    fallbackName: "друг",
+    promptsTitle: "Запросы Pro",
+    sendError: "Не удалось отправить сообщение. Попробуй ещё раз.",
   },
   analyze: {
     kicker: "AI-анализ",
