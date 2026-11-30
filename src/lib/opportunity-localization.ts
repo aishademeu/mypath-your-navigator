@@ -36,6 +36,87 @@ const CATEGORY_MAP: Record<string, Category> = {
   courses: "Projects",
 };
 
+
+const FIELD_LABELS: Record<string, Partial<Record<OpportunityLanguage, string>>> = {
+  ai: { ru: "Искусственный интеллект", kk: "Жасанды интеллект" },
+  algorithms: { ru: "Алгоритмы", kk: "Алгоритмдер" },
+  artificial_intelligence: { ru: "Искусственный интеллект", kk: "Жасанды интеллект" },
+  arts: { ru: "Искусство", kk: "Өнер" },
+  astronomy: { ru: "Астрономия", kk: "Астрономия" },
+  biology: { ru: "Биология", kk: "Биология" },
+  biotechnology: { ru: "Биотехнологии", kk: "Биотехнология" },
+  business: { ru: "Бизнес", kk: "Бизнес" },
+  certificates: { ru: "Сертификаты", kk: "Сертификаттар" },
+  chemistry: { ru: "Химия", kk: "Химия" },
+  civic_education: { ru: "Гражданское образование", kk: "Азаматтық білім" },
+  community_service: { ru: "Общественная деятельность", kk: "Қоғамдық қызмет" },
+  competitive_programming: { ru: "Спортивное программирование", kk: "Спорттық бағдарламалау" },
+  computer_science: { ru: "Информатика", kk: "Информатика" },
+  conservation: { ru: "Охрана природы", kk: "Табиғатты қорғау" },
+  creative: { ru: "Творчество", kk: "Шығармашылық" },
+  culture: { ru: "Культура", kk: "Мәдениет" },
+  cybersecurity: { ru: "Кибербезопасность", kk: "Киберқауіпсіздік" },
+  data_science: { ru: "Наука о данных", kk: "Деректер ғылымы" },
+  debate: { ru: "Дебаты", kk: "Пікірсайыс" },
+  design: { ru: "Дизайн", kk: "Дизайн" },
+  diplomacy: { ru: "Дипломатия", kk: "Дипломатия" },
+  ecology: { ru: "Экология", kk: "Экология" },
+  economics: { ru: "Экономика", kk: "Экономика" },
+  engineering: { ru: "Инженерия", kk: "Инженерия" },
+  entrepreneurship: { ru: "Предпринимательство", kk: "Кәсіпкерлік" },
+  environment: { ru: "Окружающая среда", kk: "Қоршаған орта" },
+  exchange: { ru: "Обменные программы", kk: "Алмасу бағдарламалары" },
+  film: { ru: "Кино", kk: "Кино" },
+  finance: { ru: "Финансы", kk: "Қаржы" },
+  financial_literacy: { ru: "Финансовая грамотность", kk: "Қаржылық сауаттылық" },
+  global_health: { ru: "Глобальное здравоохранение", kk: "Жаһандық денсаулық сақтау" },
+  hackathon: { ru: "Хакатоны", kk: "Хакатондар" },
+  human_rights: { ru: "Права человека", kk: "Адам құқықтары" },
+  humanities: { ru: "Гуманитарные науки", kk: "Гуманитарлық ғылымдар" },
+  innovation: { ru: "Инновации", kk: "Инновациялар" },
+  international_relations: { ru: "Международные отношения", kk: "Халықаралық қатынастар" },
+  investing: { ru: "Инвестиции", kk: "Инвестициялар" },
+  languages: { ru: "Языки", kk: "Тілдер" },
+  leadership: { ru: "Лидерство", kk: "Көшбасшылық" },
+  linguistics: { ru: "Лингвистика", kk: "Лингвистика" },
+  logic: { ru: "Логика", kk: "Логика" },
+  machine_learning: { ru: "Машинное обучение", kk: "Машиналық оқыту" },
+  math: { ru: "Математика", kk: "Математика" },
+  mathematics: { ru: "Математика", kk: "Математика" },
+  media: { ru: "Медиа", kk: "Медиа" },
+  medicine: { ru: "Медицина", kk: "Медицина" },
+  mentorship: { ru: "Наставничество", kk: "Тәлімгерлік" },
+  music: { ru: "Музыка", kk: "Музыка" },
+  physics: { ru: "Физика", kk: "Физика" },
+  programming: { ru: "Программирование", kk: "Бағдарламалау" },
+  public_health: { ru: "Общественное здравоохранение", kk: "Қоғамдық денсаулық сақтау" },
+  public_speaking: { ru: "Публичные выступления", kk: "Көпшілік алдында сөйлеу" },
+  research: { ru: "Исследования", kk: "Зерттеулер" },
+  robotics: { ru: "Робототехника", kk: "Робототехника" },
+  sat_prep: { ru: "Подготовка к SAT", kk: "SAT емтиханына дайындық" },
+  scholarship: { ru: "Стипендии", kk: "Стипендиялар" },
+  science: { ru: "Наука", kk: "Ғылым" },
+  social_entrepreneurship: { ru: "Социальное предпринимательство", kk: "Әлеуметтік кәсіпкерлік" },
+  social_impact: { ru: "Социальное влияние", kk: "Әлеуметтік ықпал" },
+  social_innovation: { ru: "Социальные инновации", kk: "Әлеуметтік инновациялар" },
+  social_sciences: { ru: "Социальные науки", kk: "Әлеуметтік ғылымдар" },
+  stem: { ru: "STEM", kk: "STEM" },
+  sustainability: { ru: "Устойчивое развитие", kk: "Тұрақты даму" },
+  technology: { ru: "Технологии", kk: "Технологиялар" },
+  volunteering: { ru: "Волонтёрство", kk: "Волонтерлік" },
+  water_resources: { ru: "Водные ресурсы", kk: "Су ресурстары" },
+  women_in_tech: { ru: "Женщины в технологиях", kk: "Технологиядағы әйелдер" },
+  writing: { ru: "Письмо и тексты", kk: "Жазу" },
+  youth_participation: { ru: "Участие молодёжи", kk: "Жастардың қатысуы" },
+};
+
+export function localizeOpportunityField(value: string, language: OpportunityLanguage): string {
+  const key = value.trim().toLowerCase().replace(/[ -]+/g, "_");
+  const translated = FIELD_LABELS[key]?.[language];
+  if (translated) return translated;
+  return value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 const catalogRecords = catalog as CatalogRecord[];
 const byId = new Map(catalogRecords.map((record) => [record.id, record]));
 const byEnglishTitle = new Map(
@@ -86,6 +167,7 @@ export function localizeOpportunity(
       language,
       opportunity.requirements,
     ),
+    fields: opportunity.fields.map((field) => localizeOpportunityField(field, language)),
     category: (CATEGORY_MAP[record.category ?? ""] ?? category) as Category,
   };
 }
