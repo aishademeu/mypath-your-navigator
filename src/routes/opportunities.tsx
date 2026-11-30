@@ -25,6 +25,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useI18n } from "@/lib/i18n";
+import { localizeCountry } from "@/lib/opportunity-localization";
 
 export const Route = createFileRoute("/opportunities")({
   validateSearch: (search: Record<string, unknown>): { cat?: string; q?: string } => ({
@@ -389,7 +390,7 @@ function OpportunitiesPage() {
             <option value="">{dict.opportunities.anyCountry}</option>
             {COUNTRIES.map((c) => (
               <option key={c} value={c}>
-                {c}
+                {localizeCountry(c, lang)}
               </option>
             ))}
           </select>
@@ -585,7 +586,7 @@ function OpportunitiesPage() {
                     •{" "}
                     {active.countries === "worldwide" || !active.countries
                       ? dict.opportunities.worldwide
-                      : (active.countries as string[]).join(", ")}
+                      : (active.countries as string[]).map((country) => localizeCountry(country, lang)).join(", ")}
                   </li>
                   {active.format && <li>• {dict.opportunities.formatPrefix}: {formatLabel(active.format)}</li>}
                   {active.cost && <li>• {dict.opportunities.costPrefix}: {costLabel(active.cost)}</li>}
