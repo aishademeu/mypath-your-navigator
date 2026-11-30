@@ -162,7 +162,7 @@ function Onboarding() {
                       : "border-navy/15 bg-white text-navy hover:border-navy/40 hover:bg-navy/5"
                   }`}
                 >
-                  {opt}
+                  {dict.onboarding.optionLabels[opt as keyof typeof dict.onboarding.optionLabels] ?? opt}
                 </button>
               );
             })}
