@@ -12,9 +12,9 @@ import {
   useRemovePortfolio,
   useUpdatePortfolio,
   useSavedOpportunities,
+  useOpportunities,
   type PortfolioRow,
 } from "@/lib/supabase-hooks";
-import { OPPORTUNITIES } from "@/lib/opportunities";
 import { formatDate } from "@/lib/format";
 import { useI18n, LANGS, type Lang } from "@/lib/i18n";
 import { usePro } from "@/lib/pro";
@@ -45,6 +45,7 @@ function ProfilePage() {
   const remove = useRemovePortfolio(user?.id);
   const update = useUpdatePortfolio(user?.id);
   const { dict, lang, setLang } = useI18n();
+  const { data: opportunities } = useOpportunities(lang);
   const { isPro } = usePro();
 
   const [preview, setPreview] = useState(false);
@@ -57,8 +58,8 @@ function ProfilePage() {
 
   const savedList = useMemo(() => {
     const ids = new Set((saved ?? []).map((s) => s.opportunity_id));
-    return OPPORTUNITIES.filter((o) => ids.has(o.id));
-  }, [saved]);
+    return (opportunities ?? []).filter((o) => ids.has(o.id));
+  }, [saved, opportunities]);
 
   if (!profile) {
     return (
