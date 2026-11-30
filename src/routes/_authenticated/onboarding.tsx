@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Logo } from "@/components/Logo";
 import { useSession, useSaveOnboarding } from "@/lib/supabase-hooks";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: Onboarding });
 
@@ -78,6 +79,7 @@ const STEPS = [
 ];
 
 function Onboarding() {
+  const { dict } = useI18n();
   const navigate = useNavigate();
   const { user } = useSession();
   const save = useSaveOnboarding(user?.id);
@@ -90,6 +92,7 @@ function Onboarding() {
   });
 
   const current = STEPS[step];
+  const currentCopy = dict.onboarding.steps[current.key];
   const pct = ((step + 1) / STEPS.length) * 100;
   const selected = state[current.key] ?? [];
 
@@ -125,7 +128,7 @@ function Onboarding() {
         <div className="flex items-center justify-between">
           <Logo className="h-8 w-auto md:h-9" />
           <div className="text-xs font-semibold uppercase tracking-widest text-navy/50">
-            Step {step + 1} of {STEPS.length}
+            {dict.common.step} {step + 1} {dict.common.of} {STEPS.length}
           </div>
         </div>
 
@@ -142,8 +145,8 @@ function Onboarding() {
           key={current.key}
           className="animate-fade-up mt-8 rounded-2xl border border-navy/10 bg-white/90 p-6 shadow-sm backdrop-blur sm:p-8 md:mt-10"
         >
-          <h1 className="font-display text-2xl md:text-4xl text-balance">{current.title}</h1>
-          <p className="mt-2 text-navy/60 text-sm md:text-base">{current.sub}</p>
+          <h1 className="font-display text-2xl md:text-4xl text-balance">{currentCopy.title}</h1>
+          <p className="mt-2 text-navy/60 text-sm md:text-base">{currentCopy.sub}</p>
 
           <div className="mt-6 flex flex-wrap gap-2 md:gap-2.5">
             {current.options.map((opt) => {
@@ -172,7 +175,7 @@ function Onboarding() {
               disabled={step === 0}
               className="min-h-[44px] rounded-xl border border-navy/15 px-5 py-2.5 text-sm font-medium disabled:opacity-40 hover:bg-navy/5 transition"
             >
-              ← Back
+              {dict.common.back}
             </button>
 
             {step < STEPS.length - 1 ? (
@@ -181,7 +184,7 @@ function Onboarding() {
                 onClick={() => setStep((n) => n + 1)}
                 className="min-h-[48px] rounded-xl bg-navy px-8 py-3 text-sm font-semibold text-ivory transition hover:opacity-90"
               >
-                Continue →
+                {dict.common.continue} →
               </button>
             ) : (
               <button
@@ -190,14 +193,14 @@ function Onboarding() {
                 disabled={save.isPending}
                 className="min-h-[48px] rounded-xl bg-clay-deep px-8 py-3 text-sm font-semibold text-ivory transition hover:opacity-90 disabled:opacity-60"
               >
-                {save.isPending ? "Saving…" : "Go to my dashboard →"}
+                {save.isPending ? dict.common.saving : dict.onboarding.finish}
               </button>
             )}
           </div>
 
           {/* Skip option */}
           <p className="mt-4 text-center text-xs text-navy/40">
-            You can skip any step — your selections can be updated in your profile later.
+            {dict.onboarding.skipHint}
           </p>
         </div>
       </div>
