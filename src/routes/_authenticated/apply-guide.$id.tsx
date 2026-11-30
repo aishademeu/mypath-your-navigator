@@ -15,6 +15,7 @@ import {
   useToggleSaved,
 } from "@/lib/supabase-hooks";
 import { formatDate } from "@/lib/format";
+import { localizeOpportunity } from "@/lib/opportunity-localization";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/apply-guide/$id")({
@@ -56,22 +57,24 @@ export const Route = createFileRoute("/_authenticated/apply-guide/$id")({
     if (!opp) throw notFound();
     return { opp };
   },
-  errorComponent: ({ error }: { error: any }) => (
+  errorComponent: ({ error }: { error: any }) => <ApplyGuideError error={error} />,
+  notFoundComponent: () => <NotFoundInner />,
+});
+
+function ApplyGuideError({ error }: { error: any }) {
+  const { dict } = useI18n();
+  return (
     <div className="flex min-h-screen items-center justify-center p-6 text-center">
       <div>
-        <h1 className="font-display text-2xl">Something went off-path</h1>
+        <h1 className="font-display text-2xl">{dict.common.somethingWrong}</h1>
         <p className="mt-2 text-sm text-navy/60">{error?.message || String(error)}</p>
-        <Link
-          to="/opportunities"
-          className="mt-4 inline-block rounded-full bg-navy px-4 py-2 text-sm text-ivory"
-        >
-          Back
+        <Link to="/opportunities" className="mt-4 inline-block rounded-full bg-navy px-4 py-2 text-sm text-ivory">
+          {dict.apply.back}
         </Link>
       </div>
     </div>
-  ),
-  notFoundComponent: () => <NotFoundInner />,
-});
+  );
+}
 
 function NotFoundInner() {
   const { dict } = useI18n();
@@ -92,7 +95,7 @@ function NotFoundInner() {
 
 function ApplyGuide() {
   const { id } = Route.useParams();
-  const { opp } = Route.useLoaderData() as { opp: Opportunity };
+  const { opp: rawOpp } = Route.useLoaderData() as { opp: Opportunity };
   const { user } = useSession();
   const { data: profile } = useProfile(user);
   const { data: onboarding } = useOnboarding(user);
@@ -101,6 +104,7 @@ function ApplyGuide() {
   const { data: saved } = useSavedOpportunities(user);
   const toggleSaved = useToggleSaved(user?.id);
   const { dict, lang } = useI18n();
+  const opp = useMemo(() => localizeOpportunity(rawOpp, lang), [rawOpp, lang]);
 
   const steps = useMemo(() => applyGuideFor(opp), [opp]);
   const completedMap = useMemo(() => {
