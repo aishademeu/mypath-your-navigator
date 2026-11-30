@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { memo, useCallback, useMemo, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { OpportunityCover } from "@/components/OpportunityCover";
 import {
   CATEGORIES,
   COUNTRIES,
@@ -84,7 +85,10 @@ const OpportunityCard = memo(function OpportunityCard({
       : dict.opportunities.daysLeft.replace("{n}", String(days));
 
   return (
-    <div className="group relative flex flex-col justify-between rounded-3xl border border-navy/10 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-navy/25 hover:shadow-xl md:p-6">
+    <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-navy/10 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-navy/25 hover:shadow-xl md:p-6">
+      <div className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-3xl md:-mx-6 md:-mt-6">
+        <OpportunityCover category={o.category} label={dict.categories[o.category as Category] ?? o.category} />
+      </div>
       <div>
         {/* Top Header: Category & Fit */}
         <div className="flex items-center justify-between gap-2">
