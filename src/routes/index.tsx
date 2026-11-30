@@ -130,7 +130,7 @@ function Landing() {
                 search={{ cat }}
                 className="rounded-xl border border-navy/10 bg-white/70 px-3.5 py-1.5 text-sm font-medium text-navy/80 transition hover:bg-white hover:border-navy/25"
               >
-                {cat}
+                {dict.categories[cat as keyof typeof dict.categories] ?? cat}
               </Link>
             ))}
           </div>
@@ -232,15 +232,13 @@ function Landing() {
             </div>
             <div>
               <div className="text-xs font-semibold uppercase tracking-widest text-navy/50">
-                Portfolio
+                {dict.portfolio.kicker}
               </div>
               <h2 className="mt-2 font-display text-2xl md:text-3xl">
                 {dict.landing.portfolioFeatureTitle}
               </h2>
               <p className="mt-4 text-navy/70 leading-relaxed">
-                Add achievements, projects, research, leadership, volunteering, certificates, and
-                skills. See your portfolio completeness and what's missing. Export a clean,
-                professional PDF anytime.
+                {dict.landing.portfolioFeatureSub}
               </p>
               <div className="mt-6 space-y-2 text-sm text-navy/70">
                 {dict.landing.portfolioFeaturePoints.map((f) => (
