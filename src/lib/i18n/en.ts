@@ -300,6 +300,7 @@ export const en = {
       archived: "Archived",
     },
     allStatuses: "All",
+    pastDue: "Past due",
     deadline: "Deadline",
     tasks: "Tasks",
     addTask: "+ Add task",
