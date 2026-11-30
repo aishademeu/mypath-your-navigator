@@ -42,18 +42,14 @@ function PricingPage() {
       const res = await (submitPaymentFn as any)({ data: { note: receiptNote.trim() } });
       if (res?.success) {
         setSubmittedStatus(
-          lang === "ru"
-            ? "Ваш платёж отправлен на проверку администратором. Статус: В обработке."
-            : lang === "kk"
-              ? "Төлеміңіз әкімші тексеруіне жіберілді. Мәртебесі: Тексерілуде."
-              : "Your payment has been submitted for administrator verification. Status: Pending.",
+          dict.pro.paymentSubmitted,
         );
         setReceiptNote("");
       } else {
-        setSubmittedStatus("Error: " + (res?.error || "Submission failed"));
+        setSubmittedStatus(dict.pro.paymentError + ": " + (res?.error || dict.pro.submitFailed));
       }
     } catch (err: any) {
-      setSubmittedStatus("Error: " + err.message);
+      setSubmittedStatus(dict.pro.paymentError + ": " + err.message);
     } finally {
       setSubmitting(false);
     }
@@ -157,15 +153,11 @@ function PricingPage() {
                         }}
                         className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-gradient-to-r from-gold to-lavender px-6 py-3 text-sm font-bold text-navy shadow-lg transition hover:opacity-95"
                       >
-                        {lang === "ru"
-                          ? "Оформить подписку (5,000 ₸)"
-                          : "Upgrade to Pro (5,000 KZT)"}{" "}
+                        {dict.pro.upgradeButton}{" "}
                         →
                       </button>
                       <p className="text-center text-[11px] text-ivory/60">
-                        {lang === "ru"
-                          ? "Мгновенное подтверждение через Kaspi / Карту"
-                          : "Supported via Kaspi & Card"}
+                        {dict.pro.kaspiSupport}
                       </p>
                     </>
                   )}
@@ -186,7 +178,7 @@ function PricingPage() {
               className="w-full max-w-lg rounded-3xl bg-white p-6 md:p-8 shadow-2xl"
             >
               <h3 className="font-display text-2xl text-navy">
-                {lang === "ru" ? "Оформление подписки MyPath Pro" : "MyPath Pro Activation"}
+                {dict.pro.activationTitle}
               </h3>
               <p className="mt-2 text-sm text-navy/70 leading-relaxed">
                 {lang === "ru"
@@ -213,14 +205,12 @@ function PricingPage() {
                 <form onSubmit={handleManualSubmit} className="mt-5 space-y-4">
                   <label className="block">
                     <span className="text-xs font-semibold uppercase tracking-wider text-navy/60">
-                      {lang === "ru"
-                        ? "Имя отправителя / Номер перевода"
-                        : "Sender name / Transfer note"}
+                      {dict.pro.senderTransferNote}
                     </span>
                     <input
                       value={receiptNote}
                       onChange={(e) => setReceiptNote(e.target.value)}
-                      placeholder="Например: Алишер К., перевод с Kaspi 19:30"
+                      placeholder={dict.pro.receiptPlaceholder}
                       className="mt-1.5 min-h-[44px] w-full rounded-xl border border-navy/20 bg-white p-3 text-sm outline-none focus:border-navy"
                     />
                   </label>
@@ -237,11 +227,7 @@ function PricingPage() {
                       disabled={submitting || !receiptNote.trim()}
                       className="rounded-full bg-navy px-6 py-2 text-sm font-semibold text-ivory hover:bg-navy/90 disabled:opacity-50"
                     >
-                      {submitting
-                        ? "Submitting..."
-                        : lang === "ru"
-                          ? "Отправить на проверку"
-                          : "Submit for Verification"}
+                      {submitting ? dict.pro.submitting : dict.pro.submitForVerification}
                     </button>
                   </div>
                 </form>
