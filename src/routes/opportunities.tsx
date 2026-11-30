@@ -58,7 +58,7 @@ type CardProps = {
   qualitativeBadge: string;
   eligible: boolean;
   reason: string | null;
-  days: number;
+  days: number | null;
   saved: boolean;
   hydrated: boolean;
   onView: (opp: Opportunity) => void;
@@ -79,11 +79,13 @@ const OpportunityCard = memo(function OpportunityCard({
   const { dict } = useI18n();
   const { user } = useSession();
   const addApplication = useAddApplication(user?.id);
-  const urgent = days <= 7;
+  const urgent = days !== null && days <= 7;
   const countdown =
-    days <= 0
-      ? dict.opportunities.lastDay
-      : dict.opportunities.daysLeft.replace("{n}", String(days));
+    days === null
+      ? dict.opportunities.noDeadline
+      : days <= 0
+        ? dict.opportunities.lastDay
+        : dict.opportunities.daysLeft.replace("{n}", String(days));
 
   return (
     <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-navy/10 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-navy/25 hover:shadow-xl md:p-6">
@@ -544,14 +546,16 @@ function OpportunitiesPage() {
                   {dict.dashboard.deadline}
                 </div>
                 <div className="mt-1 font-display text-xl font-bold text-navy">
-                  {formatDate(active.deadline, lang, { dateStyle: "long" })}
+                  {active.deadline ? formatDate(active.deadline, lang, { dateStyle: "long" }) : dict.opportunities.noDeadline}
                 </div>
-                <div className="mt-1 text-xs font-semibold text-[#C23524]">
-                  ⏳{" "}
-                  {daysLeft(active.deadline) <= 0
-                    ? dict.opportunities.lastDay
-                    : dict.opportunities.daysLeft.replace("{n}", String(daysLeft(active.deadline)))}
-                </div>
+                {active.deadline && (
+                  <div className="mt-1 text-xs font-semibold text-[#C23524]">
+                    ⏳{" "}
+                    {daysLeft(active.deadline) !== null && daysLeft(active.deadline)! <= 0
+                      ? dict.opportunities.lastDay
+                      : dict.opportunities.daysLeft.replace("{n}", String(daysLeft(active.deadline)))}
+                  </div>
+                )}
               </div>
 
               <div className="rounded-2xl bg-ivory p-4">
