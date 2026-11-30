@@ -46,8 +46,8 @@ function AuthPage() {
       .string()
       .min(8, dict.auth.errPassword)
       .max(100)
-      .regex(/[A-Za-z]/, dict.auth.errPassword)
-      .regex(/[0-9]/, dict.auth.errPassword),
+      .regex(/[A-Za-z]/, dict.auth.errPasswordLetter)
+      .regex(/[0-9]/, dict.auth.errPasswordNumber),
     age: z.coerce
       .number()
       .int()
@@ -71,7 +71,7 @@ function AuthPage() {
 
   const loginSchema = z.object({
     email: z.string().trim().email("Please enter a valid email address"),
-    password: z.string().min(1, "Please enter your password"),
+    password: z.string().min(1, dict.auth.errPasswordRequired),
   });
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -291,7 +291,7 @@ function AuthPage() {
                     search={{ mode: "login" }}
                     className="font-semibold text-navy underline underline-offset-2"
                   >
-                    Log in
+                    {dict.auth.loginTitle}
                   </Link>
                 </>
               ) : (
@@ -302,7 +302,7 @@ function AuthPage() {
                     search={{ mode: "signup" }}
                     className="font-semibold text-navy underline underline-offset-2"
                   >
-                    Create an account
+                    {dict.auth.createAccount}
                   </Link>
                 </>
               )}
@@ -370,7 +370,7 @@ function AuthPage() {
                 )}
                 <Field
                   name="email"
-                  label="Email"
+                  label={dict.auth.email}
                   type="email"
                   error={errors.email}
                   autoComplete="email"
@@ -399,14 +399,14 @@ function AuthPage() {
                         name="grade"
                         label={dict.auth.grade}
                         error={errors.grade}
-                        placeholder="e.g. 10"
+                        placeholder={dict.auth.gradePlaceholder}
                       />
                     </div>
                     <Field
                       name="country"
                       label={dict.auth.country}
                       error={errors.country}
-                      placeholder="e.g. Kazakhstan"
+                      placeholder={dict.auth.countryPlaceholder}
                     />
                   </>
                 )}
