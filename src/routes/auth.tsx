@@ -58,19 +58,19 @@ function AuthPage() {
   });
 
   const parentSignupSchema = z.object({
-    name: z.string().trim().min(2, "Please enter your full name").max(80),
-    email: z.string().trim().email("Please enter a valid email address").max(255),
+    name: z.string().trim().min(2, dict.auth.errName).max(80),
+    email: z.string().trim().email(dict.auth.errEmail).max(255),
     password: z
       .string()
-      .min(8, "Password must be at least 8 characters")
+      .min(8, dict.auth.errPassword)
       .max(100)
-      .regex(/[A-Za-z]/, "Password must contain at least one letter")
-      .regex(/[0-9]/, "Password must contain at least one number"),
-    country: z.string().trim().min(2, "Please enter your country").max(80),
+      .regex(/[A-Za-z]/, dict.auth.errPasswordLetter)
+      .regex(/[0-9]/, dict.auth.errPasswordNumber),
+    country: z.string().trim().min(2, dict.auth.errCountry).max(80),
   });
 
   const loginSchema = z.object({
-    email: z.string().trim().email("Please enter a valid email address"),
+    email: z.string().trim().email(dict.auth.errEmail),
     password: z.string().min(1, dict.auth.errPasswordRequired),
   });
 
@@ -172,7 +172,7 @@ function AuthPage() {
             // Optional email notice as non-blocking nudge
             setBanner({
               type: "info",
-              text: "Account created! You can start using MyPath right now. Confirm your email whenever you have a chance.",
+              text: dict.auth.accountCreated,
             });
             navigate({ to: "/onboarding" });
           }
@@ -411,7 +411,7 @@ function AuthPage() {
                   </>
                 )}
                 {isSignup && role === "parent" && (
-                  <Field name="country" label="Country" error={errors.country} />
+                  <Field name="country" label={dict.auth.country} error={errors.country} placeholder={dict.auth.countryPlaceholder} />
                 )}
 
                 <button
