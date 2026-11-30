@@ -202,7 +202,7 @@ export const kk: Dict = {
     tasksOverdue: "{n} тапсырма назар аударуды қажет етеді",
     portfolioIncomplete: "Портфолио {n}% толтырылған",
     browseOpportunities: "Мүмкіндіктерді көру",
-  },
+  ,
   opportunities: {
     verified: "Тексерілген",
     daysLeft: "{n} күн қалды",
