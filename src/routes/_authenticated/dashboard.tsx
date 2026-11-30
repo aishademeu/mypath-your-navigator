@@ -31,16 +31,6 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   }),
 });
 
-const STATUS_LABELS: Record<string, string> = {
-  saved: "Saved",
-  planning: "Planning",
-  in_progress: "In Progress",
-  submitted: "Submitted",
-  accepted: "Accepted",
-  rejected: "Not accepted",
-  archived: "Archived",
-};
-
 const STATUS_COLORS: Record<string, string> = {
   saved: "bg-navy/8 text-navy",
   planning: "bg-gold/40 text-navy",
@@ -50,13 +40,6 @@ const STATUS_COLORS: Record<string, string> = {
   rejected: "bg-destructive/10 text-destructive",
   archived: "bg-navy/5 text-navy/50",
 };
-
-function greeting(name: string): string {
-  const h = new Date().getHours();
-  if (h < 12) return `Good morning, ${name}.`;
-  if (h < 17) return `Good afternoon, ${name}.`;
-  return `Good evening, ${name}.`;
-}
 
 function Dashboard() {
   const { lang } = useI18n();
@@ -190,7 +173,7 @@ function Dashboard() {
           <div className="rounded-2xl border border-navy/10 bg-white p-5 shadow-sm lg:col-span-2">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-sm uppercase tracking-wider text-navy/50">
-                Upcoming deadlines
+                {dict.dashboard.upcomingDeadlines}
               </h2>
               <Link
                 to="/my-plan"
@@ -405,7 +388,7 @@ function Dashboard() {
               {Object.entries(portfolioSectionCounts).map(([k, n]) => (
                 <div key={dict.dashboard.portfolioSections[k as keyof typeof dict.dashboard.portfolioSections] ?? k} className="rounded-xl bg-ivory p-3">
                   <div className="text-xs font-semibold uppercase tracking-wider text-navy/50 capitalize">
-                    {k}
+                    {dict.dashboard.portfolioSections[k as keyof typeof dict.dashboard.portfolioSections] ?? k}
                   </div>
                   <div className="mt-0.5 font-display text-2xl text-navy">{n}</div>
                 </div>
@@ -423,7 +406,7 @@ function Dashboard() {
           <div className="relative overflow-hidden rounded-2xl border border-navy/10 bg-navy p-5 shadow-sm text-ivory flex flex-col justify-between">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-ivory/60">
-                AI Mentor
+                {dict.dashboard.mentorCardTitle}
               </div>
               <div className="mt-2 font-display text-xl md:text-2xl">
                 {dict.dashboard.mentorPromptTitle}
