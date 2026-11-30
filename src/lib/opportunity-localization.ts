@@ -32,7 +32,6 @@ const CATEGORY_MAP: Record<string, Category> = {
   volunteering: "Volunteering",
   project: "Projects",
   projects: "Projects",
-  course: "Projects",
   courses: "Projects",
 };
 
@@ -156,7 +155,13 @@ export function localizeOpportunity(
     .toLowerCase()
     .replace(/[ -]+/g, "_");
   const category = CATEGORY_MAP[normalizedCategory] ?? opportunity.category;
-  if (!record) return { ...opportunity, category };
+  if (!record) {
+    return {
+      ...opportunity,
+      category,
+      fields: opportunity.fields.map((field) => localizeOpportunityField(field, language)),
+    };
+  }
 
   return {
     ...opportunity,
