@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { OpportunityCover } from "@/components/OpportunityCover";
 import { opportunityById, type Opportunity } from "@/lib/opportunities";
 import { applyGuideFor, matchOpportunity } from "@/lib/matching";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/apply-guide/$id")({
       if (data) {
         opp = {
           id: String(data.id),
+          localizationId: typeof data.slug === "string" ? data.slug : undefined,
           title: data.title,
           org: data.org,
           category: data.category || "Scholarships",
