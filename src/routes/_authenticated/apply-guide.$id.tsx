@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_authenticated/apply-guide/$id")({
           org: data.org,
           category: data.category || "Scholarships",
           description: data.description,
-          deadline: data.deadline || "2026-12-31",
+          deadline: data.deadline || "",
           minAge: data.min_age || undefined,
           maxAge: data.max_age || undefined,
           minGrade: data.min_grade || undefined,
@@ -164,7 +164,7 @@ function ApplyGuide() {
             <p className="mt-4 max-w-3xl text-sm text-ivory/80 md:text-base">{opp.description}</p>
             <div className="mt-5 grid gap-3 md:grid-cols-3">
               <InfoTile label={dict.dashboard.deadline}>
-                {formatDate(opp.deadline, lang, { dateStyle: "long" })}
+                {opp.deadline ? formatDate(opp.deadline, lang, { dateStyle: "long" }) : dict.opportunities.noDeadline}
               </InfoTile>
               <InfoTile label={dict.opportunities.eligibility}>
                 {opp.minAge && `${dict.opportunities.ages} ${opp.minAge}–${opp.maxAge ?? "18+"}`}
