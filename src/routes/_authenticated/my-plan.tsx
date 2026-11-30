@@ -16,6 +16,7 @@ import {
 import { useOpportunities } from "@/lib/supabase-hooks";
 import { opportunityById } from "@/lib/opportunities";
 import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import { ChevronDown, Plus, Trash2, Check, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/my-plan")({
@@ -65,10 +66,11 @@ const STATUS_COLORS: Record<Status, string> = {
 };
 
 function MyPlan() {
+  const { lang } = useI18n();
   const { user } = useSession();
   const { data: applications, isLoading } = useApplications(user);
   const { data: allTasks } = useApplicationTasks(user?.id);
-  const { data: rawOpps } = useOpportunities();
+  const { data: rawOpps } = useOpportunities(lang);
   const updateStatus = useUpdateApplicationStatus(user?.id);
   const addTask = useAddApplicationTask(user?.id);
   const toggleTask = useToggleApplicationTask(user?.id);
