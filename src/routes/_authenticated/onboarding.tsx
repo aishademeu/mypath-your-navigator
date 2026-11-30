@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Logo } from "@/components/Logo";
 import { useSession, useSaveOnboarding } from "@/lib/supabase-hooks";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, LANGS, type Lang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: Onboarding });
 
@@ -79,7 +79,7 @@ const STEPS = [
 ];
 
 function Onboarding() {
-  const { dict } = useI18n();
+  const { dict, lang, setLang } = useI18n();
   const navigate = useNavigate();
   const { user } = useSession();
   const save = useSaveOnboarding(user?.id);
@@ -127,8 +127,22 @@ function Onboarding() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <Logo className="h-8 w-auto md:h-9" />
-          <div className="text-xs font-semibold uppercase tracking-widest text-navy/50">
-            {dict.common.step} {step + 1} {dict.common.of} {STEPS.length}
+          <div className="flex items-center gap-3">
+            <label className="sr-only" htmlFor="onboarding-language">{dict.profile.languageTitle}</label>
+            <select
+              id="onboarding-language"
+              aria-label={dict.profile.languageTitle}
+              value={lang}
+              onChange={(event) => setLang(event.target.value as Lang)}
+              className="min-h-9 rounded-xl border border-navy/15 bg-white/80 px-2 text-xs font-semibold text-navy"
+            >
+              {LANGS.map((item) => (
+                <option key={item.code} value={item.code}>{item.native}</option>
+              ))}
+            </select>
+            <div className="text-xs font-semibold uppercase tracking-widest text-navy/50">
+              {dict.common.step} {step + 1} {dict.common.of} {STEPS.length}
+            </div>
           </div>
         </div>
 
