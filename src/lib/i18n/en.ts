@@ -212,7 +212,7 @@ export const en = {
     tasksOverdue: "{n} tasks due soon",
     portfolioIncomplete: "Portfolio {n}% complete",
     browseOpportunities: "Browse opportunities",
-  },
+  ,
   opportunities: {
     verified: "Verified",
     daysLeft: "{n} days left",
