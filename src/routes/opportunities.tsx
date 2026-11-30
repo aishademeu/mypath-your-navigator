@@ -503,6 +503,12 @@ function OpportunitiesPage() {
             onClick={(e) => e.stopPropagation()}
             className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl md:p-8"
           >
+            <div className="-mx-6 -mt-6 mb-5 overflow-hidden md:-mx-8 md:-mt-8">
+              <OpportunityCover
+                category={active.category}
+                label={dict.categories[active.category as Category] ?? active.category}
+              />
+            </div>
             <div className="flex items-center justify-between">
               <span className="rounded-full bg-navy/5 px-3 py-1 text-xs font-semibold text-navy/70">
                 {dict.categories[active.category as Category] ?? active.category}
