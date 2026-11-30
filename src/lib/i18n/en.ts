@@ -358,6 +358,16 @@ export const en = {
     saveAction: "☆ Save",
     addToPlan: "Add to My Plan",
     inPlanAlready: "In My Plan ✓",
+    steps: {
+      read: { title: "Read the full opportunity page", description: "Open the official website and read the requirements carefully. Confirm the deadline and time zone." },
+      eligibility: { title: "Confirm eligibility", description: "Check age, grade, country, and every listed requirement before you start." },
+      materials: { title: "Gather application materials", description: "Prepare your transcript, résumé, portfolio links, and any documents the application requests." },
+      essay: { title: "Draft your essay", description: "Answer the prompt honestly. Show what you learned and how you think; ask a trusted person to review the draft." },
+      recs: { title: "Request recommendations", description: "Ask teachers or mentors early. Share your résumé, the program details, and the submission deadline." },
+      proposal: { title: "Prepare a research statement", description: "Write one clear paragraph describing the question you want to explore and why it matters to you." },
+      team: { title: "Form your team", description: "Choose teammates with complementary skills and agree on roles, milestones, and a shared workspace." },
+      prototype: { title: "Build a first draft or prototype", description: "Start with a small workable version, get feedback early, and improve it before the deadline." },
+    },
   },
   myPlan: {
     kicker: "My Plan",
