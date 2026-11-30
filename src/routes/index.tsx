@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { OpportunityCover } from "@/components/OpportunityCover";
 import { useI18n } from "@/lib/i18n";
 import { useOpportunities } from "@/lib/supabase-hooks";
 import { openOpportunities } from "@/lib/opportunities";
@@ -77,7 +78,7 @@ function Landing() {
       {/* HERO */}
       <section className="gradient-hero relative overflow-hidden">
         <div className="mx-auto max-w-7xl px-5 pb-16 pt-10 md:px-6 md:pb-24 md:pt-20">
-          <div className="max-w-3xl animate-fade-up">
+          <div className="grid items-center gap-10 md:grid-cols-[1.05fr_.95fr]">\n          <div className="max-w-3xl animate-fade-up">
             <div className="inline-flex items-center gap-2 rounded-full border border-navy/12 bg-white/70 px-3 py-1 text-xs font-medium text-navy/70">
               <span className="h-1.5 w-1.5 rounded-full bg-growth" />
               {dict.landing.badge}
@@ -119,6 +120,42 @@ function Landing() {
                 {dict.landing.bullet3}
               </span>
             </div>
+          </div>
+
+          <div className="relative hidden min-h-[360px] md:block" aria-label={dict.landing.featuredVisualLabel}>
+            {featuredOpportunities[0] && (
+              <div className="absolute right-1 top-4 z-20 w-[78%] rotate-2 overflow-hidden rounded-3xl border border-white/70 bg-white shadow-[0_24px_70px_-30px_rgba(11,31,58,.4)]">
+                <OpportunityCover
+                  category={featuredOpportunities[0].category}
+                  label={dict.categories[featuredOpportunities[0].category] ?? featuredOpportunities[0].category}
+                />
+                <div className="p-4">
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-growth">{dict.landing.sampleOpportunities}</div>
+                  <div className="mt-1 font-display text-lg leading-snug text-navy">{featuredOpportunities[0].title}</div>
+                  <div className="mt-2 text-xs text-navy/55">{featuredOpportunities[0].org}</div>
+                </div>
+              </div>
+            )}
+            {featuredOpportunities[1] && (
+              <div className="absolute bottom-5 left-0 z-30 w-[62%] -rotate-3 overflow-hidden rounded-3xl border border-white/70 bg-white shadow-[0_18px_55px_-28px_rgba(11,31,58,.45)]">
+                <OpportunityCover
+                  category={featuredOpportunities[1].category}
+                  label={dict.categories[featuredOpportunities[1].category] ?? featuredOpportunities[1].category}
+                  compact
+                />
+                <div className="p-3">
+                  <div className="font-display text-sm leading-snug text-navy">{featuredOpportunities[1].title}</div>
+                  <div className="mt-1 text-[11px] text-navy/50">{featuredOpportunities[1].org}</div>
+                </div>
+              </div>
+            )}
+            {featuredOpportunities[2] && (
+              <div className="absolute bottom-0 right-0 z-10 w-[46%] rotate-3 rounded-2xl border border-white/70 bg-white/90 p-3 shadow-lg">
+                <div className="text-[10px] font-bold uppercase tracking-widest text-navy/45">{dict.dashboard.deadline}</div>
+                <div className="mt-1 font-display text-lg text-navy">{featuredOpportunities[2].deadline ? formatDate(featuredOpportunities[2].deadline, lang) : dict.opportunities.noDeadline}</div>
+                <div className="mt-1 text-[11px] text-navy/55">{featuredOpportunities[2].title}</div>
+              </div>
+            )}
           </div>
 
           {/* Category pills — visual indicator of what's inside */}
