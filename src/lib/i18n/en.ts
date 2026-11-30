@@ -82,6 +82,7 @@ export const en = {
     finalCta1: "Create free account",
     finalCta2: "Browse opportunities",
     sampleOpportunities: "Featured opportunities",
+    featuredVisualLabel: "Featured opportunity cards",
     portfolioPreview: "Portfolio preview",
     portfolioFeatureTitle: "A portfolio that's actually yours",
     portfolioFeatureSub: "Add achievements, projects, research, leadership, volunteering, certificates, and skills. See your progress and export a professional PDF.",
