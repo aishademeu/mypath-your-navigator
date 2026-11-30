@@ -657,6 +657,7 @@ export const kk: Dict = {
     Other: "Басқа",
   },
   pro: {
+    receiptPlaceholder: "Мысалы: Kaspi арқылы аударым, 19:30",
     priceNote: "Ай сайын төлем. Кез келген уақытта тоқтатуға болады.",
     ctaTelegram: "Pro-ны рәсімдеу",
     ctaWhatsapp: "немесе WhatsApp арқылы",
