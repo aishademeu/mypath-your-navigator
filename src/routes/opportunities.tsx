@@ -140,7 +140,7 @@ const OpportunityCard = memo(function OpportunityCard({
               key={t}
               className="rounded-full bg-ivory px-2.5 py-0.5 text-[11px] font-medium text-navy/60"
             >
-              #{t}
+              #{localizeOpportunityField(t, lang)}
             </span>
           ))}
         </div>
