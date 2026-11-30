@@ -279,6 +279,11 @@ export function localizeMatchReason(value: string, language: OpportunityLanguage
       ru: "Предусмотрено наставничество",
       kk: "Тәлімгерлік қарастырылған",
     },
+    "Matches your preferred opportunity type": {
+      en: "Matches your preferred opportunity type",
+      ru: "Соответствует выбранному типу возможностей",
+      kk: "Таңдаған мүмкіндік түріне сай",
+    },
     "Hands-on skill building": {
       en: "Hands-on skill building",
       ru: "Практическое развитие навыков",
