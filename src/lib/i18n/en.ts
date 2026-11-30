@@ -380,6 +380,7 @@ export const en = {
     backToEditor: "← Back to portfolio",
     publicPreview: "Portfolio · Preview",
     addItem: "+ Add",
+    emptyPortfolio: "Your portfolio is empty. Add your first project, achievement, or experience to get started.",
     emptySection: "Nothing here yet. Click '+ Add' to add your first entry.",
     sections: {
       achievements: { label: "Achievements", hint: "Awards, honors, and recognition." },
