@@ -27,7 +27,13 @@ const CATEGORY_MAP: Record<string, Category> = {
   entrepreneurship: "Projects",
   course: "Projects",
   summer_school: "Summer Programs",
+  summer_program: "Summer Programs",
+  summer_programs: "Summer Programs",
   volunteering: "Volunteering",
+  project: "Projects",
+  projects: "Projects",
+  course: "Projects",
+  courses: "Projects",
 };
 
 const catalogRecords = catalog as CatalogRecord[];
@@ -61,8 +67,15 @@ export function localizeOpportunity(
   language: OpportunityLanguage,
 ): Opportunity {
   const record =
-    byId.get(opportunity.id) ?? byEnglishTitle.get(opportunity.title.trim().toLowerCase());
-  if (!record) return opportunity;
+    byId.get(opportunity.localizationId ?? "") ??
+    byId.get(opportunity.id) ??
+    byEnglishTitle.get(opportunity.title.trim().toLowerCase());
+  const normalizedCategory = opportunity.category
+    .trim()
+    .toLowerCase()
+    .replace(/[ -]+/g, "_");
+  const category = CATEGORY_MAP[normalizedCategory] ?? opportunity.category;
+  if (!record) return { ...opportunity, category };
 
   return {
     ...opportunity,
@@ -73,7 +86,7 @@ export function localizeOpportunity(
       language,
       opportunity.requirements,
     ),
-    category: (CATEGORY_MAP[record.category ?? ""] ?? opportunity.category) as Category,
+    category: (CATEGORY_MAP[record.category ?? ""] ?? category) as Category,
   };
 }
 
