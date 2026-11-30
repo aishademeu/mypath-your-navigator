@@ -23,11 +23,13 @@ function AnalyzePage() {
   const [stage, setStage] = useState<"idle" | "interviewing" | "done">("idle");
   const [loading, setLoading] = useState(false);
   const [hypotheses, setHypotheses] = useState<CareerHypothesis[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // If user already has hypotheses in DB and hasn't started a new session, show them
   const activeHypotheses = hypotheses.length > 0 ? hypotheses : existingHypotheses || [];
 
   const startAdaptiveInterview = async () => {
+    setErrorMessage(null);
     setStage("interviewing");
     setLoading(true);
     setHistory([]);
@@ -48,6 +50,7 @@ function AnalyzePage() {
       }
     } catch (err) {
       console.error("Discovery turn failed:", err);
+      setErrorMessage(dict.analyze.interviewError);
     } finally {
       setLoading(false);
     }
@@ -86,6 +89,7 @@ function AnalyzePage() {
       }
     } catch (err) {
       console.error("Discovery answer failed:", err);
+      setErrorMessage(dict.analyze.answerError);
     } finally {
       setLoading(false);
     }
@@ -102,6 +106,7 @@ function AnalyzePage() {
           {dict.analyze.title}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-navy/60 md:text-base">{dict.analyze.sub}</p>
+        {errorMessage && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{errorMessage}</p>}
 
         {/* 1. IDLE STATE: Not currently interviewing */}
         {stage === "idle" && (
@@ -109,13 +114,7 @@ function AnalyzePage() {
             <div className="rounded-3xl border border-navy/10 bg-gradient-to-br from-lavender/50 via-white to-gold/40 p-8 text-center md:p-10">
               <div className="text-5xl">✦</div>
               <h2 className="mx-auto mt-4 max-w-lg font-display text-2xl md:text-3xl text-navy">
-                {activeHypotheses.length > 0
-                  ? lang === "ru"
-                    ? "Твои текущие карьерные гипотезы"
-                    : lang === "kk"
-                      ? "Қазіргі мансаптық гипотезаларың"
-                      : "Your Current Direction Hypotheses"
-                  : dict.analyze.intro}
+                {activeHypotheses.length > 0 ? dict.analyze.currentTitle : dict.analyze.intro}
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-navy/70">
                 {lang === "ru"
@@ -128,13 +127,7 @@ function AnalyzePage() {
                 onClick={startAdaptiveInterview}
                 className="mt-6 min-h-[48px] rounded-full bg-navy px-8 py-3.5 text-sm font-semibold text-ivory shadow-lg hover:bg-navy/90"
               >
-                {activeHypotheses.length > 0
-                  ? lang === "ru"
-                    ? "Пройти адаптивное интервью заново"
-                    : lang === "kk"
-                      ? "Сұхбатты қайта өту"
-                      : "Run Adaptive Discovery Interview"
-                  : dict.analyze.start}
+                {activeHypotheses.length > 0 ? dict.analyze.runAgain : dict.analyze.start}
               </button>
             </div>
 
@@ -150,7 +143,7 @@ function AnalyzePage() {
                 </div>
                 <div className="grid gap-5 md:grid-cols-2">
                   {activeHypotheses.map((h, i) => (
-                    <HypothesisCard key={h.id || i} hypothesis={h} lang={lang} />
+                    <HypothesisCard key={h.id || i} hypothesis={h} />
                   ))}
                 </div>
               </div>
@@ -178,9 +171,7 @@ function AnalyzePage() {
                 <p className="mt-2 font-display text-xl md:text-2xl text-navy leading-snug">
                   {loading && !currentQuestion ? (
                     <span className="animate-pulse">
-                      {lang === "ru"
-                        ? "Формулирую персональный вопрос..."
-                        : "Formulating next question..."}
+                      {dict.analyze.formulating}
                     </span>
                   ) : (
                     currentQuestion
@@ -197,7 +188,7 @@ function AnalyzePage() {
                       className={`text-xs p-3 rounded-xl ${turn.role === "user" ? "bg-navy/5 text-navy ml-8" : "bg-ivory text-navy/70 mr-8"}`}
                     >
                       <b>
-                        {turn.role === "user" ? profile?.name?.split(" ")[0] || "You" : "MyPath"}:
+                        {turn.role === "user" ? profile?.name?.split(" ")[0] || dict.analyze.you : "MyPath"}:
                       </b>{" "}
                       {turn.content}
                     </div>
@@ -284,7 +275,7 @@ function AnalyzePage() {
                 onClick={() => setStage("idle")}
                 className="rounded-full border border-navy/15 bg-white px-5 py-2.5 text-sm font-medium text-navy hover:bg-navy/5"
               >
-                {lang === "ru" ? "Назад к общему виду" : "Back to Overview"}
+                {dict.analyze.backOverview}
               </button>
               <Link
                 to="/mentor"
@@ -326,7 +317,7 @@ function HypothesisCard({
                 : "Working Hypothesis"}
           </span>
           <span className="rounded-full bg-navy/5 px-2.5 py-0.5 text-[10px] font-semibold text-navy/60">
-            {h.status || "active"}
+            {h.status ? dict.analyze[h.status as keyof typeof dict.analyze] ?? h.status : dict.analyze.active}
           </span>
         </div>
 
