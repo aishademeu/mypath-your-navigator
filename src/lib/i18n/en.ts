@@ -290,6 +290,7 @@ export const en = {
   opportunities: {
     verified: "Verified",
     daysLeft: "{n} days left",
+    noDeadline: "No deadline published",
     lastDay: "Last day",
     closed: "Closed",
     filters: "Filters",
