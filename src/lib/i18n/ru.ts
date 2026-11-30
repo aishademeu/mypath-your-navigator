@@ -282,6 +282,7 @@ export const ru: Dict = {
   opportunities: {
     verified: "Проверено",
     daysLeft: "Осталось {n} дн.",
+    noDeadline: "Дедлайн не указан",
     lastDay: "Последний день",
     closed: "Завершено",
     filters: "Фильтры",
