@@ -81,6 +81,12 @@ export const en = {
     finalSub: "Free to use. No credit card required. Set up your profile in 2 minutes.",
     finalCta1: "Create free account",
     finalCta2: "Browse opportunities",
+    sampleOpportunities: "Featured opportunities",
+    portfolioPreview: "Portfolio preview",
+    portfolioFeatureTitle: "A portfolio that's actually yours",
+    portfolioFeatureSub: "Add achievements, projects, research, leadership, volunteering, certificates, and skills. See your progress and export a professional PDF.",
+    portfolioFeaturePoints: ["Add, edit, delete, and reorder items","See what is missing from your portfolio","Export a professional PDF for applications"],
+    portfolioExamples: [{"section":"Achievements","title":"Regional Math Olympiad — 1st place","date":"2025"},{"section":"Projects","title":"AI-powered student project","date":"2026"},{"section":"Leadership","title":"School club founder","date":"2026"},{"section":"Research","title":"Independent research project","date":"2026"}],
     floaters: {
       scholarships: "Scholarships",
       research: "Research Programs",
