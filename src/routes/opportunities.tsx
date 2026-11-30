@@ -167,7 +167,7 @@ const OpportunityCard = memo(function OpportunityCard({
             <div className="flex gap-2">
               <button
                 onClick={() => onSave(o)}
-                title={saved ? "Saved" : "Save opportunity"}
+                title={saved ? dict.opportunities.saved : dict.opportunities.saveOpportunity}
                 className={`min-h-[44px] min-w-[44px] rounded-full border border-navy/15 px-3 py-2 text-base transition hover:border-navy/40 active:scale-[0.98] ${
                   saved ? "bg-gold/40 text-navy" : "bg-white text-navy/60"
                 }`}
@@ -324,8 +324,7 @@ function OpportunitiesPage() {
           </div>
           <div className="flex items-center gap-3">
             <span className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-navy/70 shadow-sm border border-navy/10">
-              ⚡ {filtered.length} {filtered.length === 1 ? "Opportunity" : "Opportunities"}{" "}
-              Available
+              ⚡ {dict.opportunities.availableCount.replace("{n}", String(filtered.length))}
             </span>
           </div>
         </div>
@@ -460,7 +459,7 @@ function OpportunitiesPage() {
               <div className="text-3xl">🔍</div>
               <div className="mt-3 text-lg font-semibold text-navy">{dict.opportunities.empty}</div>
               <p className="mt-1 text-sm text-navy/50">
-                Попробуйте сбросить фильтры или изменить поисковый запрос.
+                {dict.opportunities.emptyHint}
               </p>
               <button
                 onClick={resetFilters}
@@ -552,7 +551,7 @@ function OpportunitiesPage() {
                   {active.requirements.length > 0 ? (
                     active.requirements.map((r) => <li key={r}>• {r}</li>)
                   ) : (
-                    <li>• Открытая регистрация</li>
+                    <li>• {dict.opportunities.openRegistration}</li>
                   )}
                 </ul>
               </div>
@@ -578,8 +577,8 @@ function OpportunitiesPage() {
                       ? dict.opportunities.worldwide
                       : (active.countries as string[]).join(", ")}
                   </li>
-                  {active.format && <li>• Формат: {formatLabel(active.format)}</li>}
-                  {active.cost && <li>• Стоимость: {costLabel(active.cost)}</li>}
+                  {active.format && <li>• {dict.opportunities.formatPrefix}: {formatLabel(active.format)}</li>}
+                  {active.cost && <li>• {dict.opportunities.costPrefix}: {costLabel(active.cost)}</li>}
                 </ul>
               </div>
 
@@ -604,7 +603,7 @@ function OpportunitiesPage() {
             {active.sourceUrl && (
               <div className="mt-4 flex items-center justify-between rounded-2xl bg-navy/5 px-4 py-3 text-xs text-navy/80">
                 <span>
-                  📢 Источник: <strong>{active.sourceChannel || "Telegram-канал"}</strong>
+                  📢 {dict.opportunities.sourcePrefix}: <strong>{active.sourceChannel || dict.opportunities.telegramChannel}</strong>
                 </span>
                 <a
                   href={active.sourceUrl}
@@ -612,7 +611,7 @@ function OpportunitiesPage() {
                   rel="noopener noreferrer"
                   className="font-bold text-navy underline hover:opacity-80 inline-flex items-center gap-1"
                 >
-                  Открыть в Telegram ↗
+                  {dict.opportunities.openTelegram} ↗
                 </a>
               </div>
             )}
@@ -638,7 +637,7 @@ function OpportunitiesPage() {
                   rel="noopener noreferrer"
                   className="rounded-full border border-navy/20 bg-white px-5 py-2.5 text-sm font-semibold text-navy hover:bg-navy/5 transition inline-flex items-center gap-1 shadow-sm"
                 >
-                  Официальный сайт ↗
+                  {dict.opportunities.officialWebsite} ↗
                 </a>
               )}
               <Link
