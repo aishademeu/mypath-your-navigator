@@ -3,6 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { Logo } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
+import { useI18n } from "@/lib/i18n";
 
 type Search = { mode?: "signup" | "login"; role?: "student" | "parent" };
 
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
+  const { dict } = useI18n();
   const { mode, role: initialRole } = Route.useSearch();
   const isSignup = mode === "signup";
   const navigate = useNavigate();
@@ -37,21 +39,21 @@ function AuthPage() {
   const [resetBusy, setResetBusy] = useState(false);
 
   const studentSignupSchema = z.object({
-    name: z.string().trim().min(2, "Please enter your full name").max(80),
-    email: z.string().trim().email("Please enter a valid email address").max(255),
+    name: z.string().trim().min(2, dict.auth.errName).max(80),
+    email: z.string().trim().email(dict.auth.errEmail).max(255),
     phone: z.string().trim().optional(),
     password: z
       .string()
-      .min(8, "Password must be at least 8 characters")
+      .min(8, dict.auth.errPassword)
       .max(100)
-      .regex(/[A-Za-z]/, "Password must contain at least one letter")
-      .regex(/[0-9]/, "Password must contain at least one number"),
+      .regex(/[A-Za-z]/, dict.auth.errPassword)
+      .regex(/[0-9]/, dict.auth.errPassword),
     age: z.coerce
       .number()
       .int()
-      .min(13, "MyPath is for ages 13 and above")
-      .max(25, "Please enter a valid age"),
-    country: z.string().trim().min(2, "Please enter your country").max(80),
+      .min(13, dict.auth.errAgeMin)
+      .max(18, dict.auth.errAgeMax),
+    country: z.string().trim().min(2, dict.auth.errCountry).max(80),
     grade: z.string().trim().min(1).max(20),
   });
 
@@ -208,7 +210,7 @@ function AuthPage() {
     } catch (err: unknown) {
       setBanner({
         type: "error",
-        text: err instanceof Error ? err.message : "Something went wrong. Please try again.",
+        text: err instanceof Error ? err.message : dict.auth.somethingWrong,
       });
     } finally {
       setBusy(false);
@@ -224,12 +226,12 @@ function AuthPage() {
         redirectTo: `${window.location.origin}/auth?mode=login`,
       });
       if (error) throw error;
-      setBanner({ type: "info", text: "Password reset email sent. Check your inbox." });
+      setBanner({ type: "info", text: dict.auth.resetEmailSent });
       setShowReset(false);
     } catch (err: unknown) {
       setBanner({
         type: "error",
-        text: err instanceof Error ? err.message : "Failed to send reset email.",
+        text: err instanceof Error ? err.message : dict.auth.failedReset,
       });
     } finally {
       setResetBusy(false);
@@ -247,19 +249,19 @@ function AuthPage() {
             </Link>
             <h1 className="mt-10 font-display text-4xl leading-tight text-balance">
               {isSignup
-                ? "Find opportunities. Build your portfolio. Plan your next step."
-                : "Welcome back to MyPath."}
+                ? dict.auth.heroSignup
+                : dict.auth.heroLogin}
             </h1>
             <p className="mt-5 text-navy/70 leading-relaxed">
               {isSignup
-                ? "MyPath helps students aged 13–18 find scholarships, competitions, research programs, and build a strong portfolio."
-                : "Log in to access your opportunities, applications, portfolio, and AI Mentor."}
+                ? dict.auth.heroSub
+                : dict.auth.heroSub}
             </p>
             <ul className="mt-8 space-y-3 text-sm text-navy/70">
               {[
-                "Scholarships, competitions, research programs",
-                "Application tracker with deadlines and tasks",
-                "Portfolio builder with PDF export",
+                dict.landing.bullet1,
+                dict.landing.bullet2,
+                dict.landing.bullet3,
               ].map((b) => (
                 <li key={b} className="flex items-center gap-2.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-growth flex-none" />
@@ -278,12 +280,12 @@ function AuthPage() {
             </div>
 
             <h2 className="font-display text-2xl md:text-3xl">
-              {isSignup ? "Create your account" : "Log in"}
+              {isSignup ? dict.auth.signupTitle : dict.auth.loginTitle}
             </h2>
             <p className="mt-1 text-sm text-navy/60">
               {isSignup ? (
                 <>
-                  Already have an account?{" "}
+                  {dict.auth.haveAccount}{" "}
                   <Link
                     to="/auth"
                     search={{ mode: "login" }}
@@ -294,7 +296,7 @@ function AuthPage() {
                 </>
               ) : (
                 <>
-                  New to MyPath?{" "}
+                  {dict.auth.newHere}{" "}
                   <Link
                     to="/auth"
                     search={{ mode: "signup" }}
@@ -314,14 +316,14 @@ function AuthPage() {
                   onClick={() => setRole("student")}
                   className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${role === "student" ? "bg-white text-navy shadow-sm" : "text-navy/60 hover:text-navy"}`}
                 >
-                  Student (13–18)
+                  {dict.auth.studentRole}
                 </button>
                 <button
                   type="button"
                   onClick={() => setRole("parent")}
                   className={`flex-1 rounded-lg py-2 text-xs font-semibold transition ${role === "parent" ? "bg-white text-navy shadow-sm" : "text-navy/60 hover:text-navy"}`}
                 >
-                  Parent / Guardian
+                  {dict.auth.parentRole}
                 </button>
               </div>
             )}
@@ -337,11 +339,11 @@ function AuthPage() {
             {showReset ? (
               <form onSubmit={handlePasswordReset} className="mt-5 space-y-4">
                 <div className="text-sm text-navy/70 font-medium">
-                  Enter your email to receive a password reset link.
+                  {dict.auth.resetEmailHint}
                 </div>
                 <Field
                   name="reset_email"
-                  label="Email"
+                  label={dict.auth.email}
                   type="email"
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
@@ -351,20 +353,20 @@ function AuthPage() {
                   disabled={resetBusy}
                   className="w-full rounded-xl bg-navy py-3 text-sm font-semibold text-ivory disabled:opacity-60"
                 >
-                  {resetBusy ? "Sending…" : "Send reset link"}
+                  {resetBusy ? dict.auth.sending : dict.auth.sendResetLink}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowReset(false)}
                   className="w-full text-center text-xs text-navy/60 underline"
                 >
-                  Back to login
+                  {dict.auth.backToLogin}
                 </button>
               </form>
             ) : (
               <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
                 {isSignup && (
-                  <Field name="name" label="Full name" error={errors.name} autoComplete="name" />
+                  <Field name="name" label={dict.auth.fullName} error={errors.name} autoComplete="name" />
                 )}
                 <Field
                   name="email"
@@ -376,15 +378,15 @@ function AuthPage() {
                 {isSignup && (
                   <Field
                     name="phone"
-                    label="Phone (optional)"
+                    label={dict.auth.phone}
                     type="tel"
-                    hint="Optional. We may use this for Telegram or WhatsApp notifications if you opt in."
+                    hint={dict.auth.phoneHint}
                     autoComplete="tel"
                   />
                 )}
                 <Field
                   name="password"
-                  label="Password"
+                  label={dict.auth.password}
                   type="password"
                   error={errors.password}
                   autoComplete={isSignup ? "new-password" : "current-password"}
@@ -392,17 +394,17 @@ function AuthPage() {
                 {isSignup && role === "student" && (
                   <>
                     <div className="grid grid-cols-2 gap-3">
-                      <Field name="age" label="Age" type="number" error={errors.age} />
+                      <Field name="age" label={dict.auth.age} type="number" error={errors.age} />
                       <Field
                         name="grade"
-                        label="Grade"
+                        label={dict.auth.grade}
                         error={errors.grade}
                         placeholder="e.g. 10"
                       />
                     </div>
                     <Field
                       name="country"
-                      label="Country"
+                      label={dict.auth.country}
                       error={errors.country}
                       placeholder="e.g. Kazakhstan"
                     />
@@ -417,7 +419,7 @@ function AuthPage() {
                   disabled={busy}
                   className="mt-2 w-full rounded-xl bg-navy py-3.5 text-sm font-semibold text-ivory transition hover:opacity-90 disabled:opacity-60"
                 >
-                  {busy ? "Working…" : isSignup ? "Create account →" : "Log in →"}
+                  {busy ? dict.auth.working : isSignup ? dict.auth.submitSignup : dict.auth.submitLogin}
                 </button>
 
                 {!isSignup && (
@@ -426,13 +428,13 @@ function AuthPage() {
                     onClick={() => setShowReset(true)}
                     className="w-full text-center text-xs text-navy/60 underline underline-offset-2 hover:text-navy"
                   >
-                    Forgot password?
+                    {dict.auth.forgotPassword}
                   </button>
                 )}
 
                 {isSignup && (
                   <p className="text-center text-xs text-navy/50">
-                    By continuing you agree to MyPath's Terms of Service and Privacy Policy.
+                    {dict.auth.terms}
                   </p>
                 )}
               </form>
