@@ -663,6 +663,7 @@ export const en = {
   },
   pro: {
     receiptPlaceholder: "e.g. Kaspi transfer, 19:30",
+    senderTransferNote: "Sender name / transfer note",
     paymentSubmitted: "Your payment has been submitted for administrator verification. Status: Pending.",
     paymentError: "Payment submission failed",
     upgradeButton: "Upgrade to Pro (5,000 KZT)",
