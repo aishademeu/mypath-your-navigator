@@ -290,6 +290,7 @@ export const kk: Dict = {
       archived: "Мұрағатта",
     },
     allStatuses: "Барлығы",
+    pastDue: "Мерзімі өтіп кетті",
     deadline: "Мерзімі",
     tasks: "Тапсырмалар",
     addTask: "+ Тапсырма қосу",
