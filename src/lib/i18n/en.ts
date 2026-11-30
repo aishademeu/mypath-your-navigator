@@ -134,6 +134,7 @@ export const en = {
     errCountry: "Please enter your country",
     errPhone: "Please enter a valid phone number",
     somethingWrong: "Something went wrong. Please try again.",
+    accountCreated: "Account created. You can start using MyPath now; confirm your email when you can.",
     errPasswordLetter: "Password must contain at least one letter",
     errPasswordNumber: "Password must contain at least one number",
     errPasswordRequired: "Please enter your password",
