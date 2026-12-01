@@ -87,6 +87,16 @@ SET
   )
 WHERE display_name IS NULL OR birth_year IS NULL;
 
+-- Existing profiles receive a conservative consent state. A minor must have
+-- explicit parental consent before any public portfolio fields are published.
+UPDATE public.profiles
+SET parental_consent = 'pending'
+WHERE parental_consent = 'none'
+  AND (
+    (age IS NOT NULL AND age < 16)
+    OR (birth_year IS NOT NULL AND birth_year > 2010)
+  );
+
 -- -----------------------------------------------------------------------------
 -- 2. OPPORTUNITIES TABLE MIGRATION
 -- -----------------------------------------------------------------------------
@@ -698,6 +708,8 @@ SELECT
   ) as items
 FROM public.portfolios p
 JOIN public.profiles pr ON p.user_id = pr.id
+-- Public portfolios contain student-identifying information, so publishing
+-- any part of a student's profile requires explicit parental consent.
 WHERE p.is_public = true AND pr.parental_consent = 'given';
 
 -- Grant read access to public portfolio view
