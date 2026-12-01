@@ -500,7 +500,7 @@ export const kk: Dict = {
     linkHint: "Оқушыдан MyPath профилінде шақыру кодын жасауды сұрап, осы жерге енгізіңіз.",
     pendingApproval: "Оқушының мақұлдауын күтіп тұр. Ол рұқсат бермейінше прогресс көрсетілмейді.",
     pendingApprovalHint: "Оқушы прогресі туралы ақпаратты көрмес бұрын сұрауды мақұлдауы керек.",
-    codePlaceholder: "MP-XXXXXX",
+    codePlaceholder: "MP-XXXXXXXXXXXXXXXX",
     linking: "Байланыстырылуда…",
     linkStudent: "Оқушыны байланыстыру",
     invalidCode: "Шақыру коды жарамсыз",
