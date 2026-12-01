@@ -413,10 +413,15 @@ DECLARE
   props_str text;
 BEGIN
   props_str := lower(NEW.props::text);
-  -- Check for email patterns or common sensitive keys
-  IF props_str ~* '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' OR
-     props_str ~* '"(email|phone|password|secret|token|telegram_chat_id)"\s*:' THEN
-    RAISE EXCEPTION 'PII detected in event properties: %', NEW.props;
+  -- Event identifiers must be pseudonymous; never accept an email as an identity.
+  IF NEW.user_id_or_anon ~* '[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}' THEN
+    RAISE EXCEPTION 'PII is not allowed in event identity fields';
+  END IF;
+
+  -- Check event properties for email patterns or common sensitive keys.
+  IF props_str ~* '[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}' OR
+     props_str ~* '"(email|phone|password|secret|token|telegram_chat_id)"\\s*:' THEN
+    RAISE EXCEPTION 'PII detected in event properties';
   END IF;
   RETURN NEW;
 END;
