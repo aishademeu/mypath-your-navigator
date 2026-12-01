@@ -506,6 +506,7 @@ export const en = {
     linkTitle: "Link a student account",
     linkHint: "Ask your student to generate an invite code in their MyPath profile, then enter it here.",
     pendingApproval: "Waiting for the student's approval. No progress is shared until they approve.",
+    pendingApprovalHint: "The student must approve the request before you can see any shared progress.",
     codePlaceholder: "MP-XXXXXX",
     linking: "Linking…",
     linkStudent: "Link student",
