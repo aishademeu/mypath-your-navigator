@@ -319,7 +319,7 @@ export const linkStudentFn = createServerFn({ method: "POST" })
 
       const { data: claimed, error: claimError } = await (supabaseAdmin as any)
         .from("parent_student_links")
-        .update({ parent_id: parentId, status: "pending", updated_at: new Date().toISOString() })
+        .update({ parent_id: parentId, invite_code: null, status: "pending", updated_at: new Date().toISOString() })
         .eq("id", link.id)
         .eq("status", "pending")
         .eq("parent_id", link.student_id)
