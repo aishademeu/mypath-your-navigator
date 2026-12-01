@@ -29,6 +29,9 @@ jobs:
         run: |
           npm audit --json > npm-audit.json || true
           node -e "const a=require('./npm-audit.json'); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(name + ': ' + v.severity + ', direct=' + v.isDirect + ', fix=' + JSON.stringify(v.fixAvailable)); console.log('Totals:', JSON.stringify(a.metadata?.vulnerabilities || {}))"
+      - name: Dependency security gate
+        run: npm audit --audit-level=high
+
       - name: TypeScript
         run: npx tsc --noEmit
       - name: Production build
