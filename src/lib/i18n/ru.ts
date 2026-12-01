@@ -599,6 +599,11 @@ export const ru: Dict = {
     parentLinkApproved: "Доступ родителю разрешён.",
     parentLinkRejected: "Запрос отклонён.",
     parentLinkError: "Не удалось изменить доступ. Попробуй ещё раз.",
+    connectedParents: "Подключённые родители",
+    revokeParentAccess: "Отозвать доступ",
+    revokeParentConfirm: "Отозвать доступ этого родителя к твоему прогрессу в MyPath?",
+    parentAccessRevoked: "Доступ родителя отозван.",
+    inviteExpiryNote: "Код действует 7 дней и может быть использован только один раз.",
   },
   mentor: {
     kicker: "AI-Ментор MyPath",
