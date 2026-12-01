@@ -8,6 +8,31 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pg_trgm";
 
+-- Keep authorization helpers outside PostgREST's exposed public schema.
+-- The helper derives identity from the authenticated request; callers cannot
+-- supply another user's UUID to probe administrator status.
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA private TO authenticated;
+
+CREATE OR REPLACE FUNCTION private.is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog
+AS $function$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE id = (SELECT auth.uid())
+      AND role = 'admin'
+  );
+$function$;
+
+REVOKE ALL ON FUNCTION private.is_admin() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated;
+
 -- -----------------------------------------------------------------------------
 -- 1. PROFILES MIGRATION & EXTENSION
 -- -----------------------------------------------------------------------------
@@ -442,7 +467,7 @@ WITH CHECK (true);
 
 CREATE POLICY "events select admin only" ON public.events
 FOR SELECT TO authenticated
-USING (public.is_admin(auth.uid()));
+USING (private.is_admin());
 
 -- REPORTS TABLE
 CREATE TABLE IF NOT EXISTS public.reports (
@@ -471,12 +496,12 @@ WITH CHECK (user_id IS NULL);
 
 CREATE POLICY "reports read admin or own" ON public.reports
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 CREATE POLICY "reports update admin only" ON public.reports
 FOR UPDATE TO authenticated
-USING (public.is_admin(auth.uid()))
-WITH CHECK (public.is_admin(auth.uid()));
+USING (private.is_admin())
+WITH CHECK (private.is_admin());
 
 -- -----------------------------------------------------------------------------
 -- 10. CONSENT_LOG & AUDIT_LOG TABLES
@@ -496,7 +521,7 @@ GRANT ALL ON public.consent_log TO service_role;
 
 CREATE POLICY "own consent_log select" ON public.consent_log
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 CREATE POLICY "own consent_log insert" ON public.consent_log
 FOR INSERT TO authenticated
@@ -517,8 +542,8 @@ GRANT ALL ON public.audit_log TO service_role;
 
 CREATE POLICY "audit_log admin only" ON public.audit_log
 FOR ALL TO authenticated
-USING (public.is_admin(auth.uid()))
-WITH CHECK (public.is_admin(auth.uid()));
+USING (private.is_admin())
+WITH CHECK (private.is_admin());
 
 -- -----------------------------------------------------------------------------
 -- 11. ROW-LEVEL SECURITY POLICIES FOR NEW CONTRACT TABLES
@@ -528,7 +553,7 @@ WITH CHECK (public.is_admin(auth.uid()));
 DROP POLICY IF EXISTS "own portfolio select" ON public.portfolios;
 CREATE POLICY "own portfolio select" ON public.portfolios
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own portfolio modify" ON public.portfolios;
 CREATE POLICY "own portfolio modify" ON public.portfolios
@@ -540,7 +565,7 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "own evidence select" ON public.evidence;
 CREATE POLICY "own evidence select" ON public.evidence
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own evidence modify" ON public.evidence;
 CREATE POLICY "own evidence modify" ON public.evidence
@@ -552,7 +577,7 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "own applications select" ON public.applications;
 CREATE POLICY "own applications select" ON public.applications
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own applications modify" ON public.applications;
 CREATE POLICY "own applications modify" ON public.applications
@@ -564,7 +589,7 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "own reminders select" ON public.reminders;
 CREATE POLICY "own reminders select" ON public.reminders
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own reminders modify" ON public.reminders;
 CREATE POLICY "own reminders modify" ON public.reminders
@@ -576,7 +601,7 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "own mentor_messages select" ON public.mentor_messages;
 CREATE POLICY "own mentor_messages select" ON public.mentor_messages
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own mentor_messages modify" ON public.mentor_messages;
 CREATE POLICY "own mentor_messages modify" ON public.mentor_messages
@@ -588,7 +613,7 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "own payments select" ON public.payments;
 CREATE POLICY "own payments select" ON public.payments
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own payments insert" ON public.payments;
 CREATE POLICY "own payments insert" ON public.payments
@@ -598,8 +623,8 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "admin payments update" ON public.payments;
 CREATE POLICY "admin payments update" ON public.payments
 FOR UPDATE TO authenticated
-USING (public.is_admin(auth.uid()))
-WITH CHECK (public.is_admin(auth.uid()));
+USING (private.is_admin())
+WITH CHECK (private.is_admin());
 
 -- -----------------------------------------------------------------------------
 -- 12. SANITIZED PUBLIC PORTFOLIO VIEW (R-A1-03)
@@ -673,7 +698,7 @@ SELECT
   ) as items
 FROM public.portfolios p
 JOIN public.profiles pr ON p.user_id = pr.id
-WHERE p.is_public = true AND pr.parental_consent != 'pending';
+WHERE p.is_public = true AND pr.parental_consent = 'given';
 
 -- Grant read access to public portfolio view
 GRANT SELECT ON public.public_portfolios TO authenticated, anon;
