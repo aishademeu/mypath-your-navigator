@@ -60,8 +60,10 @@ if (!applicationTasks.includes('CREATE POLICY "own tasks"')) {
 if (applicationTasks.includes("is_linked_parent")) {
   throw new Error("Application tasks must not expose student application rows to parents.");
 }
-if (!hardening.includes("private.is_admin") || !hardening.includes("DROP FUNCTION IF EXISTS public.is_admin(uuid)")) {
-  throw new Error("Admin helper must be moved out of the exposed public schema.");
+if (!hardening.includes("private.is_admin()") ||
+    hardening.includes("private.is_admin(uuid)") ||
+    !hardening.includes("DROP FUNCTION IF EXISTS public.is_admin(uuid)")) {
+  throw new Error("Admin helper must be private and derive identity from auth.uid() without user-supplied IDs.");
 }
 if (!hardening.includes("REVOKE INSERT, UPDATE, DELETE ON public.parent_student_links FROM authenticated")) {
   throw new Error("Browser clients must not mutate parent link rows directly.");
