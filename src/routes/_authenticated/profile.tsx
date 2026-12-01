@@ -439,6 +439,9 @@ function ProfilePage() {
                     {inviteCode}
                   </span>
                 </div>
+                <p className="mt-2 max-w-xs text-right text-[11px] leading-relaxed text-navy/55">
+                  {dict.profile.inviteExpiryNote}
+                </p>
               ) : (
                 <button
                   disabled={generatingCode}
