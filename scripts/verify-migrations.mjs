@@ -61,6 +61,10 @@ if (!phaseA1.includes('CREATE POLICY "reports insert authenticated"') ||
 if (!parentCore.includes('CREATE POLICY "users can view own parent links"')) {
   throw new Error("Parent core migration must define the read-only link policy.");
 }
+if (!parentCore.includes("ALTER COLUMN student_id SET NOT NULL") ||
+    !parentCore.includes("WHERE student_id IS NULL")) {
+  throw new Error("Parent core must enforce the student account link when no legacy NULL rows remain.");
+}
 if (parentCore.includes('FOR ALL TO authenticated')) {
   throw new Error("Parent core migration must not grant browser clients link mutations.");
 }
