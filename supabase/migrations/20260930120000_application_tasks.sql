@@ -21,8 +21,8 @@ GRANT ALL ON public.application_tasks TO service_role;
 DROP POLICY IF EXISTS "own tasks" ON public.application_tasks;
 CREATE POLICY "own tasks" ON public.application_tasks
   FOR ALL TO authenticated
-  USING (auth.uid() = user_id)
-  WITH CHECK (auth.uid() = user_id);
+  USING ((SELECT auth.uid()) = user_id)
+  WITH CHECK ((SELECT auth.uid()) = user_id);
 
 CREATE INDEX IF NOT EXISTS idx_application_tasks_user_opp
   ON public.application_tasks (user_id, opportunity_id);
@@ -45,8 +45,5 @@ ALTER TABLE public.saved_opportunities
 -- 3. Add notes column to saved_opportunities if not exists
 ALTER TABLE public.saved_opportunities ADD COLUMN IF NOT EXISTS notes text;
 
--- 4. Allow parents to view linked student's applications (high-level only, no task details)
-DROP POLICY IF EXISTS "linked parent view applications" ON public.saved_opportunities;
-CREATE POLICY "linked parent view applications" ON public.saved_opportunities
-FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_linked_parent(auth.uid(), user_id) OR public.is_admin(auth.uid()));
+-- Parent accounts do not receive direct access to application records.
+-- The parent portal uses an explicit server-side overview allowlist after student consent.
