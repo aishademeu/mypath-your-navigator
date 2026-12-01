@@ -395,6 +395,76 @@ export const respondToParentLinkFn = createServerFn({ method: "POST" })
   });
 
 /**
+ * Parent portal: return only the explicitly approved, high-level student data.
+ * AI Mentor conversations, contact details, and private profile fields are never returned.
+ */
+export const getParentStudentOverviewFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: { studentId: string }) => d)
+  .handler(async ({ context, data }) => {
+    if ((await getAccountRole(context.userId)) !== "parent") {
+      return { success: false, error: "Only parent accounts can view a student overview" };
+    }
+
+    if (
+      typeof data.studentId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.studentId)
+    ) {
+      return { success: false, error: "Invalid student reference" };
+    }
+
+    const { data: approvedLink, error: linkError } = await (supabaseAdmin as any)
+      .from("parent_student_links")
+      .select("id")
+      .eq("parent_id", context.userId)
+      .eq("student_id", data.studentId)
+      .eq("status", "approved")
+      .maybeSingle();
+
+    if (linkError) throw linkError;
+    if (!approvedLink) {
+      return { success: false, error: "Student access has not been approved" };
+    }
+
+    const [profileRes, actionRes, hypothesesRes, portfolioRes] = await Promise.all([
+      (supabaseAdmin as any)
+        .from("profiles")
+        .select("name,country,city,grade,mini_bio")
+        .eq("id", data.studentId)
+        .maybeSingle(),
+      (supabaseAdmin as any)
+        .from("my_path_actions")
+        .select("action,why_it_matters,expected_outcome")
+        .eq("user_id", data.studentId)
+        .eq("status", "active")
+        .maybeSingle(),
+      (supabaseAdmin as any)
+        .from("career_hypotheses")
+        .select("direction_name,why_it_appeared,next_experiment")
+        .eq("user_id", data.studentId)
+        .eq("status", "active"),
+      (supabaseAdmin as any)
+        .from("portfolio_items")
+        .select("id,section,title,description,date")
+        .eq("user_id", data.studentId)
+        .order("created_at", { ascending: false }),
+    ]);
+
+    const queryError = profileRes.error || actionRes.error || hypothesesRes.error || portfolioRes.error;
+    if (queryError) throw queryError;
+
+    return {
+      success: true,
+      data: {
+        profile: profileRes.data,
+        action: actionRes.data,
+        hypotheses: hypothesesRes.data ?? [],
+        portfolio: portfolioRes.data ?? [],
+      },
+    };
+  });
+
+/**
  * 7. Admin Server Function: Moderate Opportunity (R-A1-08 Audit Logged)
  */
 export const moderateOpportunityFn = createServerFn({ method: "POST" })
