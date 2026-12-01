@@ -1,0 +1,47 @@
+export const INTERESTS = [
+  "Technology",
+  "Science",
+  "Mathematics",
+  "Engineering",
+  "Business",
+  "Entrepreneurship",
+  "Arts",
+  "Design",
+  "Music",
+  "Writing",
+  "Film & Media",
+  "Sports",
+  "Social Impact",
+  "Leadership",
+  "Law",
+  "Psychology",
+  "Healthcare",
+  "Environment",
+  "Education",
+  "History",
+  "Philosophy",
+  "Languages",
+] as const;
+
+export const OPPORTUNITY_TYPES = [
+  "Scholarships",
+  "Competitions",
+  "Research",
+  "Internships",
+  "Summer Programs",
+  "Volunteering",
+  "Hackathons",
+  "Leadership Programs",
+  "Courses",
+] as const;
+
+export const GOALS = [
+  "Build projects",
+  "Find competitions",
+  "Prepare for universities",
+  "Develop skills",
+  "Get scholarships",
+  "Do research",
+  "Start something of my own",
+  "Build my portfolio",
+] as const;
