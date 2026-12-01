@@ -68,3 +68,14 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.is_linked_parent(uuid, uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.is_linked_parent(uuid, uuid) TO authenticated;
+
+-- Do not expose entire student rows to parents through broad SELECT policies.
+-- Parent data is now served by getParentStudentOverviewFn, which uses a strict
+-- column allowlist and checks an approved parent_student_links row first.
+DROP POLICY IF EXISTS "linked parent view profile" ON public.profiles;
+DROP POLICY IF EXISTS "linked parent view actions" ON public.my_path_actions;
+DROP POLICY IF EXISTS "linked parent view hypotheses" ON public.career_hypotheses;
+DROP POLICY IF EXISTS "linked parent view portfolio" ON public.portfolio_items;
+
+-- The parent overview no longer relies on this helper through PostgREST/RLS.
+REVOKE ALL ON FUNCTION public.is_linked_parent(uuid, uuid) FROM PUBLIC, anon, authenticated;
