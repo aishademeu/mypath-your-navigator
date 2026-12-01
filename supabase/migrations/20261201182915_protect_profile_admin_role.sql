@@ -200,6 +200,11 @@ CREATE POLICY "users can view own parent links"
     OR (SELECT auth.uid()) = student_id
   );
 
+-- Defense in depth: browser clients have no direct mutation privileges on links.
+REVOKE INSERT, UPDATE, DELETE ON public.parent_student_links FROM authenticated;
+GRANT SELECT ON public.parent_student_links TO authenticated;
+GRANT ALL ON public.parent_student_links TO service_role;
+
 -- These exposed helpers are no longer needed by any policy.
 DROP FUNCTION IF EXISTS public.is_linked_parent(uuid, uuid);
 DROP FUNCTION IF EXISTS public.is_parent(uuid);
