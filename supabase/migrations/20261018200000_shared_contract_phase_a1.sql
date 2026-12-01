@@ -160,6 +160,18 @@ SET
     ELSE status
   END;
 
+-- Ensure stable, unique slugs for the seed migration's ON CONFLICT target.
+WITH duplicate_slugs AS (
+  SELECT id, slug, count(*) OVER (PARTITION BY slug) AS duplicate_count
+  FROM public.opportunities
+  WHERE slug IS NOT NULL
+)
+UPDATE public.opportunities AS opportunity
+SET slug = duplicate_slugs.slug || '-' || substr(opportunity.id::text, 1, 8)
+FROM duplicate_slugs
+WHERE opportunity.id = duplicate_slugs.id
+  AND duplicate_slugs.duplicate_count > 1;
+
 -- -----------------------------------------------------------------------------
 -- 3. PORTFOLIOS & PORTFOLIO_ITEMS (SHARED CONTRACT)
 -- -----------------------------------------------------------------------------
@@ -666,7 +678,7 @@ ON public.opportunities (status, deadline_date);
 CREATE INDEX IF NOT EXISTS idx_opportunities_directions_gin 
 ON public.opportunities USING GIN (directions);
 
-CREATE INDEX IF NOT EXISTS idx_opportunities_slug 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunities_slug 
 ON public.opportunities (slug);
 
 CREATE INDEX IF NOT EXISTS idx_applications_user_status 
