@@ -25,3 +25,46 @@ CREATE TRIGGER prevent_profile_admin_role_escalation
   BEFORE INSERT OR UPDATE OF role ON public.profiles
   FOR EACH ROW
   EXECUTE FUNCTION public.prevent_profile_admin_role_escalation();
+
+
+-- Keep authorization helpers callable by authenticated RLS policies only.
+-- Both functions must bind their first argument to the caller to prevent
+-- arbitrary UUID probing through PostgREST RPC.
+CREATE OR REPLACE FUNCTION public.is_admin(_user_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+  SELECT _user_id = auth.uid()
+    AND EXISTS (
+      SELECT 1
+      FROM public.profiles
+      WHERE id = _user_id
+        AND role = 'admin'
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION public.is_admin(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_admin(uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.is_linked_parent(_parent_id uuid, _student_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $function$
+  SELECT _parent_id = auth.uid()
+    AND EXISTS (
+      SELECT 1
+      FROM public.parent_student_links
+      WHERE parent_id = _parent_id
+        AND student_id = _student_id
+        AND status = 'approved'
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION public.is_linked_parent(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_linked_parent(uuid, uuid) TO authenticated;
