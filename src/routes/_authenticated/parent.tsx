@@ -4,8 +4,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useSession, useProfile, useParentStudentLinks } from "@/lib/supabase-hooks";
 import { useI18n } from "@/lib/i18n";
-import { linkStudentFn } from "@/lib/server-functions";
-import { supabase } from "@/integrations/supabase/client";
+import { getParentStudentOverviewFn, linkStudentFn } from "@/lib/server-functions";
 import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/_authenticated/parent")({ component: ParentPortalPage });
@@ -48,58 +47,21 @@ function ParentPortalPage() {
   );
   const activeStudentId = selectedStudentId || approvedLinks[0]?.student_id;
 
-  // Query linked student's high-level progress (RLS enforces privacy: no chat messages)
-  const { data: studentProfile } = useQuery({
-    queryKey: ["student-profile", activeStudentId],
-    enabled: !!activeStudentId,
+  // The server verifies the approved link and returns only explicitly shared fields.
+  const { data: parentOverview } = useQuery({
+    queryKey: ["parent-student-overview", activeStudentId],
+    enabled: !!activeStudentId && profile?.role === "parent",
     queryFn: async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("name,country,city,grade,mini_bio")
-        .eq("id", activeStudentId)
-        .maybeSingle();
-      return data;
+      const result = await getParentStudentOverviewFn({ data: { studentId: activeStudentId! } });
+      if (!result.success) throw new Error(result.error);
+      return result.data;
     },
   });
 
-  const { data: studentAction } = useQuery({
-    queryKey: ["student-action", activeStudentId],
-    enabled: !!activeStudentId,
-    queryFn: async () => {
-      const { data } = await (supabase as any)
-        .from("my_path_actions")
-        .select("action,why_it_matters,expected_outcome")
-        .eq("user_id", activeStudentId)
-        .eq("status", "active")
-        .maybeSingle();
-      return data;
-    },
-  });
-
-  const { data: studentHypotheses } = useQuery({
-    queryKey: ["student-hypotheses", activeStudentId],
-    enabled: !!activeStudentId,
-    queryFn: async () => {
-      const { data } = await (supabase as any)
-        .from("career_hypotheses")
-        .select("direction_name,why_it_appeared,next_experiment")
-        .eq("user_id", activeStudentId)
-        .eq("status", "active");
-      return data ?? [];
-    },
-  });
-
-  const { data: studentPortfolio } = useQuery({
-    queryKey: ["student-portfolio", activeStudentId],
-    enabled: !!activeStudentId,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("portfolio_items")
-        .select("id,section,title,description")
-        .eq("user_id", activeStudentId);
-      return data ?? [];
-    },
-  });
+  const studentProfile = parentOverview?.profile;
+  const studentAction = parentOverview?.action;
+  const studentHypotheses = parentOverview?.hypotheses ?? [];
+  const studentPortfolio = parentOverview?.portfolio ?? [];
 
   return (
     <div className="min-h-screen pb-24 md:pb-0 bg-background">
