@@ -32,6 +32,9 @@ jobs:
       - name: Dependency security gate
         run: npm audit --audit-level=high
 
+      - name: Database migration integrity
+        run: npm run check:migrations
+
       - name: TypeScript
         run: npx tsc --noEmit
       - name: Production build
