@@ -1,6 +1,11 @@
 name: MyPath dependency remediation
 
 on:
+  push:
+    branches:
+      - mypath-product-rebuild
+    paths:
+      - ".github/workflows/security-remediation.yml"
   workflow_dispatch:
 
 permissions:
