@@ -599,7 +599,7 @@ WITH CHECK (public.is_admin(auth.uid()));
 -- Items are included ONLY IF include_in_pdf = true.
 -- Evidence links are included ONLY IF evidence.is_public = true.
 
-CREATE OR REPLACE VIEW public.public_portfolios AS
+CREATE OR REPLACE VIEW public.public_portfolios WITH (security_barrier = true) AS
 SELECT 
   p.public_slug,
   p.export_locale,
