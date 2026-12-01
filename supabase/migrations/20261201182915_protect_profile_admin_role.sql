@@ -5,7 +5,7 @@
 CREATE OR REPLACE FUNCTION public.prevent_profile_admin_role_escalation()
 RETURNS trigger
 LANGUAGE plpgsql
-SET search_path = pg_catalog, public
+SET search_path = pg_catalog
 AS $function$
 BEGIN
   IF auth.uid() IS NOT NULL AND NEW.role = 'admin' THEN
@@ -27,16 +27,20 @@ CREATE TRIGGER prevent_profile_admin_role_escalation
   EXECUTE FUNCTION public.prevent_profile_admin_role_escalation();
 
 
--- RLS policies need this helper to bypass profiles RLS without exposing arbitrary
--- user-ID probing through PostgREST RPC.
-CREATE OR REPLACE FUNCTION public.is_admin(_user_id uuid)
+-- Keep the authorization helper outside PostgREST's exposed public schema.
+-- Its only permitted input is the current caller's own user ID.
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA private TO authenticated;
+
+CREATE OR REPLACE FUNCTION private.is_admin(_user_id uuid)
 RETURNS boolean
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = pg_catalog, public
+SET search_path = pg_catalog
 AS $function$
-  SELECT _user_id = auth.uid()
+  SELECT _user_id = (SELECT auth.uid())
     AND EXISTS (
       SELECT 1
       FROM public.profiles
@@ -45,23 +49,68 @@ AS $function$
     );
 $function$;
 
-REVOKE ALL ON FUNCTION public.is_admin(uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.is_admin(uuid) TO authenticated;
+REVOKE ALL ON FUNCTION private.is_admin(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.is_admin(uuid) TO authenticated;
 
 
--- Do not expose entire student rows to parents through broad SELECT policies.
--- Parent data is now served by getParentStudentOverviewFn, which checks an
--- approved parent_student_links row and returns only an explicit column allowlist.
+-- Remove the broad parent SELECT policies. Parent overview data is returned only
+-- by the authenticated server function after checking an approved link and an
+-- explicit field allowlist.
 DROP POLICY IF EXISTS "linked parent view profile" ON public.profiles;
 DROP POLICY IF EXISTS "linked parent view actions" ON public.my_path_actions;
 DROP POLICY IF EXISTS "linked parent view hypotheses" ON public.career_hypotheses;
 DROP POLICY IF EXISTS "linked parent view portfolio" ON public.portfolio_items;
 
--- The parent overview no longer relies on the broad linked-parent helper.
-DROP FUNCTION IF EXISTS public.is_linked_parent(uuid, uuid);
+-- Preserve explicit administrator read access without granting parents the same access.
+DROP POLICY IF EXISTS "admin read profiles" ON public.profiles;
+CREATE POLICY "admin read profiles"
+  ON public.profiles FOR SELECT TO authenticated
+  USING (private.is_admin((SELECT auth.uid())));
 
--- The public opportunities policy is evaluated for anon as well as authenticated.
--- Admin access is already covered by the separate authenticated ALL policy.
+DROP POLICY IF EXISTS "admin read actions" ON public.my_path_actions;
+CREATE POLICY "admin read actions"
+  ON public.my_path_actions FOR SELECT TO authenticated
+  USING (private.is_admin((SELECT auth.uid())));
+
+DROP POLICY IF EXISTS "admin read hypotheses" ON public.career_hypotheses;
+CREATE POLICY "admin read hypotheses"
+  ON public.career_hypotheses FOR SELECT TO authenticated
+  USING (private.is_admin((SELECT auth.uid())));
+
+DROP POLICY IF EXISTS "admin read portfolio" ON public.portfolio_items;
+CREATE POLICY "admin read portfolio"
+  ON public.portfolio_items FOR SELECT TO authenticated
+  USING (private.is_admin((SELECT auth.uid())));
+
+
+-- Update all remaining policies that previously called public.is_admin().
+ALTER POLICY "Admin write opportunities"
+  ON public.opportunities
+  USING (private.is_admin((SELECT auth.uid())))
+  WITH CHECK (private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "Admin manage telegram sources"
+  ON public.telegram_sources
+  USING (private.is_admin((SELECT auth.uid())))
+  WITH CHECK (private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "own manual payments select"
+  ON public.manual_payments
+  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "admin manual payments update"
+  ON public.manual_payments
+  USING (private.is_admin((SELECT auth.uid())))
+  WITH CHECK (private.is_admin((SELECT auth.uid())));
+
+-- Anonymous and authenticated visitors can read approved opportunities only.
+-- Administrator writes are handled by the separate ALL policy above.
 ALTER POLICY "Public read access for approved opportunities"
   ON public.opportunities
   USING (status = 'approved');
+
+
+-- These exposed helpers are no longer needed by any policy.
+DROP FUNCTION IF EXISTS public.is_linked_parent(uuid, uuid);
+DROP FUNCTION IF EXISTS public.is_parent(uuid);
+DROP FUNCTION IF EXISTS public.is_admin(uuid);
