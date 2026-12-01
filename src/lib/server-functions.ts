@@ -287,16 +287,30 @@ export const linkStudentFn = createServerFn({ method: "POST" })
         .eq("invite_code", data.inviteCode.trim().toUpperCase())
         .maybeSingle();
 
-      if (error || !link) {
-        return { success: false, error: "Invalid invite code" };
+      if (
+        error ||
+        !link ||
+        link.status !== "pending" ||
+        !link.student_id ||
+        link.student_id === parentId ||
+        link.parent_id !== link.student_id
+      ) {
+        return { success: false, error: "Invalid or already-used invite code" };
       }
 
-      await (supabaseAdmin as any)
+      const { data: claimed, error: claimError } = await (supabaseAdmin as any)
         .from("parent_student_links")
-        .update({ parent_id: parentId, status: "approved", updated_at: new Date().toISOString() })
-        .eq("id", link.id);
+        .update({ parent_id: parentId, status: "pending", updated_at: new Date().toISOString() })
+        .eq("id", link.id)
+        .eq("status", "pending")
+        .eq("parent_id", link.student_id)
+        .select("id")
+        .maybeSingle();
 
-      return { success: true, studentId: link.student_id };
+      if (claimError) throw claimError;
+      if (!claimed) return { success: false, error: "This invite code has already been used" };
+
+      return { success: true, pendingApproval: true };
     }
 
     return { success: false, error: "Please provide a valid code" };
@@ -309,16 +323,45 @@ export const generateParentInviteFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const studentId = context.userId;
-    const code = "MP-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const random = new Uint8Array(8);
+    globalThis.crypto.getRandomValues(random);
+    const code = "MP-" + Array.from(random, (value) => alphabet[value & 31]).join("");
 
-    await (supabaseAdmin as any).from("parent_student_links").insert({
+    const { error } = await (supabaseAdmin as any).from("parent_student_links").insert({
       student_id: studentId,
-      parent_id: studentId, // Temporary until claimed
+      parent_id: studentId, // Placeholder until a parent claims the code
       invite_code: code,
       status: "pending",
     });
 
+    if (error) throw error;
     return { inviteCode: code };
+  });
+
+/**
+ * Student approval is required before a parent can view any shared progress.
+ */
+export const respondToParentLinkFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: { linkId: string; decision: "approved" | "rejected" }) => d)
+  .handler(async ({ context, data }) => {
+    const { data: updated, error } = await (supabaseAdmin as any)
+      .from("parent_student_links")
+      .update({ status: data.decision, updated_at: new Date().toISOString() })
+      .eq("id", data.linkId)
+      .eq("student_id", context.userId)
+      .eq("status", "pending")
+      .neq("parent_id", context.userId)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!updated) {
+      return { success: false, error: "This parent request is no longer pending" };
+    }
+
+    return { success: true, status: data.decision };
   });
 
 /**
