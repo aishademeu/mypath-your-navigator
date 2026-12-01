@@ -43,6 +43,9 @@ function ParentPortalPage() {
   };
 
   const approvedLinks = (links || []).filter((l: any) => l.status === "approved" && l.student_id);
+  const pendingLinks = (links || []).filter(
+    (l: any) => l.parent_id === user?.id && l.status === "pending" && l.student_id,
+  );
   const activeStudentId = selectedStudentId || approvedLinks[0]?.student_id;
 
   // Query linked student's high-level progress (RLS enforces privacy: no chat messages)
@@ -141,6 +144,14 @@ function ParentPortalPage() {
           </form>
           {errorMsg && <p className="mt-2 text-xs text-destructive">{errorMsg}</p>}
         </div>
+
+        {pendingLinks.length > 0 && (
+          <div className="mt-6 rounded-3xl border border-gold/30 bg-white p-5 md:p-6">
+            <h2 className="font-display text-lg text-navy">{dict.parent.pendingApproval}</h2>
+            <p className="mt-1 text-xs leading-relaxed text-navy/60">{dict.parent.pendingApproval}</p>
+            <p className="mt-3 text-xs text-navy/50">{pendingLinks.length} {dict.parent.student}</p>
+          </div>
+        )}
 
         {/* Linked Student High-Level Overview */}
         {approvedLinks.length > 0 && activeStudentId && (
