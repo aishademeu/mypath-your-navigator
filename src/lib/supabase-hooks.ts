@@ -490,7 +490,7 @@ export function useParentStudentLinks(userId: string | undefined) {
       if (!userId) return [];
       const { data, error } = await (supabase as any)
         .from("parent_student_links")
-        .select("*")
+        .select("id,parent_id,student_id,status,created_at,updated_at")
         .or(`parent_id.eq.${userId},student_id.eq.${userId}`)
         .order("created_at", { ascending: false });
       if (error) throw error;
