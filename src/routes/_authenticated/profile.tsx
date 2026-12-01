@@ -445,7 +445,10 @@ function ProfilePage() {
               <div className="mt-3 space-y-3">
                 {pendingParentRequests.map((link: any) => (
                   <div key={link.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-3">
-                    <span className="text-sm font-medium text-navy">{dict.profile.parentRequest}</span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-navy">{link.parentName || dict.profile.parentRequest}</p>
+                      {link.parentEmail && <p className="mt-0.5 break-all text-xs text-navy/55">{link.parentEmail}</p>}
+                    </div>
                     <div className="flex gap-2">
                       <button
                         type="button"
