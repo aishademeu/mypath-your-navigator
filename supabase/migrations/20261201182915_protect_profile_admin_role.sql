@@ -68,6 +68,13 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.is_linked_parent(uuid, uuid) FROM PUBLIC, anon, authenticated;
 DROP FUNCTION IF EXISTS public.is_linked_parent(uuid, uuid);
+
+-- The public opportunities policy is evaluated for anon as well as authenticated.
+-- Admin access is already covered by the separate authenticated ALL policy.
+ALTER POLICY "Public read access for approved opportunities"
+  ON public.opportunities
+  USING (status = 'approved');
+
 GRANT EXECUTE ON FUNCTION public.is_linked_parent(uuid, uuid) TO authenticated;
 
 -- Do not expose entire student rows to parents through broad SELECT policies.
