@@ -28,29 +28,28 @@ CREATE TRIGGER prevent_profile_admin_role_escalation
 
 
 -- Keep the authorization helper outside PostgREST's exposed public schema.
--- Its only permitted input is the current caller's own user ID.
+-- It derives the caller from auth.uid() and accepts no user-supplied identity.
 CREATE SCHEMA IF NOT EXISTS private;
 REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
 GRANT USAGE ON SCHEMA private TO authenticated;
 
-CREATE OR REPLACE FUNCTION private.is_admin(_user_id uuid)
+CREATE OR REPLACE FUNCTION private.is_admin()
 RETURNS boolean
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = pg_catalog
 AS $function$
-  SELECT _user_id = (SELECT auth.uid())
-    AND EXISTS (
-      SELECT 1
-      FROM public.profiles
-      WHERE id = _user_id
-        AND role = 'admin'
-    );
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE id = (SELECT auth.uid())
+      AND role = 'admin'
+  );
 $function$;
 
-REVOKE ALL ON FUNCTION private.is_admin(uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION private.is_admin(uuid) TO authenticated;
+REVOKE ALL ON FUNCTION private.is_admin() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated;
 
 
 -- Remove the broad parent SELECT policies. Parent overview data is returned only
@@ -65,96 +64,96 @@ DROP POLICY IF EXISTS "linked parent view portfolio" ON public.portfolio_items;
 DROP POLICY IF EXISTS "admin read profiles" ON public.profiles;
 CREATE POLICY "admin read profiles"
   ON public.profiles FOR SELECT TO authenticated
-  USING (private.is_admin((SELECT auth.uid())));
+  USING (private.is_admin());
 
 DROP POLICY IF EXISTS "admin read actions" ON public.my_path_actions;
 CREATE POLICY "admin read actions"
   ON public.my_path_actions FOR SELECT TO authenticated
-  USING (private.is_admin((SELECT auth.uid())));
+  USING (private.is_admin());
 
 DROP POLICY IF EXISTS "admin read hypotheses" ON public.career_hypotheses;
 CREATE POLICY "admin read hypotheses"
   ON public.career_hypotheses FOR SELECT TO authenticated
-  USING (private.is_admin((SELECT auth.uid())));
+  USING (private.is_admin());
 
 DROP POLICY IF EXISTS "admin read portfolio" ON public.portfolio_items;
 CREATE POLICY "admin read portfolio"
   ON public.portfolio_items FOR SELECT TO authenticated
-  USING (private.is_admin((SELECT auth.uid())));
+  USING (private.is_admin());
 
 
 -- Update all remaining policies that previously called public.is_admin().
 ALTER POLICY "Admin write opportunities"
   ON public.opportunities
-  USING (private.is_admin((SELECT auth.uid())))
-  WITH CHECK (private.is_admin((SELECT auth.uid())));
+  USING (private.is_admin())
+  WITH CHECK (private.is_admin());
 
 ALTER POLICY "Admin manage telegram sources"
   ON public.telegram_sources
-  USING (private.is_admin((SELECT auth.uid())))
-  WITH CHECK (private.is_admin((SELECT auth.uid())));
+  USING (private.is_admin())
+  WITH CHECK (private.is_admin());
 
 ALTER POLICY "own manual payments select"
   ON public.manual_payments
-  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+  USING ((auth.uid() = user_id) OR private.is_admin());
 
 ALTER POLICY "admin manual payments update"
   ON public.manual_payments
-  USING (private.is_admin((SELECT auth.uid())))
-  WITH CHECK (private.is_admin((SELECT auth.uid())));
+  USING (private.is_admin())
+  WITH CHECK (private.is_admin());
 
 -- Phase A1 introduced additional admin policies. Move all of them to the
 -- non-exposed private helper before dropping public.is_admin(uuid).
 ALTER POLICY "events select admin only"
   ON public.events
-  USING (private.is_admin((SELECT auth.uid())));
+  USING (private.is_admin());
 
 ALTER POLICY "reports read admin or own"
   ON public.reports
-  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+  USING ((auth.uid() = user_id) OR private.is_admin());
 
 ALTER POLICY "reports update admin only"
   ON public.reports
-  USING (private.is_admin((SELECT auth.uid())))
-  WITH CHECK (private.is_admin((SELECT auth.uid())));
+  USING (private.is_admin())
+  WITH CHECK (private.is_admin());
 
 ALTER POLICY "own consent_log select"
   ON public.consent_log
-  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+  USING ((auth.uid() = user_id) OR private.is_admin());
 
 ALTER POLICY "audit_log admin only"
   ON public.audit_log
-  USING (private.is_admin((SELECT auth.uid())))
-  WITH CHECK (private.is_admin((SELECT auth.uid())));
+  USING (private.is_admin())
+  WITH CHECK (private.is_admin());
 
 ALTER POLICY "own portfolio select"
   ON public.portfolios
-  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+  USING ((auth.uid() = user_id) OR private.is_admin());
 
 ALTER POLICY "own evidence select"
   ON public.evidence
-  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+  USING ((auth.uid() = user_id) OR private.is_admin());
 
 ALTER POLICY "own applications select"
   ON public.applications
-  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+  USING ((auth.uid() = user_id) OR private.is_admin());
 
 ALTER POLICY "own reminders select"
   ON public.reminders
-  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+  USING ((auth.uid() = user_id) OR private.is_admin());
 
 ALTER POLICY "own mentor_messages select"
   ON public.mentor_messages
-  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+  USING ((auth.uid() = user_id) OR private.is_admin());
 
 ALTER POLICY "own payments select"
   ON public.payments
-  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+  USING ((auth.uid() = user_id) OR private.is_admin());
 
 ALTER POLICY "admin payments update"
   ON public.payments
-  USING (private.is_admin((SELECT auth.uid())))
-  WITH CHECK (private.is_admin((SELECT auth.uid())));
+  USING (private.is_admin())
+  WITH CHECK (private.is_admin());
 
 -- Storage policies are created by the preceding evidence bucket migration.
 ALTER POLICY "evidence_user_select"
@@ -163,7 +162,7 @@ ALTER POLICY "evidence_user_select"
     bucket_id = 'evidence'
     AND (
       (storage.foldername(name))[1] = auth.uid()::text
-      OR private.is_admin((SELECT auth.uid()))
+      OR private.is_admin()
     )
   );
 
@@ -173,7 +172,7 @@ ALTER POLICY "evidence_user_delete"
     bucket_id = 'evidence'
     AND (
       (storage.foldername(name))[1] = auth.uid()::text
-      OR private.is_admin((SELECT auth.uid()))
+      OR private.is_admin()
     )
   );
 
