@@ -409,19 +409,19 @@ export const getPendingParentRequestsFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     if ((await getAccountRole(context.userId)) !== "student") {
-      return { requests: [] };
+      return { requests: [], approvedParents: [] };
     }
 
     const { data: links, error: linksError } = await (supabaseAdmin as any)
       .from("parent_student_links")
-      .select("id,parent_id,created_at")
+      .select("id,parent_id,created_at,status")
       .eq("student_id", context.userId)
       .neq("parent_id", context.userId)
-      .eq("status", "pending")
+      .in("status", ["pending", "approved"])
       .order("created_at", { ascending: false });
 
     if (linksError) throw linksError;
-    if (!links?.length) return { requests: [] };
+    if (!links?.length) return { requests: [], approvedParents: [] };
 
     const parentIds = [...new Set(links.map((link: any) => link.parent_id).filter(Boolean))];
     const { data: parents, error: parentsError } = await (supabaseAdmin as any)
@@ -432,17 +432,53 @@ export const getPendingParentRequestsFn = createServerFn({ method: "POST" })
 
     if (parentsError) throw parentsError;
 
-    return {
-      requests: links.map((link: any) => {
-        const parent = (parents ?? []).find((candidate: any) => candidate.id === link.parent_id);
-        return {
-          id: link.id,
-          parentName: parent?.name ?? null,
-          parentEmail: parent?.email ?? null,
-          createdAt: link.created_at,
-        };
-      }),
+    const parentById = new Map<string, { name: string | null; email: string | null }>(
+      (parents ?? []).map((parent: any) => [
+        parent.id,
+        { name: parent.name ?? null, email: parent.email ?? null },
+      ]),
+    );
+
+    const toParentSummary = (link: any) => {
+      const parent = parentById.get(link.parent_id);
+      return {
+        id: link.id,
+        parentName: parent?.name ?? null,
+        parentEmail: parent?.email ?? null,
+        createdAt: link.created_at,
+      };
     };
+
+    return {
+      requests: links.filter((link: any) => link.status === "pending").map(toParentSummary),
+      approvedParents: links.filter((link: any) => link.status === "approved").map(toParentSummary),
+    };
+  });
+
+/**
+ * Revoke a parent's access. Only the linked student can perform this action.
+ */
+export const revokeParentLinkFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: { linkId: string }) => d)
+  .handler(async ({ context, data }) => {
+    if ((await getAccountRole(context.userId)) !== "student") {
+      return { success: false, error: "Only the linked student can revoke parent access" };
+    }
+
+    const { data: deleted, error } = await (supabaseAdmin as any)
+      .from("parent_student_links")
+      .delete()
+      .eq("id", data.linkId)
+      .eq("student_id", context.userId)
+      .eq("status", "approved")
+      .neq("parent_id", context.userId)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!deleted) return { success: false, error: "This parent connection was not found" };
+    return { success: true };
   });
 
 /**
