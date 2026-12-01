@@ -424,15 +424,9 @@ export const getPendingParentRequestsFn = createServerFn({ method: "POST" })
 
     if (parentsError) throw parentsError;
 
-    const parentById = new Map<string, { name: string | null; email: string | null }>(
-      (parents ?? []).map((parent: any) => [
-        parent.id,
-        { name: parent.name ?? null, email: parent.email ?? null },
-      ]),
-    );
     return {
       requests: links.map((link: any) => {
-        const parent = parentById.get(link.parent_id);
+        const parent = (parents ?? []).find((candidate: any) => candidate.id === link.parent_id);
         return {
           id: link.id,
           parentName: parent?.name ?? null,
