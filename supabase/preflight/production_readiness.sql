@@ -55,6 +55,22 @@ checks AS (
   UNION ALL
 
   SELECT
+    'parent_student_id_required',
+    CASE
+      WHEN EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'parent_student_links'
+          AND column_name = 'student_id'
+          AND is_nullable = 'NO'
+      ) THEN 'PASS'
+      ELSE 'PENDING'
+    END,
+    'Current parent invitations must point to an existing student account'
+
+  UNION ALL
+
+  SELECT
     'parent_link_browser_writes',
     CASE
       WHEN to_regclass('public.parent_student_links') IS NULL THEN 'BLOCKED'
