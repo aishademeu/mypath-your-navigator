@@ -437,6 +437,40 @@ function ProfilePage() {
           </div>
         </section>
 
+          {pendingParentRequests.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-gold/30 bg-ivory p-4">
+              <h3 className="text-sm font-semibold text-navy">{dict.profile.pendingParentRequest}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-navy/65">{dict.profile.parentRequestHint}</p>
+              <div className="mt-3 space-y-3">
+                {pendingParentRequests.map((link: any) => (
+                  <div key={link.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-3">
+                    <span className="text-sm font-medium text-navy">{dict.profile.parentRequest}</span>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={respondingToParentLinkId === link.id}
+                        onClick={() => handleParentLinkResponse(link.id, "rejected")}
+                        className="min-h-9 rounded-lg border border-navy/15 px-3 text-xs font-semibold text-navy disabled:opacity-50"
+                      >
+                        {dict.profile.rejectParent}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={respondingToParentLinkId === link.id}
+                        onClick={() => handleParentLinkResponse(link.id, "approved")}
+                        className="min-h-9 rounded-lg bg-navy px-3 text-xs font-semibold text-ivory disabled:opacity-50"
+                      >
+                        {respondingToParentLinkId === link.id ? dict.common.working : dict.profile.approveParent}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {parentLinkFeedback && (
+            <p className="mt-3 text-xs text-navy/70" role="status">{parentLinkFeedback}</p>
+          )}
         {/* Recommendation preferences */}
         <section className="mt-6 rounded-3xl border border-navy/10 bg-white p-5 md:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
