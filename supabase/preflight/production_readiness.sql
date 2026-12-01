@@ -1,0 +1,165 @@
+-- MyPath production readiness preflight.
+-- READ ONLY: this script inspects migration history, schema drift, RLS, and grants.
+-- Run it in Supabase SQL Editor before applying any pending migrations.
+
+WITH expected_migrations(version, description) AS (
+  VALUES
+    ('20260911120000', 'parent core'),
+    ('20260930120000', 'application tasks'),
+    ('20261018200000', 'shared contract A1'),
+    ('20261018200100', 'private evidence storage'),
+    ('20261101160000', 'verified opportunity seed'),
+    ('20261201182915', 'profile and parent security hardening')
+),
+checks AS (
+  SELECT
+    'migration_history' AS check_name,
+    CASE WHEN count(*) FILTER (
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM supabase_migrations.schema_migrations applied
+        WHERE applied.version = expected_migrations.version
+      )
+    ) = 0 THEN 'PASS' ELSE 'PENDING' END AS status,
+    string_agg(
+      expected_migrations.version || ' ' || expected_migrations.description,
+      E'\n' ORDER BY expected_migrations.version
+    ) FILTER (
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM supabase_migrations.schema_migrations applied
+        WHERE applied.version = expected_migrations.version
+      )
+    ) AS details
+  FROM expected_migrations
+
+  UNION ALL
+
+  SELECT
+    'application_tasks_table',
+    CASE WHEN to_regclass('public.application_tasks') IS NOT NULL THEN 'PASS' ELSE 'PENDING' END,
+    'Expected table: public.application_tasks'
+
+  UNION ALL
+
+  SELECT
+    'parent_invite_expiry',
+    CASE WHEN EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public'
+        AND table_name = 'parent_student_links'
+        AND column_name = 'invite_expires_at'
+    ) THEN 'PASS' ELSE 'PENDING' END,
+    'Expected column: parent_student_links.invite_expires_at'
+
+  UNION ALL
+
+  SELECT
+    'parent_link_browser_writes',
+    CASE
+      WHEN to_regclass('public.parent_student_links') IS NULL THEN 'BLOCKED'
+      WHEN has_table_privilege('authenticated', 'public.parent_student_links', 'INSERT')
+        OR has_table_privilege('authenticated', 'public.parent_student_links', 'UPDATE')
+        OR has_table_privilege('authenticated', 'public.parent_student_links', 'DELETE')
+      THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'Authenticated browser clients must not mutate parent_student_links directly'
+
+  UNION ALL
+
+  SELECT
+    'parent_link_rls',
+    CASE
+      WHEN EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public'
+          AND tablename = 'parent_student_links'
+          AND roles @> ARRAY['authenticated']::name[]
+          AND cmd IN ('ALL', 'INSERT', 'UPDATE', 'DELETE')
+      ) THEN 'FAIL'
+      WHEN NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'public'
+          AND tablename = 'parent_student_links'
+          AND policyname = 'users can view own parent links'
+          AND cmd = 'SELECT'
+      ) THEN 'PENDING'
+      ELSE 'PASS'
+    END,
+    'Only own-link SELECT policy should remain for authenticated clients'
+
+  UNION ALL
+
+  SELECT
+    'parent_data_direct_select',
+    CASE WHEN EXISTS (
+      SELECT 1 FROM pg_policies
+      WHERE schemaname = 'public'
+        AND tablename IN ('profiles', 'my_path_actions', 'career_hypotheses', 'portfolio_items')
+        AND policyname LIKE 'linked parent view%'
+    ) THEN 'FAIL' ELSE 'PASS' END,
+    'Parents must receive the allowlisted overview through the server function, not broad table SELECT policies'
+
+  UNION ALL
+
+  SELECT
+    'admin_role_escalation_trigger',
+    CASE WHEN EXISTS (
+      SELECT 1 FROM pg_trigger
+      WHERE tgrelid = to_regclass('public.profiles')
+        AND tgname = 'prevent_profile_admin_role_escalation'
+        AND NOT tgisinternal
+    ) THEN 'PASS' ELSE 'PENDING' END,
+    'Authenticated users must not be able to set profiles.role = admin'
+
+  UNION ALL
+
+  SELECT
+    'public_definer_rpc',
+    CASE WHEN EXISTS (
+      SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'public'
+        AND p.prosecdef
+        AND (
+          has_function_privilege('anon', p.oid, 'EXECUTE')
+          OR has_function_privilege('authenticated', p.oid, 'EXECUTE')
+        )
+    ) THEN 'FAIL' ELSE 'PASS' END,
+    'No SECURITY DEFINER function in public should be executable by anon/authenticated'
+
+  UNION ALL
+
+  SELECT
+    'private_admin_helper',
+    CASE
+      WHEN to_regprocedure('private.is_admin()') IS NOT NULL
+       AND to_regprocedure('public.is_admin(uuid)') IS NULL
+       AND to_regprocedure('public.is_linked_parent(uuid,uuid)') IS NULL
+       AND to_regprocedure('public.is_parent(uuid)') IS NULL
+      THEN 'PASS'
+      ELSE 'PENDING'
+    END,
+    'Authorization helper must be private and derive identity from auth.uid()'
+
+  UNION ALL
+
+  SELECT
+    'public_portfolio_consent',
+    CASE
+      WHEN to_regclass('public.public_portfolios') IS NULL THEN 'PENDING'
+      WHEN position(
+        'parental_consent = ''given'''
+        IN lower(pg_get_viewdef(to_regclass('public.public_portfolios'), true))
+      ) > 0 THEN 'PASS'
+      ELSE 'FAIL'
+    END,
+    'Public portfolios must be visible only after explicit parental consent'
+)
+SELECT check_name, status, details
+FROM checks
+ORDER BY
+  CASE status WHEN 'FAIL' THEN 0 WHEN 'BLOCKED' THEN 1 WHEN 'PENDING' THEN 2 ELSE 3 END,
+  check_name;
