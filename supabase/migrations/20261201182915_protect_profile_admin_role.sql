@@ -103,6 +103,80 @@ ALTER POLICY "admin manual payments update"
   USING (private.is_admin((SELECT auth.uid())))
   WITH CHECK (private.is_admin((SELECT auth.uid())));
 
+-- Phase A1 introduced additional admin policies. Move all of them to the
+-- non-exposed private helper before dropping public.is_admin(uuid).
+ALTER POLICY "events select admin only"
+  ON public.events
+  USING (private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "reports read admin or own"
+  ON public.reports
+  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "reports update admin only"
+  ON public.reports
+  USING (private.is_admin((SELECT auth.uid())))
+  WITH CHECK (private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "own consent_log select"
+  ON public.consent_log
+  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "audit_log admin only"
+  ON public.audit_log
+  USING (private.is_admin((SELECT auth.uid())))
+  WITH CHECK (private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "own portfolio select"
+  ON public.portfolios
+  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "own evidence select"
+  ON public.evidence
+  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "own applications select"
+  ON public.applications
+  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "own reminders select"
+  ON public.reminders
+  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "own mentor_messages select"
+  ON public.mentor_messages
+  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "own payments select"
+  ON public.payments
+  USING ((auth.uid() = user_id) OR private.is_admin((SELECT auth.uid())));
+
+ALTER POLICY "admin payments update"
+  ON public.payments
+  USING (private.is_admin((SELECT auth.uid())))
+  WITH CHECK (private.is_admin((SELECT auth.uid())));
+
+-- Storage policies are created by the preceding evidence bucket migration.
+ALTER POLICY "evidence_user_select"
+  ON storage.objects
+  USING (
+    bucket_id = 'evidence'
+    AND (
+      (storage.foldername(name))[1] = auth.uid()::text
+      OR private.is_admin((SELECT auth.uid()))
+    )
+  );
+
+ALTER POLICY "evidence_user_delete"
+  ON storage.objects
+  USING (
+    bucket_id = 'evidence'
+    AND (
+      (storage.foldername(name))[1] = auth.uid()::text
+      OR private.is_admin((SELECT auth.uid()))
+    )
+  );
+
 -- Anonymous and authenticated visitors can read approved opportunities only.
 -- Administrator writes are handled by the separate ALL policy above.
 ALTER POLICY "Public read access for approved opportunities"
