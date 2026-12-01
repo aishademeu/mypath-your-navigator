@@ -110,6 +110,18 @@ ALTER POLICY "Public read access for approved opportunities"
   USING (status = 'approved');
 
 
+-- Parent/student link rows are read-only to browser clients. All mutations
+-- (invite creation, claiming, approval, rejection, unlinking) must go through
+-- authenticated server functions that verify the caller's role and row ownership.
+DROP POLICY IF EXISTS "parent or student links access" ON public.parent_student_links;
+DROP POLICY IF EXISTS "users can view own parent links" ON public.parent_student_links;
+CREATE POLICY "users can view own parent links"
+  ON public.parent_student_links FOR SELECT TO authenticated
+  USING (
+    (SELECT auth.uid()) = parent_id
+    OR (SELECT auth.uid()) = student_id
+  );
+
 -- These exposed helpers are no longer needed by any policy.
 DROP FUNCTION IF EXISTS public.is_linked_parent(uuid, uuid);
 DROP FUNCTION IF EXISTS public.is_parent(uuid);
