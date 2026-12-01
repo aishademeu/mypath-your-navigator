@@ -148,8 +148,7 @@ function ParentPortalPage() {
         {pendingLinks.length > 0 && (
           <div className="mt-6 rounded-3xl border border-gold/30 bg-white p-5 md:p-6">
             <h2 className="font-display text-lg text-navy">{dict.parent.pendingApproval}</h2>
-            <p className="mt-1 text-xs leading-relaxed text-navy/60">{dict.parent.pendingApproval}</p>
-            <p className="mt-3 text-xs text-navy/50">{pendingLinks.length} {dict.parent.student}</p>
+            <p className="mt-1 text-xs leading-relaxed text-navy/60">{dict.parent.pendingApprovalHint}</p>
           </div>
         )}
 
