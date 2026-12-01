@@ -502,7 +502,7 @@ export const ru: Dict = {
     linkHint: "Попросите ученика создать код приглашения в профиле MyPath и введите его здесь.",
     pendingApproval: "Ожидаем подтверждения ученика. Данные не будут доступны, пока он не разрешит доступ.",
     pendingApprovalHint: "Ученик должен подтвердить запрос, прежде чем ты сможешь увидеть любую информацию о его прогрессе.",
-    codePlaceholder: "MP-XXXXXX",
+    codePlaceholder: "MP-XXXXXXXXXXXXXXXX",
     linking: "Привязка…",
     linkStudent: "Привязать ученика",
     invalidCode: "Неверный код приглашения",
