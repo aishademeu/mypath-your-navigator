@@ -42,7 +42,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 function Dashboard() {
-  const { lang } = useI18n();
+  const { lang, dict } = useI18n();
   const { user } = useSession();
   const { data: profile } = useProfile(user);
   const { data: onboarding } = useOnboarding(user);
