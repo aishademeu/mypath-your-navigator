@@ -486,6 +486,8 @@ export function useParentStudentLinks(userId: string | undefined) {
   return useQuery({
     queryKey: ["parent-student-links", userId],
     enabled: !!userId,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       if (!userId) return [];
       const { data, error } = await (supabase as any)
