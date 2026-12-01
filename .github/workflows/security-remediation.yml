@@ -6,6 +6,7 @@ on:
       - mypath-product-rebuild
     paths:
       - ".github/workflows/security-remediation.yml"
+      - "package.json"
   workflow_dispatch:
 
 permissions:
@@ -27,8 +28,8 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install locked dependencies
-        run: npm ci
+      - name: Install and reconcile dependencies
+        run: npm install
 
       - name: Apply non-breaking security fixes
         run: |
