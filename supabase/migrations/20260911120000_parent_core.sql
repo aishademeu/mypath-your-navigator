@@ -41,6 +41,21 @@ ALTER TABLE public.parent_student_links
   ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now(),
   ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
 
+-- Older installations may have allowed email-only invitations with a NULL student_id.
+-- Enforce the current account-to-account contract only when no legacy NULL rows remain.
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.parent_student_links
+    WHERE student_id IS NULL
+  ) THEN
+    ALTER TABLE public.parent_student_links
+      ALTER COLUMN student_id SET NOT NULL;
+  END IF;
+END
+$;
+
 DO $$
 BEGIN
   IF NOT EXISTS (
