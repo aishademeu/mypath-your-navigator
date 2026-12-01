@@ -110,6 +110,10 @@ ALTER POLICY "Public read access for approved opportunities"
   USING (status = 'approved');
 
 
+-- Invite codes are short-lived; null expiry invalidates any legacy invite.
+ALTER TABLE public.parent_student_links
+  ADD COLUMN IF NOT EXISTS invite_expires_at timestamptz;
+
 -- Parent/student link rows are read-only to browser clients. All mutations
 -- (invite creation, claiming, approval, rejection, unlinking) must go through
 -- authenticated server functions that verify the caller's role and row ownership.
