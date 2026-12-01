@@ -38,6 +38,16 @@ if (!phaseA1.includes("CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunities_slug"
 if (!seed.includes("ON CONFLICT (slug)")) {
   throw new Error("Opportunity seed must remain idempotent by slug.");
 }
+if (!phaseA1.includes("parental_consent = 'given'")) {
+  throw new Error("Public contact details must require explicit parental consent.");
+}
+if (!phaseA1.includes("security_barrier = true")) {
+  throw new Error("Public portfolio view must use a security barrier.");
+}
+if (!phaseA1.includes('CREATE POLICY "reports insert authenticated"') ||
+    !phaseA1.includes('CREATE POLICY "reports insert anonymous"')) {
+  throw new Error("Reports must not allow authenticated users to impersonate another reporter.");
+}
 if (!parentCore.includes('CREATE POLICY "users can view own parent links"')) {
   throw new Error("Parent core migration must define the read-only link policy.");
 }
