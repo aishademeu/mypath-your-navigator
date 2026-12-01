@@ -597,7 +597,7 @@ export const en = {
     inviteCodeLabel: "Share this code with your parent:",
     inviteCodeNote: "Your parent will create a MyPath account and enter this code to connect.",
     pendingParentRequest: "Parent access request",
-    parentRequestHint: "A parent account is asking to view the progress you choose to share. Approve only if you recognize and trust this person. Your AI Mentor conversations stay private.",
+    parentRequestHint: "A parent account is asking to connect. If you approve, it can see your name, country, city, grade, short bio, current next step, active career directions, and portfolio entries. It cannot see your email, phone, or AI Mentor conversations. Approve only if you recognize and trust this person.",
     parentRequest: "A parent account requested to connect",
     approveParent: "Approve",
     rejectParent: "Decline",
