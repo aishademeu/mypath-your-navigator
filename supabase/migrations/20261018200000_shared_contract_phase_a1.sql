@@ -612,7 +612,7 @@ SELECT
   pr.country_code,
   -- Contact fields: strictly gated by show_contact AND parental consent!
   CASE 
-    WHEN p.show_contact = true AND pr.parental_consent != 'pending' THEN pr.email 
+    WHEN p.show_contact = true AND pr.parental_consent = 'given' THEN pr.email 
     ELSE NULL 
   END as contact_email,
   -- Avatar: gated by show_photo
