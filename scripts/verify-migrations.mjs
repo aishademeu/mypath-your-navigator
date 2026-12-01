@@ -38,11 +38,21 @@ if (!phaseA1.includes("CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunities_slug"
 if (!seed.includes("ON CONFLICT (slug)")) {
   throw new Error("Opportunity seed must remain idempotent by slug.");
 }
-if (!phaseA1.includes("parental_consent = 'given'")) {
-  throw new Error("Public contact details must require explicit parental consent.");
+const publicPortfolioView = phaseA1.slice(
+  phaseA1.indexOf("CREATE OR REPLACE VIEW public.public_portfolios"),
+  phaseA1.indexOf("GRANT SELECT ON public.public_portfolios"),
+);
+if (!publicPortfolioView.includes("security_barrier = true") ||
+    !publicPortfolioView.includes("WHERE p.is_public = true AND pr.parental_consent = 'given'")) {
+  throw new Error("Public portfolio view must be a security barrier and require explicit consent before publishing any student data.");
 }
-if (!phaseA1.includes("security_barrier = true")) {
-  throw new Error("Public portfolio view must use a security barrier.");
+if (!phaseA1.includes("CREATE OR REPLACE FUNCTION private.is_admin()") ||
+    phaseA1.includes("public.is_admin(auth.uid())")) {
+  throw new Error("Phase A1 policies must use the private caller-scoped admin helper.");
+}
+const evidenceStorage = await readMigration("20261018200100_evidence_storage_bucket.sql");
+if (evidenceStorage.includes("public.is_admin") || !evidenceStorage.includes("private.is_admin()")) {
+  throw new Error("Evidence storage policies must use the private admin helper.");
 }
 if (!phaseA1.includes('CREATE POLICY "reports insert authenticated"') ||
     !phaseA1.includes('CREATE POLICY "reports insert anonymous"')) {
