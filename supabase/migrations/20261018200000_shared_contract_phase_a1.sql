@@ -595,7 +595,7 @@ WITH CHECK (public.is_admin(auth.uid()));
 -- 12. SANITIZED PUBLIC PORTFOLIO VIEW (R-A1-03)
 -- -----------------------------------------------------------------------------
 -- NEVER exposes email, phone, birth_year, or telegram_chat_id!
--- Contact information is displayed ONLY IF show_contact = true AND parental_consent != 'pending'.
+-- Contact information is displayed ONLY IF show_contact = true AND parental_consent = 'given'.
 -- Items are included ONLY IF include_in_pdf = true.
 -- Evidence links are included ONLY IF evidence.is_public = true.
 
