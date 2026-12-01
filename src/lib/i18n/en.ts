@@ -604,6 +604,11 @@ export const en = {
     parentLinkApproved: "Parent access approved.",
     parentLinkRejected: "Request declined.",
     parentLinkError: "Could not update parent access. Please try again.",
+    connectedParents: "Connected parents",
+    revokeParentAccess: "Revoke access",
+    revokeParentConfirm: "Remove this parent's access to your MyPath progress?",
+    parentAccessRevoked: "Parent access has been revoked.",
+    inviteExpiryNote: "This code expires in 7 days and can only be used once.",
   },
   mentor: {
     kicker: "AI Mentor",
