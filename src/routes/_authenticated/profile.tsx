@@ -433,15 +433,17 @@ function ProfilePage() {
             </div>
             <div>
               {inviteCode ? (
-                <div className="flex items-center gap-2 rounded-2xl bg-lavender/20 px-4 py-2">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 rounded-2xl bg-lavender/20 px-4 py-2">
                   <span className="text-xs text-navy/70">{dict.profile.code}:</span>
                   <span className="font-mono text-sm font-bold tracking-wider text-navy">
                     {inviteCode}
                   </span>
                 </div>
-                <p className="mt-2 max-w-xs text-right text-[11px] leading-relaxed text-navy/55">
-                  {dict.profile.inviteExpiryNote}
-                </p>
+                  <p className="max-w-xs text-right text-[11px] leading-relaxed text-navy/55">
+                    {dict.profile.inviteExpiryNote}
+                  </p>
+                </div>
               ) : (
                 <button
                   disabled={generatingCode}
