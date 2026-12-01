@@ -395,6 +395,50 @@ export const respondToParentLinkFn = createServerFn({ method: "POST" })
   });
 
 /**
+ * Student profile: identify pending parent requests without exposing unrelated profiles.
+ */
+export const getPendingParentRequestsFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    if ((await getAccountRole(context.userId)) !== "student") {
+      return { requests: [] };
+    }
+
+    const { data: links, error: linksError } = await (supabaseAdmin as any)
+      .from("parent_student_links")
+      .select("id,parent_id,created_at")
+      .eq("student_id", context.userId)
+      .neq("parent_id", context.userId)
+      .eq("status", "pending")
+      .order("created_at", { ascending: false });
+
+    if (linksError) throw linksError;
+    if (!links?.length) return { requests: [] };
+
+    const parentIds = [...new Set(links.map((link: any) => link.parent_id).filter(Boolean))];
+    const { data: parents, error: parentsError } = await (supabaseAdmin as any)
+      .from("profiles")
+      .select("id,name,email")
+      .in("id", parentIds)
+      .eq("role", "parent");
+
+    if (parentsError) throw parentsError;
+
+    const parentById = new Map((parents ?? []).map((parent: any) => [parent.id, parent]));
+    return {
+      requests: links.map((link: any) => {
+        const parent = parentById.get(link.parent_id);
+        return {
+          id: link.id,
+          parentName: parent?.name ?? null,
+          parentEmail: parent?.email ?? null,
+          createdAt: link.created_at,
+        };
+      }),
+    };
+  });
+
+/**
  * Parent portal: return only the explicitly approved, high-level student data.
  * AI Mentor conversations, contact details, and private profile fields are never returned.
  */
