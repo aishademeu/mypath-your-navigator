@@ -201,6 +201,7 @@ CREATE POLICY "users can view own parent links"
   );
 
 -- Defense in depth: browser clients have no direct mutation privileges on links.
+REVOKE ALL ON public.parent_student_links FROM anon;
 REVOKE INSERT, UPDATE, DELETE ON public.parent_student_links FROM authenticated;
 GRANT SELECT ON public.parent_student_links TO authenticated;
 GRANT ALL ON public.parent_student_links TO service_role;
