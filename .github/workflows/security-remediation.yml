@@ -31,12 +31,13 @@ jobs:
         run: npm ci
 
       - name: Apply non-breaking security fixes
-        run: npm audit fix
+        run: |
+          npm audit fix || true
 
       - name: Report remaining advisories
         run: |
           npm audit --json > npm-audit-after.json || true
-          node -e "const a=require('./npm-audit-after.json'); const v=a.metadata?.vulnerabilities || {}; console.log('Remaining:', JSON.stringify(v)); for (const [name,x] of Object.entries(a.vulnerabilities || {})) console.log(name + ': ' + x.severity + ', direct=' + x.isDirect + ', fix=' + JSON.stringify(x.fixAvailable)); if ((v.critical || 0) > 0) process.exit(1);"
+          node -e "const a=require('./npm-audit-after.json'); const v=a.metadata?.vulnerabilities || {}; const entries=Object.entries(a.vulnerabilities || {}); console.log('Remaining:', JSON.stringify(v)); for (const [name,x] of entries) console.log(name + ': ' + x.severity + ', direct=' + x.isDirect + ', fix=' + JSON.stringify(x.fixAvailable)); const unexpected=entries.filter(([name]) => name !== 'zod'); if ((v.critical || 0) > 0 || unexpected.length > 0) process.exit(1);"
 
       - name: TypeScript
         run: npx tsc --noEmit
