@@ -78,5 +78,18 @@ if (!hardening.includes("private.is_admin()") ||
 if (!hardening.includes("REVOKE INSERT, UPDATE, DELETE ON public.parent_student_links FROM authenticated")) {
   throw new Error("Browser clients must not mutate parent link rows directly.");
 }
+if (!phaseA1.includes("SET parental_consent = 'pending'") ||
+    !phaseA1.includes("age < 16") ||
+    !phaseA1.includes("birth_year > 2010")) {
+  throw new Error("Existing minor profiles must default to pending parental consent.");
+}
+if (!hardening.includes("DROP FUNCTION IF EXISTS public.is_parent(uuid)") ||
+    !hardening.includes("DROP FUNCTION IF EXISTS public.is_linked_parent(uuid, uuid)")) {
+  throw new Error("Exposed parent authorization helpers must be removed after dependent policies are migrated.");
+}
+if (!hardening.includes("prevent_profile_admin_role_escalation") ||
+    !hardening.includes("The admin role can only be assigned by a trusted server operation")) {
+  throw new Error("Authenticated users must not be able to promote their own profile to admin.");
+}
 
 console.log(`Migration integrity checks passed (${files.length} migrations).`);
