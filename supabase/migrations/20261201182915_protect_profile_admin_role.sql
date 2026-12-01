@@ -67,6 +67,7 @@ AS $function$
 $function$;
 
 REVOKE ALL ON FUNCTION public.is_linked_parent(uuid, uuid) FROM PUBLIC, anon, authenticated;
+DROP FUNCTION IF EXISTS public.is_linked_parent(uuid, uuid);
 GRANT EXECUTE ON FUNCTION public.is_linked_parent(uuid, uuid) TO authenticated;
 
 -- Do not expose entire student rows to parents through broad SELECT policies.
