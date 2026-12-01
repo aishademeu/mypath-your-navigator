@@ -455,9 +455,14 @@ ALTER TABLE public.reports ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT ON public.reports TO authenticated, anon;
 GRANT ALL ON public.reports TO service_role;
 
-CREATE POLICY "reports insert" ON public.reports
-FOR INSERT TO authenticated, anon
-WITH CHECK (true);
+DROP POLICY IF EXISTS "reports insert" ON public.reports;
+CREATE POLICY "reports insert authenticated" ON public.reports
+FOR INSERT TO authenticated
+WITH CHECK (user_id IS NULL OR user_id = (SELECT auth.uid()));
+
+CREATE POLICY "reports insert anonymous" ON public.reports
+FOR INSERT TO anon
+WITH CHECK (user_id IS NULL);
 
 CREATE POLICY "reports read admin or own" ON public.reports
 FOR SELECT TO authenticated
