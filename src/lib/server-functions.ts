@@ -295,17 +295,24 @@ export const linkStudentFn = createServerFn({ method: "POST" })
     }
 
     if (data.inviteCode) {
-      // Find matching pending invite code
+      // Validate the code shape before looking it up.
+      const inviteCode = data.inviteCode.trim().toUpperCase();
+      if (!/^MP-[A-HJ-NP-Z2-9]{16}$/.test(inviteCode)) {
+        return { success: false, error: "Invalid or expired invite code" };
+      }
+
       const { data: link, error } = await (supabaseAdmin as any)
         .from("parent_student_links")
-        .select("*")
-        .eq("invite_code", data.inviteCode.trim().toUpperCase())
+        .select("id,parent_id,student_id,status,invite_expires_at")
+        .eq("invite_code", inviteCode)
         .maybeSingle();
 
       if (
         error ||
         !link ||
         link.status !== "pending" ||
+        !link.invite_expires_at ||
+        new Date(link.invite_expires_at).getTime() <= Date.now() ||
         !link.student_id ||
         link.student_id === parentId ||
         link.parent_id !== link.student_id
@@ -319,7 +326,7 @@ export const linkStudentFn = createServerFn({ method: "POST" })
 
       const { data: claimed, error: claimError } = await (supabaseAdmin as any)
         .from("parent_student_links")
-        .update({ parent_id: parentId, invite_code: null, status: "pending", updated_at: new Date().toISOString() })
+        .update({ parent_id: parentId, invite_code: null, invite_expires_at: null, status: "pending", updated_at: new Date().toISOString() })
         .eq("id", link.id)
         .eq("status", "pending")
         .eq("parent_id", link.student_id)
@@ -347,7 +354,7 @@ export const generateParentInviteFn = createServerFn({ method: "POST" })
     }
 
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    const random = new Uint8Array(8);
+    const random = new Uint8Array(16);
     globalThis.crypto.getRandomValues(random);
     const code = "MP-" + Array.from(random, (value) => alphabet[value & 31]).join("");
 
@@ -355,6 +362,7 @@ export const generateParentInviteFn = createServerFn({ method: "POST" })
       student_id: studentId,
       parent_id: studentId, // Placeholder until a parent claims the code
       invite_code: code,
+      invite_expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
       status: "pending",
     });
 
