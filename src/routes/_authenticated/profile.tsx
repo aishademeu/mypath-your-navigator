@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import {
@@ -13,7 +14,6 @@ import {
   useRemovePortfolio,
   useUpdatePortfolio,
   useSavedOpportunities,
-  useParentStudentLinks,
   useOpportunities,
   type PortfolioRow,
 } from "@/lib/supabase-hooks";
@@ -21,7 +21,7 @@ import { formatDate } from "@/lib/format";
 import { useI18n, LANGS, type Lang } from "@/lib/i18n";
 import { usePro } from "@/lib/pro";
 import { INTERESTS, OPPORTUNITY_TYPES, GOALS } from "@/lib/onboarding-options";
-import { polishPortfolioFn, generateParentInviteFn, respondToParentLinkFn } from "@/lib/server-functions";
+import { polishPortfolioFn, generateParentInviteFn, getPendingParentRequestsFn, respondToParentLinkFn } from "@/lib/server-functions";
 
 export const Route = createFileRoute("/_authenticated/profile")({ component: ProfilePage });
 
@@ -44,7 +44,14 @@ function ProfilePage() {
   const savePreferences = useSaveOnboarding(user?.id);
   const { data: portfolio } = usePortfolio(user);
   const { data: saved } = useSavedOpportunities(user);
-  const { data: parentLinks, refetch: refetchParentLinks } = useParentStudentLinks(user?.id);
+  const { data: parentRequests = [], refetch: refetchParentRequests } = useQuery({
+    queryKey: ["pending-parent-requests", user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      const result = await getPendingParentRequestsFn();
+      return result.requests;
+    },
+  });
   const updateProfile = useUpdateProfile(user?.id);
   const addItem = useAddPortfolio(user?.id);
   const remove = useRemovePortfolio(user?.id);
@@ -105,13 +112,7 @@ function ProfilePage() {
     }
   };
 
-  const pendingParentRequests = (parentLinks ?? []).filter(
-    (link: any) =>
-      link.student_id === user?.id &&
-      link.parent_id &&
-      link.parent_id !== user?.id &&
-      link.status === "pending",
-  );
+  const pendingParentRequests = parentRequests;
 
   const handleParentLinkResponse = async (linkId: string, decision: "approved" | "rejected") => {
     setRespondingToParentLinkId(linkId);
@@ -119,7 +120,7 @@ function ProfilePage() {
     try {
       const result = await respondToParentLinkFn({ data: { linkId, decision } });
       if (!result?.success) throw new Error(result?.error || "Could not update parent access");
-      await refetchParentLinks();
+      await refetchParentRequests();
       setParentLinkFeedback(
         decision === "approved" ? dict.profile.parentLinkApproved : dict.profile.parentLinkRejected,
       );
