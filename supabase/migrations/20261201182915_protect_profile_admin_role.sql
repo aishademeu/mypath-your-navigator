@@ -27,9 +27,8 @@ CREATE TRIGGER prevent_profile_admin_role_escalation
   EXECUTE FUNCTION public.prevent_profile_admin_role_escalation();
 
 
--- Keep authorization helpers callable by authenticated RLS policies only.
--- Both functions must bind their first argument to the caller to prevent
--- arbitrary UUID probing through PostgREST RPC.
+-- RLS policies need this helper to bypass profiles RLS without exposing arbitrary
+-- user-ID probing through PostgREST RPC.
 CREATE OR REPLACE FUNCTION public.is_admin(_user_id uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -49,24 +48,16 @@ $function$;
 REVOKE ALL ON FUNCTION public.is_admin(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.is_admin(uuid) TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.is_linked_parent(_parent_id uuid, _student_id uuid)
-RETURNS boolean
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = pg_catalog, public
-AS $function$
-  SELECT _parent_id = auth.uid()
-    AND EXISTS (
-      SELECT 1
-      FROM public.parent_student_links
-      WHERE parent_id = _parent_id
-        AND student_id = _student_id
-        AND status = 'approved'
-    );
-$function$;
 
-REVOKE ALL ON FUNCTION public.is_linked_parent(uuid, uuid) FROM PUBLIC, anon, authenticated;
+-- Do not expose entire student rows to parents through broad SELECT policies.
+-- Parent data is now served by getParentStudentOverviewFn, which checks an
+-- approved parent_student_links row and returns only an explicit column allowlist.
+DROP POLICY IF EXISTS "linked parent view profile" ON public.profiles;
+DROP POLICY IF EXISTS "linked parent view actions" ON public.my_path_actions;
+DROP POLICY IF EXISTS "linked parent view hypotheses" ON public.career_hypotheses;
+DROP POLICY IF EXISTS "linked parent view portfolio" ON public.portfolio_items;
+
+-- The parent overview no longer relies on the broad linked-parent helper.
 DROP FUNCTION IF EXISTS public.is_linked_parent(uuid, uuid);
 
 -- The public opportunities policy is evaluated for anon as well as authenticated.
@@ -74,16 +65,3 @@ DROP FUNCTION IF EXISTS public.is_linked_parent(uuid, uuid);
 ALTER POLICY "Public read access for approved opportunities"
   ON public.opportunities
   USING (status = 'approved');
-
-GRANT EXECUTE ON FUNCTION public.is_linked_parent(uuid, uuid) TO authenticated;
-
--- Do not expose entire student rows to parents through broad SELECT policies.
--- Parent data is now served by getParentStudentOverviewFn, which uses a strict
--- column allowlist and checks an approved parent_student_links row first.
-DROP POLICY IF EXISTS "linked parent view profile" ON public.profiles;
-DROP POLICY IF EXISTS "linked parent view actions" ON public.my_path_actions;
-DROP POLICY IF EXISTS "linked parent view hypotheses" ON public.career_hypotheses;
-DROP POLICY IF EXISTS "linked parent view portfolio" ON public.portfolio_items;
-
--- The parent overview no longer relies on this helper through PostgREST/RLS.
-REVOKE ALL ON FUNCTION public.is_linked_parent(uuid, uuid) FROM PUBLIC, anon, authenticated;
