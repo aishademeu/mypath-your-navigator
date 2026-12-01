@@ -1,6 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+async function getAccountRole(userId: string): Promise<string | null> {
+  const { data, error } = await (supabaseAdmin as any)
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data?.role ?? null;
+}
 import {
   runAdaptiveDiscoveryTurn,
   generateCareerHypotheses,
@@ -279,6 +290,10 @@ export const linkStudentFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const parentId = context.userId;
 
+    if ((await getAccountRole(parentId)) !== "parent") {
+      return { success: false, error: "Only parent accounts can claim student invite codes" };
+    }
+
     if (data.inviteCode) {
       // Find matching pending invite code
       const { data: link, error } = await (supabaseAdmin as any)
@@ -296,6 +311,10 @@ export const linkStudentFn = createServerFn({ method: "POST" })
         link.parent_id !== link.student_id
       ) {
         return { success: false, error: "Invalid or already-used invite code" };
+      }
+
+      if ((await getAccountRole(link.student_id)) !== "student") {
+        return { success: false, error: "This invite code is not for a student account" };
       }
 
       const { data: claimed, error: claimError } = await (supabaseAdmin as any)
@@ -323,6 +342,10 @@ export const generateParentInviteFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const studentId = context.userId;
+    if ((await getAccountRole(studentId)) !== "student") {
+      throw new Error("Only student accounts can generate parent invite codes");
+    }
+
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     const random = new Uint8Array(8);
     globalThis.crypto.getRandomValues(random);
@@ -346,6 +369,13 @@ export const respondToParentLinkFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d: { linkId: string; decision: "approved" | "rejected" }) => d)
   .handler(async ({ context, data }) => {
+    if (data.decision !== "approved" && data.decision !== "rejected") {
+      return { success: false, error: "Invalid parent access decision" };
+    }
+    if ((await getAccountRole(context.userId)) !== "student") {
+      return { success: false, error: "Only the linked student can approve parent access" };
+    }
+
     const { data: updated, error } = await (supabaseAdmin as any)
       .from("parent_student_links")
       .update({ status: data.decision, updated_at: new Date().toISOString() })
