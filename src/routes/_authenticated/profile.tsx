@@ -21,7 +21,7 @@ import { formatDate } from "@/lib/format";
 import { useI18n, LANGS, type Lang } from "@/lib/i18n";
 import { usePro } from "@/lib/pro";
 import { INTERESTS, OPPORTUNITY_TYPES, GOALS } from "@/lib/onboarding-options";
-import { polishPortfolioFn, generateParentInviteFn, getPendingParentRequestsFn, respondToParentLinkFn } from "@/lib/server-functions";
+import { polishPortfolioFn, generateParentInviteFn, getPendingParentRequestsFn, respondToParentLinkFn, revokeParentLinkFn } from "@/lib/server-functions";
 
 export const Route = createFileRoute("/_authenticated/profile")({ component: ProfilePage });
 
@@ -44,13 +44,10 @@ function ProfilePage() {
   const savePreferences = useSaveOnboarding(user?.id);
   const { data: portfolio } = usePortfolio(user);
   const { data: saved } = useSavedOpportunities(user);
-  const { data: parentRequests = [], refetch: refetchParentRequests } = useQuery({
+  const { data: parentAccess = { requests: [], approvedParents: [] }, refetch: refetchParentRequests } = useQuery({
     queryKey: ["pending-parent-requests", user?.id],
     enabled: !!user?.id,
-    queryFn: async () => {
-      const result = await getPendingParentRequestsFn();
-      return result.requests;
-    },
+    queryFn: async () => await getPendingParentRequestsFn(),
   });
   const updateProfile = useUpdateProfile(user?.id);
   const addItem = useAddPortfolio(user?.id);
@@ -112,7 +109,8 @@ function ProfilePage() {
     }
   };
 
-  const pendingParentRequests = parentRequests;
+  const pendingParentRequests = parentAccess.requests;
+  const approvedParentConnections = parentAccess.approvedParents;
 
   const handleParentLinkResponse = async (linkId: string, decision: "approved" | "rejected") => {
     setRespondingToParentLinkId(linkId);
@@ -124,6 +122,22 @@ function ProfilePage() {
       setParentLinkFeedback(
         decision === "approved" ? dict.profile.parentLinkApproved : dict.profile.parentLinkRejected,
       );
+    } catch {
+      setParentLinkFeedback(dict.profile.parentLinkError);
+    } finally {
+      setRespondingToParentLinkId(null);
+    }
+  };
+
+  const handleRevokeParentAccess = async (linkId: string) => {
+    if (!window.confirm(dict.profile.revokeParentConfirm)) return;
+    setRespondingToParentLinkId(linkId);
+    setParentLinkFeedback(null);
+    try {
+      const result = await revokeParentLinkFn({ data: { linkId } });
+      if (!result?.success) throw new Error(result?.error || "Could not revoke parent access");
+      await refetchParentRequests();
+      setParentLinkFeedback(dict.profile.parentAccessRevoked);
     } catch {
       setParentLinkFeedback(dict.profile.parentLinkError);
     } finally {
@@ -437,6 +451,30 @@ function ProfilePage() {
             </div>
           </div>
         </section>
+
+          {approvedParentConnections.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-navy/10 bg-white p-4">
+              <h3 className="text-sm font-semibold text-navy">{dict.profile.connectedParents}</h3>
+              <div className="mt-3 space-y-2">
+                {approvedParentConnections.map((link: any) => (
+                  <div key={link.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ivory p-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-navy">{link.parentName || dict.profile.parentRequest}</p>
+                      {link.parentEmail && <p className="mt-0.5 break-all text-xs text-navy/55">{link.parentEmail}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={respondingToParentLinkId === link.id}
+                      onClick={() => handleRevokeParentAccess(link.id)}
+                      className="min-h-9 rounded-lg border border-destructive/25 px-3 text-xs font-semibold text-destructive disabled:opacity-50"
+                    >
+                      {dict.profile.revokeParentAccess}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {pendingParentRequests.length > 0 && (
             <div className="mt-4 rounded-2xl border border-gold/30 bg-ivory p-4">
