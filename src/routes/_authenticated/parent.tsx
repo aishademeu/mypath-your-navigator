@@ -46,11 +46,12 @@ function ParentPortalPage() {
     (l: any) => l.parent_id === user?.id && l.status === "pending" && l.student_id,
   );
   const activeStudentId = selectedStudentId || approvedLinks[0]?.student_id;
+  const activeLinkApproved = approvedLinks.some((link: any) => link.student_id === activeStudentId);
 
-  // The server verifies the approved link and returns only explicitly shared fields.
+  // The link list is refreshed periodically; hide cached overview data as soon as consent is revoked.
   const { data: parentOverview } = useQuery({
     queryKey: ["parent-student-overview", activeStudentId],
-    enabled: !!activeStudentId && profile?.role === "parent",
+    enabled: !!activeStudentId && activeLinkApproved && profile?.role === "parent",
     queryFn: async () => {
       const result = await getParentStudentOverviewFn({ data: { studentId: activeStudentId! } });
       if (!result.success) throw new Error(result.error);
@@ -58,10 +59,10 @@ function ParentPortalPage() {
     },
   });
 
-  const studentProfile = parentOverview?.profile;
-  const studentAction = parentOverview?.action;
-  const studentHypotheses = parentOverview?.hypotheses ?? [];
-  const studentPortfolio = parentOverview?.portfolio ?? [];
+  const studentProfile = activeLinkApproved ? parentOverview?.profile : undefined;
+  const studentAction = activeLinkApproved ? parentOverview?.action : undefined;
+  const studentHypotheses = activeLinkApproved ? parentOverview?.hypotheses ?? [] : [];
+  const studentPortfolio = activeLinkApproved ? parentOverview?.portfolio ?? [] : [];
 
   return (
     <div className="min-h-screen pb-24 md:pb-0 bg-background">
