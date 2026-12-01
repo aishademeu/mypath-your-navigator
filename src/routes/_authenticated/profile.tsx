@@ -13,6 +13,7 @@ import {
   useRemovePortfolio,
   useUpdatePortfolio,
   useSavedOpportunities,
+  useParentStudentLinks,
   useOpportunities,
   type PortfolioRow,
 } from "@/lib/supabase-hooks";
@@ -20,7 +21,7 @@ import { formatDate } from "@/lib/format";
 import { useI18n, LANGS, type Lang } from "@/lib/i18n";
 import { usePro } from "@/lib/pro";
 import { INTERESTS, OPPORTUNITY_TYPES, GOALS } from "@/lib/onboarding-options";
-import { polishPortfolioFn, generateParentInviteFn } from "@/lib/server-functions";
+import { polishPortfolioFn, generateParentInviteFn, respondToParentLinkFn } from "@/lib/server-functions";
 
 export const Route = createFileRoute("/_authenticated/profile")({ component: ProfilePage });
 
@@ -43,6 +44,7 @@ function ProfilePage() {
   const savePreferences = useSaveOnboarding(user?.id);
   const { data: portfolio } = usePortfolio(user);
   const { data: saved } = useSavedOpportunities(user);
+  const { data: parentLinks, refetch: refetchParentLinks } = useParentStudentLinks(user?.id);
   const updateProfile = useUpdateProfile(user?.id);
   const addItem = useAddPortfolio(user?.id);
   const remove = useRemovePortfolio(user?.id);
@@ -64,6 +66,8 @@ function ProfilePage() {
   const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
   const [preferencesNotice, setPreferencesNotice] = useState<string | null>(null);
   const [preferencesError, setPreferencesError] = useState<string | null>(null);
+  const [respondingToParentLinkId, setRespondingToParentLinkId] = useState<string | null>(null);
+  const [parentLinkFeedback, setParentLinkFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     if (!onboarding) return;
@@ -98,6 +102,31 @@ function ProfilePage() {
       console.error(err);
     } finally {
       setGeneratingCode(false);
+    }
+  };
+
+  const pendingParentRequests = (parentLinks ?? []).filter(
+    (link: any) =>
+      link.student_id === user?.id &&
+      link.parent_id &&
+      link.parent_id !== user?.id &&
+      link.status === "pending",
+  );
+
+  const handleParentLinkResponse = async (linkId: string, decision: "approved" | "rejected") => {
+    setRespondingToParentLinkId(linkId);
+    setParentLinkFeedback(null);
+    try {
+      const result = await respondToParentLinkFn({ data: { linkId, decision } });
+      if (!result?.success) throw new Error(result?.error || "Could not update parent access");
+      await refetchParentLinks();
+      setParentLinkFeedback(
+        decision === "approved" ? dict.profile.parentLinkApproved : dict.profile.parentLinkRejected,
+      );
+    } catch {
+      setParentLinkFeedback(dict.profile.parentLinkError);
+    } finally {
+      setRespondingToParentLinkId(null);
     }
   };
 
