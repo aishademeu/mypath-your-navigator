@@ -597,6 +597,11 @@ export const kk: Dict = {
     parentLinkApproved: "Ата-анаға қол жеткізу рұқсат етілді.",
     parentLinkRejected: "Сұрау қабылданбады.",
     parentLinkError: "Қол жеткізуді өзгерту мүмкін болмады. Қайталап көр.",
+    connectedParents: "Қосылған ата-аналар",
+    revokeParentAccess: "Қолжетімділікті қайтару",
+    revokeParentConfirm: "Осы ата-ананың MyPath-тағы жетістіктеріңді көру рұқсатын қайтарғың келе ме?",
+    parentAccessRevoked: "Ата-ананың қолжетімділігі қайтарылды.",
+    inviteExpiryNote: "Бұл код 7 күн жарамды және тек бір рет қолданылады.",
   },
   mentor: {
     kicker: "MyPath AI-Тәлімгер",
