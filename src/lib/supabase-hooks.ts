@@ -140,6 +140,37 @@ export type PortfolioRow = {
   created_at: string;
 };
 
+export type EvidenceRow = {
+  id: string;
+  user_id: string;
+  item_id: string | null;
+  kind: string;
+  storage_path_or_url: string;
+  title: string;
+  trust_level: string;
+  is_public: boolean;
+  file_size_bytes: number | null;
+  mime_type: string | null;
+  created_at: string;
+};
+
+export function useEvidence(user: User | null) {
+  return useQuery({
+    queryKey: ["portfolio-evidence", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      if (!user) return [] as EvidenceRow[];
+      const { data, error } = await supabase
+        .from("evidence")
+        .select("id, user_id, item_id, kind, storage_path_or_url, title, trust_level, is_public, file_size_bytes, mime_type, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as EvidenceRow[];
+    },
+  });
+}
+
 export function usePortfolio(user: User | null) {
   return useQuery({
     queryKey: ["portfolio", user?.id],
