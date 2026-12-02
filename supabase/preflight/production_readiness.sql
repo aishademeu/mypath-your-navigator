@@ -50,6 +50,13 @@ checks AS (
   UNION ALL
 
   SELECT
+    'opportunity_catalog_rows',
+    CASE WHEN EXISTS (SELECT 1 FROM public.opportunities) THEN 'PASS' ELSE 'PENDING' END,
+    'Database catalog should contain curated opportunities; current UI also has a static fallback'
+
+  UNION ALL
+
+  SELECT
     'application_tasks_table',
     CASE WHEN to_regclass('public.application_tasks') IS NOT NULL THEN 'PASS' ELSE 'PENDING' END,
     'Expected table: public.application_tasks'
