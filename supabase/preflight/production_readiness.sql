@@ -147,8 +147,12 @@ checks AS (
       WHERE tgrelid = to_regclass('public.profiles')
         AND tgname = 'prevent_profile_admin_role_escalation'
         AND NOT tgisinternal
-    ) THEN 'PASS' ELSE 'PENDING' END,
-    'Authenticated users must not be able to set profiles.role = admin'
+        AND position(
+          'Account roles can only be changed by a trusted server operation'
+          IN pg_get_functiondef(tgfoid)
+        ) > 0
+    ) THEN 'PASS' ELSE 'FAIL' END,
+    'Authenticated users cannot self-assign admin or change their account role'
 
   UNION ALL
 
