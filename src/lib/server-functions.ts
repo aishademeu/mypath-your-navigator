@@ -36,7 +36,24 @@ import {
  */
 export const discoveryTurnFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { history: InterviewTurn[]; lang?: string }) => d)
+  .validator((d: { history: InterviewTurn[]; lang?: string }) => {
+    if (!d || !Array.isArray(d.history) || d.history.length > 24) {
+      throw new Error("Invalid discovery history");
+    }
+    if (d.lang && !["en", "ru", "kk"].includes(d.lang)) {
+      throw new Error("Unsupported language");
+    }
+    if (d.history.some((turn) =>
+      !turn ||
+      !["assistant", "user"].includes(turn.role) ||
+      typeof turn.content !== "string" ||
+      turn.content.trim().length === 0 ||
+      turn.content.length > 2000
+    )) {
+      throw new Error("Discovery messages must be non-empty and no longer than 2,000 characters");
+    }
+    return d;
+  })
   .handler(async ({ context, data }) => {
     const userId = context.userId;
 
@@ -235,7 +252,15 @@ export const getMyPathActionFn = createServerFn({ method: "POST" })
  */
 export const mentorChatFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { message: string; lang?: string }) => d)
+  .validator((d: { message: string; lang?: string }) => {
+    if (!d || typeof d.message !== "string" || !d.message.trim() || d.message.length > 4000) {
+      throw new Error("Message must be between 1 and 4,000 characters");
+    }
+    if (d.lang && !["en", "ru", "kk"].includes(d.lang)) {
+      throw new Error("Unsupported language");
+    }
+    return { ...d, message: d.message.trim() };
+  })
   .handler(async ({ context, data }) => {
     const userId = context.userId;
 
@@ -313,7 +338,25 @@ export const mentorChatFn = createServerFn({ method: "POST" })
  */
 export const polishPortfolioFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { title: string; section: string; rawDescription: string; lang?: string }) => d)
+  .validator((d: { title: string; section: string; rawDescription: string; lang?: string }) => {
+    const allowedSections = [
+      "achievements", "projects", "research", "leadership",
+      "volunteering", "certificates", "skills", "awards",
+    ];
+    if (!d || typeof d.title !== "string" || !d.title.trim() || d.title.length > 120) {
+      throw new Error("Portfolio title must be between 1 and 120 characters");
+    }
+    if (!allowedSections.includes(d.section)) {
+      throw new Error("Unsupported portfolio section");
+    }
+    if (typeof d.rawDescription !== "string" || d.rawDescription.length > 4000) {
+      throw new Error("Portfolio description must be no longer than 4,000 characters");
+    }
+    if (d.lang && !["en", "ru", "kk"].includes(d.lang)) {
+      throw new Error("Unsupported language");
+    }
+    return { ...d, title: d.title.trim(), rawDescription: d.rawDescription.trim() };
+  })
   .handler(async ({ data }) => {
     return await polishPortfolioItem({
       title: data.title,
