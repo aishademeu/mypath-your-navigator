@@ -12,7 +12,7 @@ WITH expected_migrations(version, description) AS (
     ('20261202110507', 'profile role self-service guard'),
     ('20261202125126', 'foreign key supporting indexes'),
     ('20261202152921', 'lock evidence metadata writes'),
-    ('20261202163000', 'atomic evidence quota')
+    ('20261202153504', 'atomic evidence quota')
 ),
 checks AS (
   SELECT
