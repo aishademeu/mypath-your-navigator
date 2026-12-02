@@ -9,7 +9,8 @@ WITH expected_migrations(version, description) AS (
     ('20261202095401', 'shared contract A1'),
     ('20261202095412', 'profile and parent security hardening'),
     ('20261202095914', 'public portfolio invoker security'),
-    ('20261202110507', 'profile role self-service guard')
+    ('20261202110507', 'profile role self-service guard'),
+    ('20261202125126', 'foreign key supporting indexes')
 ),
 checks AS (
   SELECT
