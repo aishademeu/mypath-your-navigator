@@ -10,7 +10,8 @@ WITH expected_migrations(version, description) AS (
     ('20261202095412', 'profile and parent security hardening'),
     ('20261202095914', 'public portfolio invoker security'),
     ('20261202110507', 'profile role self-service guard'),
-    ('20261202125126', 'foreign key supporting indexes')
+    ('20261202125126', 'foreign key supporting indexes'),
+    ('20261202152921', 'lock evidence metadata writes')
 ),
 checks AS (
   SELECT
@@ -49,6 +50,25 @@ checks AS (
       ELSE 'PASS'
     END,
     'Private bucket and Storage RLS must remain enabled. Browser uploads use short-lived, server-issued signed upload tokens after item ownership checks; downloads use owner-checked signed URLs. Direct client Storage CRUD is not used.'
+
+  UNION ALL
+
+  SELECT
+    'evidence_client_metadata_writes',
+    CASE
+      WHEN has_table_privilege('authenticated', 'public.evidence', 'INSERT')
+        OR has_table_privilege('authenticated', 'public.evidence', 'UPDATE')
+        OR EXISTS (
+          SELECT 1 FROM pg_policies
+          WHERE schemaname = 'public'
+            AND tablename = 'evidence'
+            AND roles @> ARRAY['authenticated']::name[]
+            AND cmd IN ('ALL', 'INSERT', 'UPDATE')
+        )
+      THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'Authenticated clients cannot insert or update evidence metadata; trusted server functions use service_role'
 
   UNION ALL
 
