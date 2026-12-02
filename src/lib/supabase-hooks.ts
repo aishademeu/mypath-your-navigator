@@ -193,6 +193,7 @@ export function useUpdatePortfolio(userId: string | undefined) {
       const { id, patch, ...rest } = params;
       const updateData = patch || rest;
       const { link, ...fields } = updateData as Record<string, any>;
+      if (!userId) throw new Error("No user");
       const payload = {
         ...fields,
         ...(link !== undefined ? { links: link ? [link] : [] } : {}),
@@ -200,7 +201,8 @@ export function useUpdatePortfolio(userId: string | undefined) {
       const { error } = await (supabase as any)
         .from("portfolio_items")
         .update(payload)
-        .eq("id", id);
+        .eq("id", id)
+        .eq("user_id", userId);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["portfolio", userId] }),
@@ -211,7 +213,12 @@ export function useRemovePortfolio(userId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("portfolio_items").delete().eq("id", id);
+      if (!userId) throw new Error("No user");
+      const { error } = await supabase
+        .from("portfolio_items")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", userId);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["portfolio", userId] }),
@@ -593,10 +600,12 @@ export function useToggleApplicationTask(userId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, completed }: { id: string; completed: boolean }) => {
+      if (!userId) throw new Error("No user");
       const { error } = await (supabase as any)
         .from("application_tasks")
         .update({ completed, updated_at: new Date().toISOString() })
-        .eq("id", id);
+        .eq("id", id)
+        .eq("user_id", userId);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["app-tasks", userId] }),
@@ -607,7 +616,12 @@ export function useDeleteApplicationTask(userId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (supabase as any).from("application_tasks").delete().eq("id", id);
+      if (!userId) throw new Error("No user");
+      const { error } = await (supabase as any)
+        .from("application_tasks")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", userId);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["app-tasks", userId] }),
