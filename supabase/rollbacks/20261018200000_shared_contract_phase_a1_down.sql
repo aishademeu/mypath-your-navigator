@@ -1,6 +1,8 @@
 -- =============================================================================
--- Migration Down: 20261018200000_shared_contract_phase_a1_down.sql
--- Description: Reversible rollback for SHARED CONTRACT Phase A1
+-- MANUAL PARTIAL REVERSAL ONLY — DESTRUCTIVE, NOT A SAFE AUTOMATIC ROLLBACK.
+-- This script drops Phase A1 tables and columns and can destroy migrated data.
+-- It does not restore every policy, function, trigger, storage object, or row.
+-- Do not run without a verified backup and a reviewed recovery plan.
 -- =============================================================================
 
 DROP VIEW IF EXISTS public.public_portfolios;
