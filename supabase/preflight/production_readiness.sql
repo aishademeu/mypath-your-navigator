@@ -8,7 +8,8 @@ WITH expected_migrations(version, description) AS (
     ('20261202095350', 'application tasks'),
     ('20261202095401', 'shared contract A1'),
     ('20261202095412', 'profile and parent security hardening'),
-    ('20261202095914', 'public portfolio invoker security')
+    ('20261202095914', 'public portfolio invoker security'),
+    ('20261202110507', 'profile role self-service guard')
 ),
 checks AS (
   SELECT
@@ -52,7 +53,7 @@ checks AS (
   SELECT
     'opportunity_catalog_rows',
     CASE WHEN EXISTS (SELECT 1 FROM public.opportunities) THEN 'PASS' ELSE 'PENDING' END,
-    'Database catalog should contain curated opportunities; current UI also has a static fallback'
+    'Database catalog is authoritative; only approved, unexpired records are shown'
 
   UNION ALL
 
