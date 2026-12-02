@@ -1,63 +1,17 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
-export const USER_STORAGE_QUOTA_BYTES = 100 * 1024 * 1024; // 100 MB
+import {
+  MAX_FILE_SIZE_BYTES,
+  USER_STORAGE_QUOTA_BYTES,
+  verifyFileContentMagicBytes,
+  validateFileSignatureAndSize,
+  type AllowedMimeType,
+} from "./storage-validation.js";
 
-export type AllowedMimeType = "application/pdf" | "image/png" | "image/jpeg" | "image/webp";
-
-const ALLOWED_MIME_TYPES: ReadonlySet<AllowedMimeType> = new Set([
-  "application/pdf",
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-]);
+export { MAX_FILE_SIZE_BYTES, USER_STORAGE_QUOTA_BYTES, verifyFileContentMagicBytes };
+export type { AllowedMimeType };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-/**
- * Validates file content by inspecting its signature instead of trusting its
- * extension or the browser-provided Content-Type header.
- */
-export function verifyFileContentMagicBytes(buffer: Uint8Array): {
-  valid: boolean;
-  detectedMime?: AllowedMimeType;
-  error?: string;
-} {
-  if (!buffer || buffer.length < 12) {
-    return { valid: false, error: "File buffer is too small or empty" };
-  }
-
-  let detectedMime: AllowedMimeType | undefined;
-
-  // PDF: %PDF-
-  if (buffer[0] === 0x25 && buffer[1] === 0x50 && buffer[2] === 0x44 && buffer[3] === 0x46) {
-    detectedMime = "application/pdf";
-  // PNG signature
-  } else if (
-    buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47 &&
-    buffer[4] === 0x0d && buffer[5] === 0x0a && buffer[6] === 0x1a && buffer[7] === 0x0a
-  ) {
-    detectedMime = "image/png";
-  // JPEG signature
-  } else if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
-    detectedMime = "image/jpeg";
-  // WebP: RIFF....WEBP
-  } else if (
-    buffer[0] === 0x52 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x46 &&
-    buffer[8] === 0x57 && buffer[9] === 0x45 && buffer[10] === 0x42 && buffer[11] === 0x50
-  ) {
-    detectedMime = "image/webp";
-  }
-
-  if (!detectedMime || !ALLOWED_MIME_TYPES.has(detectedMime)) {
-    return {
-      valid: false,
-      error: "Disallowed or unrecognized file content. Only PDF, PNG, JPG, and WEBP files are permitted.",
-    };
-  }
-
-  return { valid: true, detectedMime };
-}
 
 /**
  * Calculates storage usage from every evidence row. Pagination avoids silently
@@ -112,27 +66,9 @@ export async function validateFileUpload(
     return { valid: false, error: "Invalid user identifier" };
   }
 
-  if (!buffer || buffer.length === 0) {
-    return { valid: false, error: "File is empty" };
-  }
-
-  if (buffer.length > MAX_FILE_SIZE_BYTES) {
-    return {
-      valid: false,
-      error: `File exceeds maximum allowed size of 10 MB (received ${(buffer.length / (1024 * 1024)).toFixed(2)} MB)`,
-    };
-  }
-
-  const magicCheck = verifyFileContentMagicBytes(buffer);
-  if (!magicCheck.valid || !magicCheck.detectedMime) {
-    return { valid: false, error: magicCheck.error };
-  }
-
-  if (declaredMimeType && declaredMimeType !== magicCheck.detectedMime) {
-    return {
-      valid: false,
-      error: `Declared content-type "${declaredMimeType}" does not match detected content "${magicCheck.detectedMime}"`,
-    };
+  const signatureCheck = validateFileSignatureAndSize(buffer, declaredMimeType);
+  if (!signatureCheck.valid || !signatureCheck.mimeType) {
+    return { valid: false, error: signatureCheck.error };
   }
 
   let currentUsage: number;
@@ -152,7 +88,7 @@ export async function validateFileUpload(
     };
   }
 
-  return { valid: true, mimeType: magicCheck.detectedMime };
+  return { valid: true, mimeType: signatureCheck.mimeType };
 }
 
 /**
