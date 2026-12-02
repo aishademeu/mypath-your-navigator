@@ -47,6 +47,7 @@ function PortfolioPage() {
     link: "",
   });
   const [exporting, setExporting] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const items = (profile ?? []).filter((i) => i.section !== "about" && i.section !== "story");
   const sections = Object.entries(
@@ -95,15 +96,38 @@ function PortfolioPage() {
   };
 
   const saveItem = async () => {
-    if (editing === "new") {
-      await add.mutateAsync({
-        ...newItem,
-        section: newSection,
-      });
-    } else if (editing) {
-      await update.mutateAsync({ id: editing, ...newItem, section: newSection });
+    setSaveError(null);
+    const title = newItem.title.trim();
+    if (!title) {
+      setSaveError(dict.portfolio.titleRequired);
+      return;
     }
-    setEditing(null);
+
+    let link = newItem.link.trim();
+    if (link) {
+      try {
+        const candidate = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(link) ? link : `https://${link}`);
+        if (candidate.protocol !== "https:" && candidate.protocol !== "http:") {
+          throw new Error("Unsupported URL protocol");
+        }
+        link = candidate.toString();
+      } catch {
+        setSaveError(dict.portfolio.invalidLink);
+        return;
+      }
+    }
+
+    try {
+      const payload = { ...newItem, title, link };
+      if (editing === "new") {
+        await add.mutateAsync({ ...payload, section: newSection });
+      } else if (editing) {
+        await update.mutateAsync({ id: editing, ...payload, section: newSection });
+      }
+      setEditing(null);
+    } catch {
+      setSaveError(dict.portfolio.saveError);
+    }
   };
 
   return (
@@ -212,6 +236,8 @@ function PortfolioPage() {
               </h3>
               <div className="mt-4 space-y-3">
                 <input
+                  required
+                  maxLength={120}
                   placeholder={dict.portfolio.dialogTitle}
                   value={newItem.title}
                   onChange={(e) => setNewItem((p) => ({ ...p, title: e.target.value }))}
@@ -243,6 +269,7 @@ function PortfolioPage() {
                   className="w-full rounded-xl border border-navy/15 px-3 py-2 text-sm"
                 />
               </div>
+              {saveError && <p role="alert" className="mt-3 text-sm text-destructive">{saveError}</p>}
               <div className="mt-6 flex justify-end gap-3">
                 <button
                   onClick={() => setEditing(null)}
@@ -252,7 +279,8 @@ function PortfolioPage() {
                 </button>
                 <button
                   onClick={saveItem}
-                  className="rounded-xl bg-clay-deep px-4 py-2 text-sm font-semibold text-ivory hover:opacity-90"
+                  disabled={!newItem.title.trim() || add.isPending || update.isPending}
+                  className="rounded-xl bg-clay-deep px-4 py-2 text-sm font-semibold text-ivory hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {dict.common.save}
                 </button>
