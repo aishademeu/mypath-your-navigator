@@ -352,7 +352,7 @@ export function useAddChat(userId: string | undefined) {
 }
 
 // ---- Dynamic Opportunities ----
-import { OPPORTUNITIES, type Opportunity, type Category } from "@/lib/opportunities";
+import { type Opportunity, type Category } from "@/lib/opportunities";
 import { localizeOpportunities, type OpportunityLanguage } from "@/lib/opportunity-localization";
 
 export function useOpportunities(language: OpportunityLanguage = "en") {
@@ -360,56 +360,60 @@ export function useOpportunities(language: OpportunityLanguage = "en") {
     queryKey: ["opportunities"],
     select: (opportunities) => localizeOpportunities(opportunities, language),
     queryFn: async () => {
-      try {
-        const today = new Date().toISOString().split("T")[0];
-        const { data, error } = await (supabase as any)
-          .from("opportunities")
-          .select("*")
-          .eq("status", "approved")
-          .or(`deadline.is.null,deadline.gte.${today}`)
-          .order("created_at", { ascending: false });
+      // The database is the source of truth for visibility and expiry. Do not
+      // merge the static catalogue here: doing so would re-introduce records
+      // that admins have expired, hidden, or sent for review.
+      const today = new Date().toISOString().slice(0, 10);
+      const { data, error } = await (supabase as any)
+        .from("opportunities")
+        .select("*")
+        .eq("status", "approved")
+        .or(`deadline_date.is.null,deadline_date.gte.${today}`)
+        .order("deadline_date", { ascending: true, nullsFirst: false });
 
-        if (error || !data || data.length === 0) {
-          return OPPORTUNITIES;
-        }
+      if (error) throw error;
 
-        const dbMapped: Opportunity[] = data.map((row: any) => ({
+      const rows = data ?? [];
+      return rows.map((row: any): Opportunity => {
+        const rawCost = row.cost_type ?? row.cost ?? "free";
+        const cost: Opportunity["cost"] =
+          rawCost === "paid" ? "paid" : rawCost === "stipend" || rawCost === "fully_funded"
+            ? "stipend"
+            : "free";
+        const rawFormat = row.format ?? "online";
+        const format: Opportunity["format"] =
+          rawFormat === "offline" ? "in-person" : rawFormat === "in-person" ? "in-person" : rawFormat === "hybrid" ? "hybrid" : "online";
+
+        return {
           id: String(row.id),
           localizationId: typeof row.slug === "string" ? row.slug : undefined,
           title: row.title,
-          org: row.org,
+          org: row.organization || row.org,
           category: (row.category || "Scholarships") as Category,
           description: row.description,
-          deadline: row.deadline || "",
-          minAge: row.min_age || undefined,
-          maxAge: row.max_age || undefined,
-          minGrade: row.min_grade || undefined,
-          maxGrade: row.max_grade || undefined,
-          countries: row.countries || "worldwide",
-          cost: row.cost || "free",
-          format: row.format || "online",
-          verified: row.verified || false,
-          requirements: row.requirements || [],
+          deadline: row.deadline_date || row.deadline || "",
+          minAge: row.min_age ?? undefined,
+          maxAge: row.max_age ?? undefined,
+          minGrade: row.min_grade ?? undefined,
+          maxGrade: row.max_grade ?? undefined,
+          countries: row.eligibility_countries?.length
+            ? row.eligibility_countries
+            : row.countries || "worldwide",
+          cost,
+          format,
+          verified: row.verified === true,
+          requirements: row.requirements_checklist?.en ?? row.requirements ?? [],
           tags: row.tags || [],
-          fields: row.fields || [],
-          url: row.url || undefined,
+          fields: row.directions?.length ? row.directions : row.fields || [],
+          url: row.official_url || row.url || undefined,
           sourceUrl:
-            row.source_channel && row.source_message_id
+            row.source_url ||
+            (row.source_channel && row.source_message_id
               ? `https://t.me/${row.source_channel}/${row.source_message_id}`
-              : row.url || undefined,
+              : row.url || undefined),
           sourceChannel: row.source_channel ? `@${row.source_channel}` : undefined,
-        }));
-
-        const existingTitles = new Set(dbMapped.map((o) => o.title.toLowerCase().trim()));
-        const uniqueStatic = OPPORTUNITIES.filter(
-          (o) => !existingTitles.has(o.title.toLowerCase().trim()),
-        );
-
-        return [...dbMapped, ...uniqueStatic];
-      } catch (err) {
-        console.warn("Failed to load DB opportunities, falling back to static:", err);
-        return OPPORTUNITIES;
-      }
+        };
+      });
     },
     staleTime: 1000 * 60 * 5,
   });
