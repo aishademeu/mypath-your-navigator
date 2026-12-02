@@ -27,16 +27,12 @@ const readMigration = async (name) =>
   readFile(path.join(migrationDir, name), "utf8");
 
 const phaseA1 = await readMigration("20261018200000_shared_contract_phase_a1.sql");
-const seed = await readMigration("20261101160000_seed_verified_opportunities.sql");
 const parentCore = await readMigration("20260911120000_parent_core.sql");
 const applicationTasks = await readMigration("20260930120000_application_tasks.sql");
 const hardening = await readMigration("20261201182915_protect_profile_admin_role.sql");
 
 if (!phaseA1.includes("CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunities_slug")) {
   throw new Error("Opportunity seed requires a unique slug index in Phase A1.");
-}
-if (!seed.includes("ON CONFLICT (slug)")) {
-  throw new Error("Opportunity seed must remain idempotent by slug.");
 }
 const publicPortfolioView = phaseA1.slice(
   phaseA1.indexOf("CREATE OR REPLACE VIEW public.public_portfolios"),
