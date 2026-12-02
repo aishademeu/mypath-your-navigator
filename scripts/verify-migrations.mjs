@@ -30,6 +30,7 @@ const phaseA1 = await readMigration("20261202095401_shared_contract_phase_a1.sql
 const parentCore = await readMigration("20261202095323_parent_core.sql");
 const applicationTasks = await readMigration("20261202095350_application_tasks.sql");
 const hardening = await readMigration("20261202095412_protect_profile_admin_role.sql");
+const portfolioSecurity = await readMigration("20261202095914_public_portfolio_invoker_security.sql");
 
 if (!phaseA1.includes("CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunities_slug")) {
   throw new Error("Opportunity seed requires a unique slug index in Phase A1.");
@@ -41,6 +42,15 @@ const publicPortfolioView = phaseA1.slice(
 if (!publicPortfolioView.includes("security_barrier = true") ||
     !publicPortfolioView.includes("WHERE p.is_public = true AND pr.parental_consent = 'given'")) {
   throw new Error("Public portfolio view must be a security barrier and require explicit consent before publishing any student data.");
+}
+if (!portfolioSecurity.includes("security_invoker = true") ||
+    !portfolioSecurity.includes("private.list_public_portfolios()") ||
+    !portfolioSecurity.includes("pr.parental_consent = 'given'")) {
+  throw new Error("Public portfolios must use an invoker view backed by a private consent-gated allowlist function.");
+}
+if (!portfolioSecurity.includes("ALTER FUNCTION public.check_event_props_no_pii()") ||
+    !portfolioSecurity.includes("SET search_path = pg_catalog")) {
+  throw new Error("The event trigger function must use a fixed search_path.");
 }
 if (!phaseA1.includes("CREATE OR REPLACE FUNCTION private.is_admin()") ||
     phaseA1.includes("public.is_admin(auth.uid())")) {
