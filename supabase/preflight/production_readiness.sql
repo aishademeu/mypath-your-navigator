@@ -4,10 +4,10 @@
 
 WITH expected_migrations(version, description) AS (
   VALUES
-    ('20260911120000', 'parent core'),
-    ('20260930120000', 'application tasks'),
-    ('20261018200000', 'shared contract A1'),
-    ('20261201182915', 'profile and parent security hardening')
+    ('20261202095323', 'parent core'),
+    ('20261202095350', 'application tasks'),
+    ('20261202095401', 'shared contract A1'),
+    ('20261202095412', 'profile and parent security hardening')
 ),
 checks AS (
   SELECT
