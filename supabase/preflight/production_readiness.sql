@@ -11,7 +11,8 @@ WITH expected_migrations(version, description) AS (
     ('20261202095914', 'public portfolio invoker security'),
     ('20261202110507', 'profile role self-service guard'),
     ('20261202125126', 'foreign key supporting indexes'),
-    ('20261202152921', 'lock evidence metadata writes')
+    ('20261202152921', 'lock evidence metadata writes'),
+    ('20261202163000', 'atomic evidence quota')
 ),
 checks AS (
   SELECT
@@ -69,6 +70,20 @@ checks AS (
       ELSE 'PASS'
     END,
     'Authenticated clients cannot insert or update evidence metadata; trusted server functions use service_role'
+
+  UNION ALL
+
+  SELECT
+    'evidence_atomic_quota',
+    CASE
+      WHEN to_regprocedure('public.insert_evidence_with_quota(uuid,uuid,text,text,bigint,text)') IS NULL THEN 'PENDING'
+      WHEN NOT has_function_privilege('service_role', 'public.insert_evidence_with_quota(uuid,uuid,text,text,bigint,text)', 'EXECUTE') THEN 'FAIL'
+      WHEN has_function_privilege('authenticated', 'public.insert_evidence_with_quota(uuid,uuid,text,text,bigint,text)', 'EXECUTE')
+        OR has_function_privilege('anon', 'public.insert_evidence_with_quota(uuid,uuid,text,text,bigint,text)', 'EXECUTE') THEN 'FAIL'
+      WHEN (SELECT prosecdef FROM pg_proc WHERE oid = to_regprocedure('public.insert_evidence_with_quota(uuid,uuid,text,text,bigint,text)')) THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'Evidence finalization serializes per-user quota checks in one transaction; only service_role may execute the invoker function'
 
   UNION ALL
 
