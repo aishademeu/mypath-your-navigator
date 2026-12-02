@@ -746,10 +746,22 @@ export const ingestTelegramPostFn = createServerFn({ method: "POST" })
 /**
  * 10. Auto-expiration trigger
  */
-export const triggerAutoExpirationFn = createServerFn({ method: "POST" }).handler(async () => {
-  const expiredCount = await archiveExpiredOpportunities();
-  return { expiredCount };
-});
+export const triggerAutoExpirationFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { verifyIsAdmin, writeAuditLog } = await import("./auth-security.server");
+    if (!(await verifyIsAdmin(context.userId))) {
+      throw new Error("Unauthorized: Admin access required");
+    }
+    const expiredCount = await archiveExpiredOpportunities();
+    await writeAuditLog({
+      actorId: context.userId,
+      action: "trigger_opportunity_expiration",
+      target: "opportunity_catalog",
+      details: { expiredCount },
+    });
+    return { expiredCount };
+  });
 
 /**
  * 11. Self-Service Data Export Function (R-A1-07)
