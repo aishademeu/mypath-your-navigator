@@ -898,7 +898,18 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
  */
 export const getEvidenceSignedUrlFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { storagePath: string; expiresInSeconds?: number }) => d)
+  .validator((d: { storagePath: string; expiresInSeconds?: number }) => {
+    if (!d || typeof d.storagePath !== "string" || d.storagePath.length < 1 || d.storagePath.length > 300) {
+      throw new Error("Invalid evidence path");
+    }
+    if (
+      d.expiresInSeconds !== undefined &&
+      (!Number.isInteger(d.expiresInSeconds) || d.expiresInSeconds < 60 || d.expiresInSeconds > 3600)
+    ) {
+      throw new Error("Signed URL expiry must be between 60 and 3600 seconds");
+    }
+    return d;
+  })
   .handler(async ({ context, data }) => {
     const { generateSignedEvidenceUrl } = await import("./storage.server");
     return await generateSignedEvidenceUrl(context.userId, data.storagePath, data.expiresInSeconds);
