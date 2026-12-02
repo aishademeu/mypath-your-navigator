@@ -43,7 +43,7 @@ ALTER TABLE public.parent_student_links
 
 -- Older installations may have allowed email-only invitations with a NULL student_id.
 -- Enforce the current account-to-account contract only when no legacy NULL rows remain.
-DO $
+DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1
@@ -54,7 +54,7 @@ BEGIN
       ALTER COLUMN student_id SET NOT NULL;
   END IF;
 END
-$;
+$$;
 
 DO $$
 BEGIN
