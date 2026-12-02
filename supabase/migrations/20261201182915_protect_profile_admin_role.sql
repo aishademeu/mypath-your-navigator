@@ -155,26 +155,9 @@ ALTER POLICY "admin payments update"
   USING (private.is_admin())
   WITH CHECK (private.is_admin());
 
--- Storage policies are created by the preceding evidence bucket migration.
-ALTER POLICY "evidence_user_select"
-  ON storage.objects
-  USING (
-    bucket_id = 'evidence'
-    AND (
-      (storage.foldername(name))[1] = auth.uid()::text
-      OR private.is_admin()
-    )
-  );
-
-ALTER POLICY "evidence_user_delete"
-  ON storage.objects
-  USING (
-    bucket_id = 'evidence'
-    AND (
-      (storage.foldername(name))[1] = auth.uid()::text
-      OR private.is_admin()
-    )
-  );
+-- Storage policy changes are intentionally deferred. The storage.objects table is
+-- owned by supabase_storage_admin and cannot be altered through the current SQL role.
+-- Apply the dedicated evidence storage migration through an owner-authorized path.
 
 -- Anonymous and authenticated visitors can read approved opportunities only.
 -- Administrator writes are handled by the separate ALL policy above.
