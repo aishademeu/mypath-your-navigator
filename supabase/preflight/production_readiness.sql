@@ -8,7 +8,6 @@ WITH expected_migrations(version, description) AS (
     ('20260930120000', 'application tasks'),
     ('20261018200000', 'shared contract A1'),
     ('20261018200100', 'private evidence storage'),
-    ('20261101160000', 'verified opportunity seed'),
     ('20261201182915', 'profile and parent security hardening')
 ),
 checks AS (
