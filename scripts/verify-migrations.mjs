@@ -26,10 +26,10 @@ for (const file of files) {
 const readMigration = async (name) =>
   readFile(path.join(migrationDir, name), "utf8");
 
-const phaseA1 = await readMigration("20261018200000_shared_contract_phase_a1.sql");
-const parentCore = await readMigration("20260911120000_parent_core.sql");
-const applicationTasks = await readMigration("20260930120000_application_tasks.sql");
-const hardening = await readMigration("20261201182915_protect_profile_admin_role.sql");
+const phaseA1 = await readMigration("20261202095401_shared_contract_phase_a1.sql");
+const parentCore = await readMigration("20261202095323_parent_core.sql");
+const applicationTasks = await readMigration("20261202095350_application_tasks.sql");
+const hardening = await readMigration("20261202095412_protect_profile_admin_role.sql");
 
 if (!phaseA1.includes("CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunities_slug")) {
   throw new Error("Opportunity seed requires a unique slug index in Phase A1.");
@@ -46,7 +46,7 @@ if (!phaseA1.includes("CREATE OR REPLACE FUNCTION private.is_admin()") ||
     phaseA1.includes("public.is_admin(auth.uid())")) {
   throw new Error("Phase A1 policies must use the private caller-scoped admin helper.");
 }
-const evidenceStorage = await readMigration("20261018200100_evidence_storage_bucket.sql");
+const evidenceStorage = await readFile(path.join(root, "supabase", "deferred", "evidence_storage_bucket.sql"), "utf8");
 if (evidenceStorage.includes("public.is_admin") || !evidenceStorage.includes("private.is_admin()")) {
   throw new Error("Evidence storage policies must use the private admin helper.");
 }
