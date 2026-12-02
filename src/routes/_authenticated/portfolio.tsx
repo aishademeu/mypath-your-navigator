@@ -4,6 +4,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import {
   useSession,
+  useProfile,
   usePortfolio,
   useAddPortfolioItem,
   useUpdatePortfolioItem,
@@ -30,7 +31,8 @@ export const Route = createFileRoute("/_authenticated/portfolio")({
 function PortfolioPage() {
   const { dict } = useI18n();
   const { user } = useSession();
-  const { data: profile } = usePortfolio(user); // using same hook (returns portfolio rows)
+  const { data: accountProfile } = useProfile(user);
+  const { data: profile } = usePortfolio(user);
   const add = useAddPortfolioItem(user?.id);
   const update = useUpdatePortfolioItem(user?.id);
   const del = useDeletePortfolioItem(user?.id);
@@ -59,17 +61,19 @@ function PortfolioPage() {
 
   const handleExport = async () => {
     setExporting(true);
-    // Mock profile data for PDF (you can fetch real profile if needed)
-    const profileData = {
-      name: user?.email?.split("@")[0] ?? "Student",
-      grade: null,
-      country: null,
-      school: null,
-      city: null,
-      mini_bio: null,
-    };
-    exportPortfolioPDF(profileData, profile ?? []);
-    setExporting(false);
+    try {
+      const profileData = {
+        name: accountProfile?.name ?? user?.email?.split("@")[0] ?? "Student",
+        grade: accountProfile?.grade ?? null,
+        country: accountProfile?.country ?? null,
+        school: accountProfile?.school ?? null,
+        city: accountProfile?.city ?? null,
+        mini_bio: accountProfile?.mini_bio ?? null,
+      };
+      exportPortfolioPDF(profileData, profile ?? []);
+    } finally {
+      setExporting(false);
+    }
   };
 
   const startAdd = (section: string) => {
