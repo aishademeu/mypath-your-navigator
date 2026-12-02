@@ -120,7 +120,8 @@ export const getMyPathActionFn = createServerFn({ method: "POST" })
         (supabaseAdmin as any)
           .from("saved_opportunities")
           .select("opportunity_id")
-          .eq("user_id", userId),
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false }),
         (supabaseAdmin as any)
           .from("my_path_actions")
           .select("*")
@@ -128,12 +129,16 @@ export const getMyPathActionFn = createServerFn({ method: "POST" })
           .order("created_at", { ascending: false }),
       ]);
 
+    for (const result of [profileRes, onboardingRes, hypothesesRes, portfolioRes, savedRes, actionsRes]) {
+      if (result.error) throw result.error;
+    }
+
     const activeHypotheses = hypothesesRes.data || [];
     const completedActionCount = (actionsRes.data || []).filter(
       (a: any) => a.status === "completed",
     ).length;
 
-    // Check if there is already an active incomplete action created in the last 7 days
+    // Keep the current active action until the student completes or skips it.
     const currentAction = (actionsRes.data || []).find((a: any) => a.status === "active");
     if (currentAction) {
       return {
