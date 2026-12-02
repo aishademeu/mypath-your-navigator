@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import {
@@ -9,10 +10,13 @@ import {
   useAddPortfolioItem,
   useUpdatePortfolioItem,
   useDeletePortfolioItem,
+  useEvidence,
 } from "@/lib/supabase-hooks";
 import { exportPortfolioPDF } from "@/lib/pdf-export";
 import { Plus, X, Check } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { supabase } from "@/integrations/supabase/client";
+import { createEvidenceUploadUrlFn, completeEvidenceUploadFn, getEvidenceSignedUrlFn } from "@/lib/server-functions";
 
 export const Route = createFileRoute("/_authenticated/portfolio")({
   component: PortfolioPage,
@@ -29,10 +33,12 @@ export const Route = createFileRoute("/_authenticated/portfolio")({
 });
 
 function PortfolioPage() {
-  const { dict } = useI18n();
+  const { dict, lang } = useI18n();
+  const queryClient = useQueryClient();
   const { user } = useSession();
   const { data: accountProfile } = useProfile(user);
   const { data: profile } = usePortfolio(user);
+  const { data: evidence = [] } = useEvidence(user);
   const add = useAddPortfolioItem(user?.id);
   const update = useUpdatePortfolioItem(user?.id);
   const del = useDeletePortfolioItem(user?.id);
@@ -48,6 +54,9 @@ function PortfolioPage() {
   });
   const [exporting, setExporting] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [uploadingItemId, setUploadingItemId] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
 
   const items = (profile ?? []).filter((i) => i.section !== "about" && i.section !== "story");
   const sections = Object.entries(
@@ -93,6 +102,56 @@ function PortfolioPage() {
       link: item.link ?? "",
     });
     setNewSection(item.section);
+  };
+
+  const handleEvidenceUpload = async (itemId: string, file?: File) => {
+    if (!file) return;
+    setUploadError(null);
+    setUploadNotice(null);
+    const allowedTypes = ["application/pdf", "image/png", "image/jpeg", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      setUploadError(lang === "ru" ? "Разрешены только PDF, PNG, JPG и WebP." : lang === "kk" ? "Тек PDF, PNG, JPG және WebP файлдарына рұқсат." : "Only PDF, PNG, JPG, and WebP files are allowed.");
+      return;
+    }
+    if (file.size === 0 || file.size > 10 * 1024 * 1024) {
+      setUploadError(lang === "ru" ? "Размер файла должен быть до 10 МБ." : lang === "kk" ? "Файл өлшемі 10 МБ-тан аспауы керек." : "File must be 10 MB or smaller.");
+      return;
+    }
+    setUploadingItemId(itemId);
+    try {
+      const prepared = await createEvidenceUploadUrlFn({ data: { itemId, mimeType: file.type } });
+      const { error: uploadError } = await supabase.storage
+        .from("evidence")
+        .uploadToSignedUrl(prepared.storagePath, prepared.token, file, {
+          contentType: file.type,
+          upsert: false,
+        });
+      if (uploadError) throw uploadError;
+      await completeEvidenceUploadFn({
+        data: {
+          itemId,
+          storagePath: prepared.storagePath,
+          title: file.name.slice(0, 120) || "Evidence file",
+          mimeType: file.type,
+        },
+      });
+      await queryClient.invalidateQueries({ queryKey: ["portfolio-evidence", user?.id] });
+      setUploadNotice(lang === "ru" ? "Документ загружен. Он приватный и не появится в публичном портфолио." : lang === "kk" ? "Құжат жүктелді. Ол жеке сақталады және ашық портфолиода көрсетілмейді." : "File uploaded. It is private and will not appear in your public portfolio.");
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : (lang === "ru" ? "Не удалось загрузить файл." : lang === "kk" ? "Файлды жүктеу сәтсіз аяқталды." : "Upload failed."));
+    } finally {
+      setUploadingItemId(null);
+    }
+  };
+
+  const openEvidence = async (storagePath: string) => {
+    try {
+      const result = await getEvidenceSignedUrlFn({ data: { storagePath, expiresInSeconds: 300 } });
+      if (!result.signedUrl) throw new Error("Unable to open this file");
+      window.open(result.signedUrl, "_blank", "noopener,noreferrer");
+    } catch {
+      setUploadError(lang === "ru" ? "Не удалось открыть документ." : lang === "kk" ? "Құжатты ашу мүмкін болмады." : "Could not open this file.");
+    }
   };
 
   const saveItem = async () => {
@@ -153,6 +212,12 @@ function PortfolioPage() {
           </button>
         </div>
 
+        {(uploadError || uploadNotice) && (
+          <div className={`mt-5 rounded-xl border px-4 py-3 text-sm ${uploadError ? "border-destructive/30 bg-destructive/5 text-destructive" : "border-emerald-700/20 bg-emerald-50 text-emerald-800"}`} role="status">
+            {uploadError || uploadNotice}
+          </div>
+        )}
+
         {/* Sections grid */}
         <div className="mt-8 space-y-8">
           {sections.length === 0 && (
@@ -206,6 +271,35 @@ function PortfolioPage() {
                             {dict.common.view} ↗
                           </a>
                         )}
+                        <div className="mt-3 space-y-2">
+                          {evidence.filter((entry) => entry.item_id === it.id).map((entry) => (
+                            <button
+                              key={entry.id}
+                              type="button"
+                              onClick={() => openEvidence(entry.storage_path_or_url)}
+                              className="block text-xs text-navy/70 underline hover:text-navy"
+                            >
+                              {entry.title} · {lang === "ru" ? "Приватный файл" : lang === "kk" ? "Жеке файл" : "Private file"} ↗
+                            </button>
+                          ))}
+                          <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-navy/15 px-2.5 py-1.5 text-xs font-medium text-navy/75 hover:bg-navy/5">
+                            <Plus className="h-3 w-3" />
+                            {uploadingItemId === it.id
+                              ? (lang === "ru" ? "Загрузка…" : lang === "kk" ? "Жүктелуде…" : "Uploading…")
+                              : (lang === "ru" ? "Прикрепить доказательство" : lang === "kk" ? "Дәлел файлын тіркеу" : "Attach evidence")}
+                            <input
+                              type="file"
+                              accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp"
+                              disabled={uploadingItemId !== null}
+                              className="sr-only"
+                              onChange={(event) => {
+                                const selected = event.currentTarget.files?.[0];
+                                void handleEvidenceUpload(it.id, selected);
+                                event.currentTarget.value = "";
+                              }}
+                            />
+                          </label>
+                        </div>
                       </div>
                       <div className="flex shrink-0 flex-col gap-1">
                         <button
