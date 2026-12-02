@@ -160,7 +160,7 @@ export function useEvidence(user: User | null) {
     enabled: !!user,
     queryFn: async () => {
       if (!user) return [] as EvidenceRow[];
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from("evidence")
         .select("id, user_id, item_id, kind, storage_path_or_url, title, trust_level, is_public, file_size_bytes, mime_type, created_at")
         .eq("user_id", user.id)
