@@ -880,29 +880,28 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
       throw new Error(validation.error || "File validation failed");
     }
 
-    const { data: evidence, error: insertError } = await (supabaseAdmin as any)
-      .from("evidence")
-      .insert({
-        user_id: context.userId,
-        item_id: data.itemId,
-        kind: "file",
-        storage_path_or_url: data.storagePath,
-        title: data.title,
-        trust_level: "has_proof",
-        is_public: false,
-        file_size_bytes: bytes.byteLength,
-        mime_type: validation.mimeType,
-      })
-      .select("id")
-      .single();
+    const { data: evidenceId, error: insertError } = await (supabaseAdmin as any).rpc(
+      "insert_evidence_with_quota",
+      {
+        p_user_id: context.userId,
+        p_item_id: data.itemId,
+        p_storage_path: data.storagePath,
+        p_title: data.title,
+        p_file_size_bytes: bytes.byteLength,
+        p_mime_type: validation.mimeType,
+      },
+    );
 
-    if (insertError || !evidence?.id) {
+    if (insertError || !evidenceId) {
       await supabaseAdmin.storage.from("evidence").remove([data.storagePath]);
+      if (insertError?.code === "23514") {
+        throw new Error("Storage quota exceeded. Remove an older evidence file before uploading another.");
+      }
       throw new Error("Evidence record could not be saved");
     }
 
     const signed = await generateSignedEvidenceUrl(context.userId, data.storagePath, 3600);
-    return { id: evidence.id, title: data.title, signedUrl: signed.signedUrl };
+    return { id: evidenceId, title: data.title, signedUrl: signed.signedUrl };
   });
 
 /**
