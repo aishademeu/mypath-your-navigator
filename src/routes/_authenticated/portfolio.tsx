@@ -178,7 +178,9 @@ function PortfolioPage() {
                 <p className="mt-4 text-sm text-navy/50">{dict.portfolio.emptySection}</p>
               ) : (
                 <ul className="mt-4 space-y-3">
-                  {itemsInSection.map((it) => (
+                  {itemsInSection.map((it) => {
+                    const safeLink = safeExternalLink(it.link);
+                    return (
                     <li
                       key={it.id}
                       className="flex items-start justify-between gap-4 rounded-xl border border-navy/8 bg-ivory/30 p-3"
@@ -194,11 +196,11 @@ function PortfolioPage() {
                             {it.description}
                           </p>
                         )}
-                        {it.link && (
+                        {safeLink && (
                           <a
-                            href={it.link}
+                            href={safeLink}
                             target="_blank"
-                            rel="noopener"
+                            rel="noopener noreferrer"
                             className="mt-1 inline-block text-xs underline text-navy/70 hover:text-navy"
                           >
                             {dict.common.view} ↗
@@ -220,7 +222,8 @@ function PortfolioPage() {
                         </button>
                       </div>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               )}
             </section>
@@ -292,4 +295,15 @@ function PortfolioPage() {
       <Footer />
     </div>
   );
+}
+
+
+function safeExternalLink(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
 }
