@@ -12,7 +12,7 @@ RETURNS TABLE (
   grade text,
   school text,
   city text,
-  country_code varchar,
+  country_code varchar(2),
   contact_email text,
   photo_url text,
   items jsonb
