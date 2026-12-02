@@ -227,7 +227,7 @@ function OpportunitiesPage() {
   const { data: saved } = useSavedOpportunities(user);
   const toggleSaved = useToggleSaved(user?.id);
 
-  const { data: rawOpportunities } = useOpportunities(lang);
+  const { data: rawOpportunities, isError: opportunitiesLoadError, refetch: retryOpportunities } = useOpportunities(lang);
   // Expired listings drop out automatically: the deadline is compared to today.
   const openList = useMemo(() => openOpportunities(rawOpportunities), [rawOpportunities]);
 
@@ -461,7 +461,18 @@ function OpportunitiesPage() {
 
         {/* Grid List of Opportunities */}
         <div className="mt-8">
-          {filtered.length === 0 ? (
+          {opportunitiesLoadError ? (
+            <div role="alert" className="rounded-3xl border border-amber-200 bg-amber-50 p-10 text-center">
+              <div className="text-lg font-semibold text-navy">{dict.opportunities.loadError}</div>
+              <p className="mt-2 text-sm text-navy/60">{dict.opportunities.loadErrorHint}</p>
+              <button
+                onClick={() => void retryOpportunities()}
+                className="mt-4 rounded-full bg-navy px-5 py-2 text-xs font-semibold text-ivory"
+              >
+                {dict.opportunities.retry}
+              </button>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-navy/20 bg-white/60 p-16 text-center">
               <div className="text-3xl">🔍</div>
               <div className="mt-3 text-lg font-semibold text-navy">{dict.opportunities.empty}</div>
