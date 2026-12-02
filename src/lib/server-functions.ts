@@ -159,12 +159,46 @@ export const getMyPathActionFn = createServerFn({ method: "POST" })
       dream: onboardingRes.data?.dream,
     };
 
+    const savedOpportunityIds = (savedRes.data || []).map((row: any) => row.opportunity_id).filter(Boolean);
+    const savedOpportunityRows = savedOpportunityIds.length
+      ? await (supabaseAdmin as any)
+          .from("opportunities")
+          .select("id,title,organization,org,category,description,deadline_date,deadline,requirements_checklist,requirements,tags,directions,fields,official_url,url")
+          .in("id", savedOpportunityIds)
+          .eq("status", "approved")
+      : { data: [] };
+
+    if (savedOpportunityRows.error) throw savedOpportunityRows.error;
+
+    const savedOpportunityById = new Map(
+      (savedOpportunityRows.data || []).map((row: any) => [
+        String(row.id),
+        {
+          id: String(row.id),
+          title: row.title || "Saved opportunity",
+          org: row.organization || row.org || "Organization",
+          category: row.category || "Projects",
+          description: row.description || "",
+          deadline: row.deadline_date || row.deadline || "",
+          requirements: Array.isArray(row.requirements_checklist?.en)
+            ? row.requirements_checklist.en
+            : Array.isArray(row.requirements) ? row.requirements : [],
+          tags: Array.isArray(row.tags) ? row.tags : [],
+          fields: Array.isArray(row.directions) ? row.directions : Array.isArray(row.fields) ? row.fields : [],
+          url: row.official_url || row.url || undefined,
+        },
+      ]),
+    );
+    const savedOpportunities = savedOpportunityIds
+      .map((id: string) => savedOpportunityById.get(String(id)))
+      .filter(Boolean);
+
     const nextAction = await computePrimaryNextAction({
       student: studentCtx,
       hypotheses: activeHypotheses,
       completedActionCount,
       portfolioItemsCount: (portfolioRes.data || []).length,
-      savedOpportunities: [],
+      savedOpportunities: savedOpportunities as any,
       lang: data.lang || profileRes.data?.language || "en",
     });
 
