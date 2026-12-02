@@ -1,13 +1,14 @@
 -- MyPath production readiness preflight.
 -- READ ONLY: this script inspects migration history, schema drift, RLS, and grants.
--- Run it in Supabase SQL Editor before applying any pending migrations.
+-- Run after migrations to verify deployed schema, access policies, and outstanding setup.
 
 WITH expected_migrations(version, description) AS (
   VALUES
     ('20261202095323', 'parent core'),
     ('20261202095350', 'application tasks'),
     ('20261202095401', 'shared contract A1'),
-    ('20261202095412', 'profile and parent security hardening')
+    ('20261202095412', 'profile and parent security hardening'),
+    ('20261202095914', 'public portfolio invoker security')
 ),
 checks AS (
   SELECT
@@ -178,14 +179,20 @@ checks AS (
   SELECT
     'public_portfolio_consent',
     CASE
-      WHEN to_regclass('public.public_portfolios') IS NULL THEN 'PENDING'
+      WHEN to_regclass('public.public_portfolios') IS NULL
+        OR to_regprocedure('private.list_public_portfolios()') IS NULL THEN 'PENDING'
+      WHEN NOT EXISTS (
+        SELECT 1 FROM pg_class
+        WHERE oid = to_regclass('public.public_portfolios')
+          AND coalesce(reloptions, ARRAY[]::text[]) @> ARRAY['security_invoker=true']
+      ) THEN 'FAIL'
       WHEN position(
-        'parental_consent = ''given'''
-        IN lower(pg_get_viewdef(to_regclass('public.public_portfolios'), true))
+        'pr.parental_consent = ''given'''
+        IN lower(pg_get_functiondef('private.list_public_portfolios()'::regprocedure))
       ) > 0 THEN 'PASS'
       ELSE 'FAIL'
     END,
-    'Public portfolios must be visible only after explicit parental consent'
+    'Public portfolios must use an invoker view and a private allowlist function requiring explicit parental consent'
 )
 SELECT check_name, status, details
 FROM checks
