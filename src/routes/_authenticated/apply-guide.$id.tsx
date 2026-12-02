@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { OpportunityCover } from "@/components/OpportunityCover";
@@ -14,6 +14,10 @@ import {
   useToggleStep,
   useSavedOpportunities,
   useToggleSaved,
+  useApplicationTasks,
+  useAddApplicationTask,
+  useToggleApplicationTask,
+  useDeleteApplicationTask,
 } from "@/lib/supabase-hooks";
 import { formatDate } from "@/lib/format";
 import { localizeOpportunity, localizeCountry, localizeMatchBadge, localizeMatchReason } from "@/lib/opportunity-localization";
@@ -105,6 +109,13 @@ function ApplyGuide() {
   const toggleStep = useToggleStep(user?.id, id);
   const { data: saved } = useSavedOpportunities(user);
   const toggleSaved = useToggleSaved(user?.id);
+  const { data: tasks = [] } = useApplicationTasks(user?.id, id);
+  const addTask = useAddApplicationTask(user?.id);
+  const toggleTask = useToggleApplicationTask(user?.id);
+  const deleteTask = useDeleteApplicationTask(user?.id);
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskDueDate, setTaskDueDate] = useState("");
+  const [taskNotes, setTaskNotes] = useState("");
   const { dict, lang } = useI18n();
   const opp = useMemo(() => localizeOpportunity(rawOpp, lang), [rawOpp, lang]);
 
@@ -254,6 +265,72 @@ function ApplyGuide() {
                 </div>
               );
             })}
+          </div>
+        </section>
+
+
+        <section className="mt-10 rounded-3xl border border-navy/10 bg-white p-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl md:text-2xl">{dict.apply.personalTasksTitle}</h2>
+              <p className="mt-1 text-sm text-navy/60">{dict.apply.personalTasksSub}</p>
+            </div>
+            <span className="text-xs text-navy/60">
+              {tasks.filter((task) => task.completed).length} / {tasks.length} {dict.apply.tasksCompleted}
+            </span>
+          </div>
+          <form
+            className="mt-5 grid gap-3 rounded-2xl bg-ivory/60 p-4 md:grid-cols-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!user || !taskTitle.trim()) return;
+              addTask.mutate(
+                { opportunity_id: id, title: taskTitle.trim(), due_date: taskDueDate || null, notes: taskNotes.trim() || null },
+                { onSuccess: () => { setTaskTitle(""); setTaskDueDate(""); setTaskNotes(""); } },
+              );
+            }}
+          >
+            <label className="text-sm font-medium md:col-span-2">
+              {dict.apply.taskTitle}
+              <input value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} maxLength={160} required
+                placeholder={dict.apply.taskTitlePlaceholder}
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-navy/15 bg-white px-3 text-sm outline-none focus:border-navy/40" />
+            </label>
+            <label className="text-sm font-medium">
+              {dict.apply.taskDueDate}
+              <input type="date" value={taskDueDate} onChange={(event) => setTaskDueDate(event.target.value)}
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-navy/15 bg-white px-3 text-sm outline-none focus:border-navy/40" />
+            </label>
+            <label className="text-sm font-medium">
+              {dict.apply.taskNotes}
+              <input value={taskNotes} onChange={(event) => setTaskNotes(event.target.value)} maxLength={500}
+                placeholder={dict.apply.taskNotesPlaceholder}
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-navy/15 bg-white px-3 text-sm outline-none focus:border-navy/40" />
+            </label>
+            <button type="submit" disabled={!taskTitle.trim() || addTask.isPending}
+              className="min-h-11 rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-ivory disabled:cursor-not-allowed disabled:opacity-50 md:col-span-2">
+              {addTask.isPending ? dict.common.saving : dict.apply.addTask}
+            </button>
+          </form>
+          <div className="mt-4 space-y-2">
+            {tasks.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-navy/15 p-5 text-center text-sm text-navy/55">{dict.apply.noPersonalTasks}</p>
+            ) : tasks.map((task) => (
+              <div key={task.id} className="flex items-start gap-3 rounded-xl border border-navy/10 p-3">
+                <button type="button" aria-label={task.completed ? dict.apply.markTaskIncomplete : dict.apply.markTaskComplete}
+                  onClick={() => toggleTask.mutate({ id: task.id, completed: !task.completed })}
+                  className={`mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-md border text-xs ${task.completed ? "border-growth bg-growth text-ivory" : "border-navy/30"}`}>
+                  {task.completed ? "✓" : ""}
+                </button>
+                <div className="min-w-0 flex-1">
+                  <p className={`text-sm font-medium ${task.completed ? "text-navy/45 line-through" : "text-navy"}`}>{task.title}</p>
+                  {task.due_date && <p className="mt-1 text-xs text-navy/55">{dict.apply.taskDueDate}: {formatDate(task.due_date, lang, { dateStyle: "medium" })}</p>}
+                  {task.notes && <p className="mt-1 text-xs text-navy/60">{task.notes}</p>}
+                </div>
+                <button type="button" onClick={() => deleteTask.mutate(task.id)} aria-label={dict.common.delete}
+                  className="rounded-lg px-2 py-1 text-xs text-navy/50 hover:bg-red-50 hover:text-red-700">{dict.common.delete}</button>
+              </div>
+            ))}
           </div>
         </section>
 
