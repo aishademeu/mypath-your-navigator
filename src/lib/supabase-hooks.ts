@@ -563,6 +563,32 @@ export function useAddApplicationTask(userId: string | undefined) {
   });
 }
 
+export function useUpdateApplicationTask(userId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      title,
+      due_date,
+      notes,
+    }: {
+      id: string;
+      title: string;
+      due_date: string | null;
+      notes: string | null;
+    }) => {
+      if (!userId) throw new Error("No user");
+      const { error } = await (supabase as any)
+        .from("application_tasks")
+        .update({ title, due_date, notes, updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .eq("user_id", userId);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["app-tasks", userId] }),
+  });
+}
+
 export function useToggleApplicationTask(userId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
