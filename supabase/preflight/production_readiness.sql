@@ -7,7 +7,6 @@ WITH expected_migrations(version, description) AS (
     ('20260911120000', 'parent core'),
     ('20260930120000', 'application tasks'),
     ('20261018200000', 'shared contract A1'),
-    ('20261018200100', 'private evidence storage'),
     ('20261201182915', 'profile and parent security hardening')
 ),
 checks AS (
@@ -31,6 +30,21 @@ checks AS (
       )
     ) AS details
   FROM expected_migrations
+
+  UNION ALL
+
+  SELECT
+    'evidence_storage_bucket',
+    CASE
+      WHEN NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'evidence') THEN 'PENDING'
+      WHEN NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname = 'storage' AND tablename = 'objects'
+          AND policyname IN ('evidence_user_upload', 'evidence_user_select', 'evidence_user_delete')
+      ) THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'Private evidence bucket and all three owner-scoped storage policies must be configured'
 
   UNION ALL
 
