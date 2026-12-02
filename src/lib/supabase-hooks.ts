@@ -150,7 +150,12 @@ export function usePortfolio(user: User | null) {
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as PortfolioRow[];
+      return (data ?? []).map((row: any) => ({
+        ...row,
+        // The database stores portfolio links in the text[] "links" column.
+        // Keep the current UI contract as a single optional link.
+        link: Array.isArray(row.links) ? row.links[0] ?? null : null,
+      })) as PortfolioRow[];
     },
   });
 }
@@ -167,9 +172,10 @@ export function useAddPortfolio(userId: string | undefined) {
       link?: string;
     }) => {
       if (!userId) throw new Error("No user");
+      const { link, ...fields } = input;
       const { error } = await (supabase as any)
         .from("portfolio_items")
-        .insert({ user_id: userId, ...input });
+        .insert({ user_id: userId, ...fields, links: link ? [link] : [] });
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["portfolio", userId] }),
@@ -186,9 +192,14 @@ export function useUpdatePortfolio(userId: string | undefined) {
     }) => {
       const { id, patch, ...rest } = params;
       const updateData = patch || rest;
+      const { link, ...fields } = updateData as Record<string, any>;
+      const payload = {
+        ...fields,
+        ...(link !== undefined ? { links: link ? [link] : [] } : {}),
+      };
       const { error } = await (supabase as any)
         .from("portfolio_items")
-        .update(updateData)
+        .update(payload)
         .eq("id", id);
       if (error) throw error;
     },
