@@ -377,9 +377,7 @@ export function useOpportunities(language: OpportunityLanguage = "en") {
       return rows.map((row: any): Opportunity => {
         const rawCost = row.cost_type ?? row.cost ?? "free";
         const cost: Opportunity["cost"] =
-          rawCost === "paid" ? "paid" : rawCost === "stipend" || rawCost === "fully_funded"
-            ? "stipend"
-            : "free";
+          rawCost === "paid" ? "paid" : rawCost === "stipend" ? "stipend" : "free";
         const rawFormat = row.format ?? "online";
         const format: Opportunity["format"] =
           rawFormat === "offline" ? "in-person" : rawFormat === "in-person" ? "in-person" : rawFormat === "hybrid" ? "hybrid" : "online";
