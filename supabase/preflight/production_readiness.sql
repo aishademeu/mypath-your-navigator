@@ -40,14 +40,15 @@ checks AS (
     'evidence_storage_bucket',
     CASE
       WHEN NOT EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'evidence') THEN 'PENDING'
+      WHEN EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'evidence' AND public = true) THEN 'FAIL'
       WHEN NOT EXISTS (
-        SELECT 1 FROM pg_policies
-        WHERE schemaname = 'storage' AND tablename = 'objects'
-          AND policyname IN ('evidence_user_upload', 'evidence_user_select', 'evidence_user_delete')
+        SELECT 1 FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'storage' AND c.relname = 'objects' AND c.relrowsecurity = true
       ) THEN 'FAIL'
       ELSE 'PASS'
     END,
-    'Private evidence bucket and all three owner-scoped storage policies must be configured'
+    'Private bucket and Storage RLS must remain enabled. Browser uploads use short-lived, server-issued signed upload tokens after item ownership checks; downloads use owner-checked signed URLs. Direct client Storage CRUD is not used.'
 
   UNION ALL
 
