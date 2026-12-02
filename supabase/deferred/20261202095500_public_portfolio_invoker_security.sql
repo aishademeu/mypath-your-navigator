@@ -95,7 +95,20 @@ GRANT EXECUTE ON FUNCTION private.list_public_portfolios() TO anon, authenticate
 CREATE OR REPLACE VIEW public.public_portfolios
 WITH (security_barrier = true, security_invoker = true)
 AS
-SELECT * FROM private.list_public_portfolios();
+SELECT
+  public_slug,
+  export_locale,
+  template,
+  summary_text,
+  display_name,
+  grade,
+  school,
+  city,
+  country_code::varchar(2) AS country_code,
+  contact_email,
+  photo_url,
+  items
+FROM private.list_public_portfolios();
 
 GRANT SELECT ON public.public_portfolios TO anon, authenticated;
 
