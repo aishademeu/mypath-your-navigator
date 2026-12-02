@@ -18,6 +18,7 @@ import {
   useAddApplicationTask,
   useToggleApplicationTask,
   useDeleteApplicationTask,
+  useUpdateApplicationTask,
 } from "@/lib/supabase-hooks";
 import { formatDate } from "@/lib/format";
 import { localizeOpportunity, localizeCountry, localizeMatchBadge, localizeMatchReason } from "@/lib/opportunity-localization";
@@ -113,9 +114,14 @@ function ApplyGuide() {
   const addTask = useAddApplicationTask(user?.id);
   const toggleTask = useToggleApplicationTask(user?.id);
   const deleteTask = useDeleteApplicationTask(user?.id);
+  const updateTask = useUpdateApplicationTask(user?.id);
   const [taskTitle, setTaskTitle] = useState("");
   const [taskDueDate, setTaskDueDate] = useState("");
   const [taskNotes, setTaskNotes] = useState("");
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [editTaskTitle, setEditTaskTitle] = useState("");
+  const [editTaskDueDate, setEditTaskDueDate] = useState("");
+  const [editTaskNotes, setEditTaskNotes] = useState("");
   const { dict, lang } = useI18n();
   const opp = useMemo(() => localizeOpportunity(rawOpp, lang), [rawOpp, lang]);
 
@@ -323,12 +329,49 @@ function ApplyGuide() {
                   {task.completed ? "✓" : ""}
                 </button>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-medium ${task.completed ? "text-navy/45 line-through" : "text-navy"}`}>{task.title}</p>
-                  {task.due_date && <p className="mt-1 text-xs text-navy/55">{dict.apply.taskDueDate}: {formatDate(task.due_date, lang, { dateStyle: "medium" })}</p>}
-                  {task.notes && <p className="mt-1 text-xs text-navy/60">{task.notes}</p>}
+                  {editingTaskId === task.id ? (
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <input value={editTaskTitle} onChange={(event) => setEditTaskTitle(event.target.value)} maxLength={160}
+                        aria-label={dict.apply.taskTitle}
+                        className="min-h-10 rounded-lg border border-navy/15 bg-white px-3 text-sm sm:col-span-2" />
+                      <input type="date" value={editTaskDueDate} onChange={(event) => setEditTaskDueDate(event.target.value)}
+                        aria-label={dict.apply.taskDueDate} className="min-h-10 rounded-lg border border-navy/15 bg-white px-3 text-sm" />
+                      <input value={editTaskNotes} onChange={(event) => setEditTaskNotes(event.target.value)} maxLength={500}
+                        aria-label={dict.apply.taskNotes} className="min-h-10 rounded-lg border border-navy/15 bg-white px-3 text-sm" />
+                      <div className="flex gap-2 sm:col-span-2">
+                        <button type="button" disabled={!editTaskTitle.trim() || updateTask.isPending}
+                          onClick={() => updateTask.mutate(
+                            { id: task.id, title: editTaskTitle.trim(), due_date: editTaskDueDate || null, notes: editTaskNotes.trim() || null },
+                            { onSuccess: () => setEditingTaskId(null) },
+                          )}
+                          className="rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-ivory disabled:opacity-50">
+                          {dict.common.save}
+                        </button>
+                        <button type="button" onClick={() => setEditingTaskId(null)}
+                          className="rounded-lg border border-navy/15 px-3 py-1.5 text-xs">{dict.common.cancel}</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <p className={`text-sm font-medium ${task.completed ? "text-navy/45 line-through" : "text-navy"}`}>{task.title}</p>
+                      {task.due_date && <p className="mt-1 text-xs text-navy/55">{dict.apply.taskDueDate}: {formatDate(task.due_date, lang, { dateStyle: "medium" })}</p>}
+                      {task.notes && <p className="mt-1 text-xs text-navy/60">{task.notes}</p>}
+                    </>
+                  )}
                 </div>
-                <button type="button" onClick={() => deleteTask.mutate(task.id)} aria-label={dict.common.delete}
-                  className="rounded-lg px-2 py-1 text-xs text-navy/50 hover:bg-red-50 hover:text-red-700">{dict.common.delete}</button>
+                {editingTaskId !== task.id && (
+                  <div className="flex flex-col gap-1">
+                    <button type="button" onClick={() => {
+                      setEditingTaskId(task.id);
+                      setEditTaskTitle(task.title);
+                      setEditTaskDueDate(task.due_date ?? "");
+                      setEditTaskNotes(task.notes ?? "");
+                    }} aria-label={dict.common.edit}
+                      className="rounded-lg px-2 py-1 text-xs text-navy/55 hover:bg-navy/5">{dict.common.edit}</button>
+                    <button type="button" onClick={() => deleteTask.mutate(task.id)} aria-label={dict.common.delete}
+                      className="rounded-lg px-2 py-1 text-xs text-navy/50 hover:bg-red-50 hover:text-red-700">{dict.common.delete}</button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
