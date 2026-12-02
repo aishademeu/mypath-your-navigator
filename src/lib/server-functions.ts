@@ -208,7 +208,7 @@ export const getMyPathActionFn = createServerFn({ method: "POST" })
     });
 
     // Save into database as the current active action
-    const { data: inserted } = await (supabaseAdmin as any)
+    const { data: inserted, error: insertError } = await (supabaseAdmin as any)
       .from("my_path_actions")
       .insert({
         user_id: userId,
@@ -221,9 +221,12 @@ export const getMyPathActionFn = createServerFn({ method: "POST" })
       .select("id")
       .single();
 
+    if (insertError) throw insertError;
+    if (!inserted?.id) throw new Error("MyPath action was not saved");
+
     return {
       ...nextAction,
-      id: inserted?.id,
+      id: inserted.id,
     };
   });
 
