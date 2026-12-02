@@ -64,10 +64,12 @@ export function useProfile(user: User | null) {
   });
 }
 
+export type ProfileUpdate = Partial<Omit<ProfileRow, "id" | "role" | "email">>;
+
 export function useUpdateProfile(userId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (patch: Partial<ProfileRow>) => {
+    mutationFn: async (patch: ProfileUpdate) => {
       if (!userId) throw new Error("No user");
       const { error } = await supabase
         .from("profiles")
