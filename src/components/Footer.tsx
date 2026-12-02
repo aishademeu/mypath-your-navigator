@@ -25,7 +25,7 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <Link to="/profile" className="hover:underline">
+              <Link to="/portfolio" className="hover:underline">
                 {dict.nav.portfolio}
               </Link>
             </li>
