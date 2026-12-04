@@ -34,8 +34,8 @@ function ParentPortalPage() {
       } else {
         setErrorMsg(res?.error || dict.parent.invalidCode);
       }
-    } catch (err: any) {
-      setErrorMsg(err.message || dict.parent.linkFailed);
+    } catch {
+      setErrorMsg(dict.parent.linkFailed);
     } finally {
       setLinking(false);
     }
@@ -110,7 +110,7 @@ function ParentPortalPage() {
               {linking ? dict.parent.linking : dict.parent.linkStudent}
             </button>
           </form>
-          {errorMsg && <p className="mt-2 text-xs text-destructive">{errorMsg}</p>}
+          {errorMsg && <p role="alert" className="mt-2 text-xs text-destructive">{errorMsg}</p>}
         </div>
 
         {pendingLinks.length > 0 && (
