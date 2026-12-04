@@ -6,19 +6,43 @@ import {
   validateFileSignatureAndSize,
 } from "./storage-validation.js";
 
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const value of bytes) {
+    crc ^= value;
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function uint32be(value) {
+  return [(value >>> 24) & 255, (value >>> 16) & 255, (value >>> 8) & 255, value & 255];
+}
+
+function pngChunk(type, data) {
+  const typeBytes = [...type].map((char) => char.charCodeAt(0));
+  const payload = [...typeBytes, ...data];
+  return [...uint32be(data.length), ...payload, ...uint32be(crc32(payload))];
+}
+
 function makePng() {
-  return new Uint8Array([
-    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-    0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52,
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  const ihdr = pngChunk("IHDR", [
     0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0,
-    0, 0, 0, 0,
   ]);
+  const idat = pngChunk("IDAT", [0x78, 0x9c, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01]);
+  const iend = pngChunk("IEND", []);
+  return new Uint8Array([...signature, ...ihdr, ...idat, ...iend]);
 }
 
 function makeJpeg() {
   return new Uint8Array([
-    0xff, 0xd8, 0xff, 0xe0, 0, 16,
-    0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0,
+    0xff, 0xd8,
+    0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00,
+    0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00,
+    0x11, 0xff, 0xd9,
   ]);
 }
 
@@ -31,14 +55,14 @@ function makeWebp() {
 }
 
 const signatures = [
-  ["application/pdf", new TextEncoder().encode("%PDF-1.7\n%MyPath test\n")],
+  ["application/pdf", new TextEncoder().encode("%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\nstartxref\n0\n%%EOF\n")],
   ["image/png", makePng()],
   ["image/jpeg", makeJpeg()],
   ["image/webp", makeWebp()],
 ];
 
 for (const [mime, bytes] of signatures) {
-  test(`accepts structurally plausible ${mime} header`, () => {
+  test(`accepts structurally valid ${mime} container framing`, () => {
     const buffer = new Uint8Array(bytes);
     assert.deepEqual(verifyFileContentMagicBytes(buffer), { valid: true, detectedMime: mime });
     assert.deepEqual(validateFileSignatureAndSize(buffer, mime), { valid: true, mimeType: mime });
@@ -52,7 +76,25 @@ test("rejects empty, undersized, and truncated headers", () => {
   assert.equal(verifyFileContentMagicBytes(makePng().slice(0, 20)).valid, false);
 });
 
-test("rejects malformed PNG dimensions and IHDR declarations", () => {
+test("rejects PNG files with invalid CRCs, missing image data, or missing IEND", () => {
+  const badCrc = makePng();
+  badCrc[29] ^= 0xff;
+  assert.equal(verifyFileContentMagicBytes(badCrc).valid, false);
+
+  const noIend = makePng().slice(0, -12);
+  assert.equal(verifyFileContentMagicBytes(noIend).valid, false);
+
+  const noIdat = makePng();
+  const ihdrLength = 25;
+  const iendStart = noIdat.length - 12;
+  const withoutIdat = new Uint8Array([
+    ...noIdat.slice(0, 8 + ihdrLength),
+    ...noIdat.slice(iendStart),
+  ]);
+  assert.equal(verifyFileContentMagicBytes(withoutIdat).valid, false);
+});
+
+test("rejects malformed PNG dimensions and chunk declarations", () => {
   const zeroWidth = makePng();
   zeroWidth.fill(0, 16, 20);
   assert.equal(verifyFileContentMagicBytes(zeroWidth).valid, false);
@@ -62,28 +104,32 @@ test("rejects malformed PNG dimensions and IHDR declarations", () => {
   assert.equal(verifyFileContentMagicBytes(wrongChunkLength).valid, false);
 });
 
-test("rejects malformed JPEG segment lengths", () => {
+test("rejects malformed JPEG segment lengths and files without a frame or scan", () => {
   const jpeg = makeJpeg();
   jpeg[5] = 0xff;
   assert.equal(verifyFileContentMagicBytes(jpeg).valid, false);
+
+  assert.equal(verifyFileContentMagicBytes(new Uint8Array([0xff, 0xd8, 0xff, 0xd9])).valid, false);
+  assert.equal(verifyFileContentMagicBytes(makeJpeg().slice(0, -2)).valid, false);
 });
 
-test("rejects truncated or unsupported WebP chunks", () => {
-  const webp = makeWebp();
-  webp[4] = 0xff;
-  assert.equal(verifyFileContentMagicBytes(webp).valid, false);
+test("rejects malformed WebP RIFF sizes and unsupported image chunks", () => {
+  const badRiffSize = makeWebp();
+  badRiffSize[4] = 0xff;
+  assert.equal(verifyFileContentMagicBytes(badRiffSize).valid, false);
 
   const unsupported = makeWebp();
   unsupported[12] = 0x4e;
   assert.equal(verifyFileContentMagicBytes(unsupported).valid, false);
 
-  const inconsistentRiffSize = makeWebp();
-  inconsistentRiffSize[4] = 12;
-  assert.equal(verifyFileContentMagicBytes(inconsistentRiffSize).valid, false);
+  const missingImageChunk = makeWebp();
+  missingImageChunk[12] = 0x4a;
+  assert.equal(verifyFileContentMagicBytes(missingImageChunk).valid, false);
 });
 
-test("rejects unrecognized signature", () => {
+test("rejects unrecognized signatures and incomplete PDF trailers", () => {
   assert.equal(validateFileSignatureAndSize(new Uint8Array(16).fill(0x41), "application/pdf").valid, false);
+  assert.equal(verifyFileContentMagicBytes(new TextEncoder().encode("%PDF-1.7\nbody only")).valid, false);
 });
 
 test("requires storage extension to match detected MIME type", async () => {
