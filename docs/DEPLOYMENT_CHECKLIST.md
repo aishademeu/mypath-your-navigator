@@ -57,3 +57,12 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - No `STRIPE_SECRET_KEY` is currently configured, so Stripe Checkout is unavailable; the manual payment flow is separate.
 - Supabase Security Advisor reports leaked-password protection disabled (WARN). It also reports `server_rate_limits` as RLS-enabled with no policies (INFO); this is intentional because browser roles must have no access to the rate-limit table. Do not add permissive policies just to silence that informational finding.
 - Authenticated end-to-end tests still require disposable test accounts.
+
+
+## Legacy user data migration gate
+
+- Read `docs/LEGACY_DATA_AUDIT.md` before any Production cutover. The active `MyPath` Supabase project currently has one Auth user/profile and no onboarding, saved opportunities, applications, portfolio items, evidence, Mentor messages, parent links, or active MyPath actions.
+- A separate Supabase project named `supabase-red-ocean` is inactive and could not be inspected without restoring it. Do not restore or migrate it without explicit project-owner approval.
+- Confirm the legacy app's original Supabase project and the Vercel Production project's actual Supabase URL before treating the current database as the full user base.
+- No user records were created, moved, or deleted during this audit.
+
