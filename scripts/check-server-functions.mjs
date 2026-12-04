@@ -36,6 +36,17 @@ if (!mentorChunk.includes('.from("my_path_actions")') || !mentorChunk.includes("
 }
 
 
+const portfolioPolishStart = source.indexOf("export const polishPortfolioFn");
+const portfolioPolishEnd = source.indexOf("export const ", portfolioPolishStart + 1);
+const portfolioPolishChunk = portfolioPolishStart >= 0
+  ? source.slice(portfolioPolishStart, portfolioPolishEnd >= 0 ? portfolioPolishEnd : source.length)
+  : "";
+
+if (!portfolioPolishChunk.includes("getUserSubscriptionState(context.userId)") ||
+    !portfolioPolishChunk.includes('subscription.state !== "PRO_ACTIVE"')) {
+  failures.push("polishPortfolioFn: missing server-authoritative active Pro entitlement check");
+}
+
 const parentOverviewStart = source.indexOf("export const getParentStudentOverviewFn");
 const parentOverviewEnd = source.indexOf("export const moderateOpportunityFn", parentOverviewStart);
 const parentOverviewChunk = parentOverviewStart >= 0
