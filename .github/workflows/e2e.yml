@@ -59,20 +59,25 @@ jobs:
             printf 'VITE_SUPABASE_URL=%s\n' "$SUPABASE_URL"
             printf 'VITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$SUPABASE_PUBLISHABLE_KEY"
           } >> "$GITHUB_ENV"
+      - name: Generate disposable QA credentials
+        shell: bash
+        run: |
+          student_password="$(openssl rand -hex 24)"
+          parent_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$student_password"
+          echo "::add-mask::$parent_password"
+          printf 'E2E_STUDENT_PASSWORD=%s\\n' "$student_password" >> "$GITHUB_ENV"
+          printf 'E2E_PARENT_PASSWORD=%s\\n' "$parent_password" >> "$GITHUB_ENV"
       - name: Create disposable student and parent accounts
         run: node scripts/e2e/setup-test-users.mjs
         env:
           E2E_STUDENT_EMAIL: student.qa@mypath.invalid
-          E2E_STUDENT_PASSWORD: StudentE2E_2026!
           E2E_PARENT_EMAIL: parent.qa@mypath.invalid
-          E2E_PARENT_PASSWORD: ParentE2E_2026!
       - name: Run browser E2E tests
         run: npx playwright test
         env:
           E2E_STUDENT_EMAIL: student.qa@mypath.invalid
-          E2E_STUDENT_PASSWORD: StudentE2E_2026!
           E2E_PARENT_EMAIL: parent.qa@mypath.invalid
-          E2E_PARENT_PASSWORD: ParentE2E_2026!
       - name: Clean up disposable test accounts
         if: always()
         run: node scripts/e2e/cleanup-test-users.mjs
