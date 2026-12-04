@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 const source = readFileSync("src/lib/server-functions.ts", "utf8");
 const declarations = [
-  ...source.matchAll(/export const (\\w+) = createServerFn\\(\\{ method: "POST" \\}\\)/g),
+  ...source.matchAll(/export const (\w+) = createServerFn\(\{ method: "POST" \}\)/g),
 ];
 
 if (declarations.length === 0) {
