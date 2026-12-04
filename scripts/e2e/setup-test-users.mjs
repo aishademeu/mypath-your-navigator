@@ -46,13 +46,17 @@ try {
     country: "Kazakhstan",
   });
 
-  const { data: parentProfile, error: parentRoleError } = await supabase
+  // Ensure the profile fixture exists even if a future local migration changes
+  // the auth trigger contract. This uses only the isolated local service role.
+  const { error: parentRoleError } = await supabase
     .from("profiles")
-    .update({ role: "parent" })
-    .eq("id", parent.id)
-    .select("id")
-    .maybeSingle();
-  if (parentRoleError || !parentProfile) throw parentRoleError || new Error("Parent test role was not persisted");
+    .upsert({
+      id: parent.id,
+      email: parent.email,
+      name: "MyPath E2E Parent",
+      role: "parent",
+    }, { onConflict: "id" });
+  if (parentRoleError) throw parentRoleError;
 
   const { error: portfolioError } = await supabase.from("portfolio_items").insert({
     user_id: student.id,
@@ -62,14 +66,34 @@ try {
   });
   if (portfolioError) throw portfolioError;
 
+  // Seed a deterministic opportunity fixture in the disposable local DB.
+  // E2E must not depend on a production/catalog seed being present or eligible.
   const { data: opportunity, error: opportunityError } = await supabase
     .from("opportunities")
+    .upsert({
+      slug: "e2e-issai-research-fellowship",
+      title: "ISSAI High School AI Research Fellowship",
+      org: "Institute of Smart Systems and Artificial Intelligence (ISSAI)",
+      category: "research",
+      description: "Disposable local E2E opportunity fixture.",
+      url: "https://issai.nu.edu.kz",
+      official_url: "https://issai.nu.edu.kz",
+      status: "approved",
+      verified: true,
+      tags: ["ai", "computer_science", "stem"],
+      fields: ["ai", "computer_science", "stem"],
+      requirements: ["E2E local fixture"],
+      min_grade: 9,
+      max_grade: 11,
+      eligibility_countries: ["KZ"],
+      cost_type: "free",
+      format: "hybrid",
+      location: "Astana, Kazakhstan",
+    }, { onConflict: "slug" })
     .select("id")
-    .eq("slug", "issai-research-fellowship-2027")
-    .eq("status", "approved")
     .single();
   if (opportunityError || !opportunity) {
-    throw opportunityError || new Error("The approved E2E application opportunity fixture is missing");
+    throw opportunityError || new Error("Could not create the local E2E application opportunity fixture");
   }
 
   const { error: applicationError } = await supabase.from("saved_opportunities").insert({
