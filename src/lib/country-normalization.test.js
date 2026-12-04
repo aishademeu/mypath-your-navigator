@@ -23,6 +23,8 @@ test("does not match genuinely different countries", () => {
 
 test("supports worldwide and unspecified eligibility", () => {
   assert.equal(countryMatches("Kazakhstan", "worldwide"), true);
+  assert.equal(countryMatches("Kazakhstan", "KZ"), true);
+  assert.equal(countryMatches("Kazakhstan", "United States"), false);
   assert.equal(countryMatches("Kazakhstan", ["worldwide"]), true);
   assert.equal(countryMatches("Kazakhstan", null), true);
   assert.equal(countryMatches(undefined, ["US"]), true);
