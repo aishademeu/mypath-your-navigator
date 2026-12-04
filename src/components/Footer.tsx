@@ -34,6 +34,16 @@ export function Footer() {
                 {dict.nav.mentor}
               </Link>
             </li>
+            <li>
+              <Link to="/growth-studio" className="hover:underline">
+                {dict.nav.myPath}
+              </Link>
+            </li>
+            <li>
+              <Link to="/school" className="hover:underline">
+                {dict.nav.profile === "Profile" ? "School collaboration" : dict.nav.profile === "Профиль" ? "Сотрудничество со школой" : "Мектеппен ынтымақтастық"}
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -55,7 +65,12 @@ export function Footer() {
         </div>
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider text-navy/60">MyPath</div>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <ul className="mt-3 space-y-2 text-sm">
+            <li><Link to="/privacy" className="hover:underline">{dict.profile.languageTitle === "Language" ? "Privacy notice" : dict.profile.languageTitle === "Язык" ? "Конфиденциальность" : "Құпиялылық"}</Link></li>
+            <li><Link to="/terms" className="hover:underline">{dict.profile.languageTitle === "Language" ? "Terms of use" : dict.profile.languageTitle === "Язык" ? "Условия использования" : "Пайдалану шарттары"}</Link></li>
+            <li><Link to="/support" className="hover:underline">{dict.profile.languageTitle === "Language" ? "Support" : dict.profile.languageTitle === "Язык" ? "Поддержка" : "Қолдау"}</Link></li>
+          </ul>
+          <p className="mt-4 text-sm text-muted-foreground">
             © {new Date().getFullYear()} MyPath Platform.
           </p>
         </div>
