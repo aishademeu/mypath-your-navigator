@@ -462,6 +462,20 @@ export const linkStudentFn = createServerFn({ method: "POST" })
         return { success: false, error: "This invite code is not for a student account" };
       }
 
+      const { data: existingLink, error: existingLinkError } = await (supabaseAdmin as any)
+        .from("parent_student_links")
+        .select("id")
+        .eq("parent_id", parentId)
+        .eq("student_id", link.student_id)
+        .in("status", ["pending", "approved"])
+        .limit(1)
+        .maybeSingle();
+
+      if (existingLinkError) throw existingLinkError;
+      if (existingLink) {
+        return { success: false, error: "A request or approved connection already exists for this student" };
+      }
+
       const { data: claimed, error: claimError } = await (supabaseAdmin as any)
         .from("parent_student_links")
         .update({ parent_id: parentId, invite_code: null, invite_expires_at: null, status: "pending", updated_at: new Date().toISOString() })
@@ -471,6 +485,9 @@ export const linkStudentFn = createServerFn({ method: "POST" })
         .select("id")
         .maybeSingle();
 
+      if (claimError?.code === "23505") {
+        return { success: false, error: "A request or approved connection already exists for this student" };
+      }
       if (claimError) throw claimError;
       if (!claimed) return { success: false, error: "This invite code has already been used" };
 
