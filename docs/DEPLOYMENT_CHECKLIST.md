@@ -1,0 +1,43 @@
+# MyPath deployment checklist
+
+## Required runtime environment
+
+Configure these variables in the hosting provider for **Preview and Production** (and Development if used):
+
+| Variable | Purpose | Secret? |
+|---|---|---|
+| `VITE_SUPABASE_URL` | Browser Supabase endpoint | No |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser publishable key | No |
+| `SUPABASE_URL` | Server-side Supabase endpoint | No |
+| `SUPABASE_PUBLISHABLE_KEY` | Server-side auth middleware key | No |
+| `SUPABASE_SERVICE_ROLE_KEY` | Trusted server-side database/storage operations | **Yes** |
+
+The service-role key must be stored as an encrypted/sensitive environment variable. Never put it in a `VITE_*` variable, source control, client bundle, screenshots, or chat messages. Use the service-role secret shown in the Supabase project's API settings and enter it directly into the hosting provider's environment-variable UI.
+
+The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is missing. Authenticated server functions, private evidence uploads/downloads, parent access operations, and other trusted database actions will not work without it.
+
+## Optional integrations
+
+- Configure one AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) to enable the corresponding AI provider path.
+- Configure `STRIPE_SECRET_KEY` only when payment processing is enabled.
+- Configure `TURNSTILE_SECRET_KEY` only when Turnstile is enabled.
+- `ADMIN_EMAIL` is an optional admin bootstrap/allowlist value; database role checks remain authoritative.
+
+## Before Production
+
+- [ ] Confirm all five required Supabase variables exist for Production and Preview.
+- [ ] Confirm `SUPABASE_SERVICE_ROLE_KEY` is encrypted and server-only.
+- [ ] Enable leaked-password protection in Supabase Auth.
+- [ ] Run the read-only SQL in `supabase/preflight/production_readiness.sql` and require every check to PASS.
+- [ ] Run CI: dependency audit, migration integrity, storage tests, TypeScript, and production build.
+- [ ] Complete authenticated E2E tests using separate disposable student and parent accounts.
+- [ ] Verify signup/login, onboarding, parent invite/approval/revocation, portfolio CRUD/PDF, evidence upload/download/quota, opportunity save/filter, application tasks, AI Mentor, and data export.
+- [ ] Verify a fresh Preview deployment and its server-function runtime logs.
+- [ ] Only then review and merge the pull request and schedule Production deployment.
+
+## Current known blockers
+
+- The Vercel project currently has only four Preview variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY`. `SUPABASE_SERVICE_ROLE_KEY` is missing.
+- Vercel runtime errors have confirmed the missing service-role variable. Do not consider the Preview functionally ready until the key is added.
+- The current Supabase Security Advisor warning is leaked-password protection disabled.
+- Authenticated end-to-end tests still require disposable test accounts.
