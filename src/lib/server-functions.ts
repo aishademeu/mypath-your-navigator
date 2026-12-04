@@ -63,6 +63,10 @@ export const discoveryTurnFn = createServerFn({ method: "POST" })
       (supabaseAdmin as any).from("onboarding").select("*").eq("user_id", userId).maybeSingle(),
     ]);
 
+    if (profileRes.error || onboardingRes.error) {
+      throw new Error("Unable to load your profile for discovery. Please try again.");
+    }
+
     const studentCtx = {
       name: profileRes.data?.name,
       age: profileRes.data?.age,
@@ -82,31 +86,16 @@ export const discoveryTurnFn = createServerFn({ method: "POST" })
 
     const result = await runAdaptiveDiscoveryTurn(studentCtx, data.history, data.lang || "en");
 
-    // If done, persist the hypotheses to the career_hypotheses table
+    // Persist the complete result atomically: a failed insert must not archive
+    // the user's previous active hypotheses.
     if (result.done && result.hypotheses && result.hypotheses.length > 0) {
-      // Archive older active hypotheses
-      await (supabaseAdmin as any)
-        .from("career_hypotheses")
-        .update({ status: "archived", updated_at: new Date().toISOString() })
-        .eq("user_id", userId)
-        .eq("status", "active");
-
-      // Insert new hypotheses
-      const rows = result.hypotheses.map((h) => ({
-        user_id: userId,
-        direction_name: h.direction_name,
-        why_it_appeared: h.why_it_appeared,
-        evidence: h.evidence,
-        relevant_strengths: h.relevant_strengths,
-        relevant_interests: h.relevant_interests,
-        unknowns: h.unknowns,
-        skills_to_explore: h.skills_to_explore,
-        next_experiment: h.next_experiment,
-        status: "active",
-        version: 1,
-      }));
-
-      await (supabaseAdmin as any).from("career_hypotheses").insert(rows);
+      const { data: insertedCount, error: persistError } = await (supabaseAdmin as any).rpc(
+        "replace_active_career_hypotheses",
+        { p_user_id: userId, p_hypotheses: result.hypotheses },
+      );
+      if (persistError || insertedCount !== result.hypotheses.length) {
+        throw new Error("Your discovery results could not be saved. Please try again.");
+      }
     }
 
     return result;
@@ -264,12 +253,15 @@ export const mentorChatFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const userId = context.userId;
 
-    // Save user's message to chat_messages first
-    await (supabaseAdmin as any).from("chat_messages").insert({
+    // Persist the user's message before generating a response.
+    const { error: userMessageError } = await (supabaseAdmin as any).from("chat_messages").insert({
       user_id: userId,
       role: "user",
       content: data.message,
     });
+    if (userMessageError) {
+      throw new Error("Your message could not be saved. Please try again.");
+    }
 
     // Retrieve context for mentor
     const [profileRes, onboardingRes, hypothesesRes, portfolioRes, recentChatRes] =
@@ -292,6 +284,13 @@ export const mentorChatFn = createServerFn({ method: "POST" })
           .order("created_at", { ascending: false })
           .limit(8),
       ]);
+
+    const contextError =
+      profileRes.error || onboardingRes.error || hypothesesRes.error ||
+      portfolioRes.error || recentChatRes.error;
+    if (contextError) {
+      throw new Error("Your mentor context could not be loaded. Please try again.");
+    }
 
     const studentCtx = {
       name: profileRes.data?.name,
@@ -323,12 +322,15 @@ export const mentorChatFn = createServerFn({ method: "POST" })
       lang: data.lang || profileRes.data?.language || "en",
     });
 
-    // Save mentor's reply to chat_messages
-    await (supabaseAdmin as any).from("chat_messages").insert({
+    // Persist the assistant reply so the next turn has complete history.
+    const { error: assistantMessageError } = await (supabaseAdmin as any).from("chat_messages").insert({
       user_id: userId,
       role: "assistant",
       content: reply,
     });
+    if (assistantMessageError) {
+      throw new Error("Your mentor response could not be saved. Please retry.");
+    }
 
     return { reply };
   });
