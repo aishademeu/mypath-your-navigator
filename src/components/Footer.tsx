@@ -3,7 +3,7 @@ import { Logo } from "./Logo";
 import { useI18n } from "@/lib/i18n";
 
 export function Footer() {
-  const { dict } = useI18n();
+  const { dict, lang } = useI18n();
   return (
     <footer className="mt-16 border-t border-navy/10 bg-ivory pb-28 md:mt-24 md:pb-0">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-4">
@@ -41,7 +41,7 @@ export function Footer() {
             </li>
             <li>
               <Link to="/school" className="hover:underline">
-                {dict.nav.profile === "Profile" ? "School collaboration" : dict.nav.profile === "Профиль" ? "Сотрудничество со школой" : "Мектеппен ынтымақтастық"}
+                {lang === "en" ? "School collaboration" : lang === "ru" ? "Сотрудничество со школой" : "Мектеппен ынтымақтастық"}
               </Link>
             </li>
           </ul>
@@ -66,9 +66,9 @@ export function Footer() {
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider text-navy/60">MyPath</div>
           <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/privacy" className="hover:underline">{dict.profile.languageTitle === "Language" ? "Privacy notice" : dict.profile.languageTitle === "Язык" ? "Конфиденциальность" : "Құпиялылық"}</Link></li>
-            <li><Link to="/terms" className="hover:underline">{dict.profile.languageTitle === "Language" ? "Terms of use" : dict.profile.languageTitle === "Язык" ? "Условия использования" : "Пайдалану шарттары"}</Link></li>
-            <li><Link to="/support" className="hover:underline">{dict.profile.languageTitle === "Language" ? "Support" : dict.profile.languageTitle === "Язык" ? "Поддержка" : "Қолдау"}</Link></li>
+            <li><Link to="/privacy" className="hover:underline">{lang === "en" ? "Privacy notice" : lang === "ru" ? "Конфиденциальность" : "Құпиялылық"}</Link></li>
+            <li><Link to="/terms" className="hover:underline">{lang === "en" ? "Terms of use" : lang === "ru" ? "Условия использования" : "Пайдалану шарттары"}</Link></li>
+            <li><Link to="/support" className="hover:underline">{lang === "en" ? "Support" : lang === "ru" ? "Поддержка" : "Қолдау"}</Link></li>
           </ul>
           <p className="mt-4 text-sm text-muted-foreground">
             © {new Date().getFullYear()} MyPath Platform.
