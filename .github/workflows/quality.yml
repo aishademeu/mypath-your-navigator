@@ -44,6 +44,9 @@ jobs:
       - name: Subscription expiry state tests
         run: npm run test:billing
 
+      - name: Readiness score tests
+        run: npm run test:readiness
+
       - name: Server function security contract
         run: npm run check:server-functions
 
