@@ -43,6 +43,7 @@ const parentOverviewChunk = parentOverviewStart >= 0
   : "";
 
 if (!parentOverviewChunk.includes('.from("my_path_actions")') ||
+    !parentOverviewChunk.includes('.order("created_at", { ascending: false })') ||
     !parentOverviewChunk.includes(".limit(1)") ||
     !parentOverviewChunk.includes(".maybeSingle()")) {
   failures.push("getParentStudentOverviewFn: active action query must select a single latest record");
