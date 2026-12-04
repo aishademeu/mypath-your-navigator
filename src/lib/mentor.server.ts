@@ -2,6 +2,8 @@ import { callAI } from "./ai-engine.server";
 import type { StudentProfileContext, CareerHypothesis } from "./discovery.server";
 import type { PrimaryNextAction } from "./mypath-engine.server";
 
+export type MentorMode = "general" | "career" | "academic" | "applications" | "startup" | "research" | "portfolio";
+
 export interface MentorMessage {
   role: "user" | "assistant";
   content: string;
@@ -14,6 +16,7 @@ export interface MentorContext {
   portfolioSummary: string[];
   conversationHistory: MentorMessage[];
   lang?: string;
+  mode?: MentorMode;
 }
 
 /**
@@ -23,6 +26,16 @@ export interface MentorContext {
 export async function generateMentorResponse(ctx: MentorContext): Promise<string> {
   const lang = ctx.lang || "en";
   const languageName = lang === "ru" ? "Russian" : lang === "kk" ? "Kazakh" : "English";
+  const mode = ctx.mode || "general";
+  const modeGuidance: Record<MentorMode, string> = {
+    general: "Give balanced, practical guidance across the student's current priorities.",
+    career: "Focus on career hypotheses, experiments, skills to explore, and evidence that can confirm or weaken a direction.",
+    academic: "Focus on learning strategy, subject mastery, study habits, and meaningful academic projects. Do not recommend unhealthy overwork.",
+    applications: "Focus on application requirements, timelines, essays, recommendation preparation, and honest evidence. Never invent eligibility or admissions guarantees.",
+    startup: "Focus on problem discovery, users, validation, product decisions, ethical experimentation, and measurable outcomes.",
+    research: "Focus on research questions, literature quality, methods, limitations, ethics, and reproducibility. Do not overstate findings.",
+    portfolio: "Focus on authentic contribution, evidence, clarity, outcomes, and gaps in the student's portfolio. Never fabricate achievements."
+  };
 
   // Bounded context window: keep only the most recent 6 messages to control tokens
   const recentHistory = ctx.conversationHistory.slice(-6);
@@ -38,7 +51,7 @@ YOUR PERSONALITY & MENTORSHIP STYLE:
   "I would not recommend doing another course right now. You already have enough theoretical exposure in this area. What you appear to be missing is evidence that you can apply it, so your next useful step is..."
 - Keep your answers concise, structured, punchy, and actionable (usually 2 to 4 short paragraphs).
 - Ground your advice directly in their actual profile, current hypotheses, and current My Path priority action.
-- Respond fluently in ${languageName}.
+- Respond fluently in ${languageName}.\n\nSPECIALIST MODE: ${mode}. ${modeGuidance[mode]}
 
 CRITICAL PRIVACY:
 - This is a safe, private space for the student. Do not disclose or leak internal database identifiers.`;
