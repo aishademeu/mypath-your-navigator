@@ -1,0 +1,86 @@
+# MyPath deployment checklist
+
+## Required runtime environment
+
+Configure these variables in the hosting provider for **Preview and Production** (and Development if used):
+
+| Variable | Purpose | Secret? |
+|---|---|---|
+| `VITE_SUPABASE_URL` | Browser Supabase endpoint | No |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Browser publishable key | No |
+| `SUPABASE_URL` | Server-side Supabase endpoint | No |
+| `SUPABASE_PUBLISHABLE_KEY` | Server-side auth middleware key | No |
+| `SUPABASE_SERVICE_ROLE_KEY` | Trusted server-side database/storage operations | **Yes** |
+
+The service-role key must be stored as an encrypted/sensitive environment variable. Never put it in a `VITE_*` variable, source control, client bundle, screenshots, or chat messages. Use the service-role secret shown in the Supabase project's API settings and enter it directly into the hosting provider's environment-variable UI.
+
+The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is missing. Authenticated server functions, private evidence uploads/downloads, parent access operations, and other trusted database actions will not work without it.
+
+## Signup and account roles
+
+- The `auth.users` signup trigger creates the profile and consent-log row in the same database transaction. It validates the self-reported student age range before storing age, birth year, grade, country, and phone, so the profile is complete even when email confirmation delays the first authenticated session.
+- Student and parent are self-selected account types. Authenticated users may change only between these two account types; the database trigger still blocks self-assignment of `admin`.
+- A parent role is not a grant to student data. Parent overview requests still require an approved `parent_student_links` row, and the server returns only the explicit allowlisted summary.
+- Email-confirmation redirects and the first subsequent login must both complete the requested account type before sending the user to the student onboarding or parent portal.
+- The read-only preflight checks the account-role trigger and the signup profile/consent trigger.
+
+- The database permits only one active (`pending` or `approved`) parent/student link per pair. Rejected requests do not block a later invite, and student-owned invite placeholders are excluded.
+## Server-side abuse protection
+
+- All 22 authenticated POST server actions use the database-backed `consume_server_rate_limit` RPC with per-user/action quotas.
+- The rate-limit table is RLS-enabled, has no browser policies, and is writable only by the trusted server role. The RPC is SECURITY INVOKER and executable only by `service_role`.
+- If the database rate-limit check fails, the server action fails closed instead of silently bypassing the limit.
+- The quotas cover Discovery, AI Mentor, portfolio polish, parent linking and consent, evidence uploads/downloads, reports, payment submissions, data export/deletion, and admin operations.
+
+## Evidence upload validation scope
+
+- The server checks the declared MIME type against format-specific container framing: PDF header/trailer markers, PNG chunk ordering/bounds/CRCs, JPEG marker and segment framing, and WebP RIFF/chunk bounds. It rejects malformed or truncated structures, enforces the 10 MB per-file limit, and enforces the 100 MB per-user quota.
+- These checks do not fully decode or render PDF/image content and are not malware scanning. A structurally plausible file can still contain harmful or malformed payloads. Do not describe this as antivirus protection or proof that an uploaded document is harmless.
+- The evidence bucket remains private; uploads are validated server-side before evidence metadata is registered.
+- The detected MIME type must match the server-generated file extension. File object paths are unique, and repeating finalization with identical metadata returns the existing evidence row rather than creating a duplicate.
+
+## Browser E2E coverage
+
+- `playwright.config.js` runs browser tests against the locally built production bundle.
+- GitHub Actions starts an isolated local Supabase stack, applies all 35 migrations to a fresh local database, and creates disposable student and parent Auth accounts using `scripts/e2e/setup-test-users.mjs`.
+- `e2e/auth.spec.js` verifies student age validation, parent-specific signup fields, weak-password validation, malformed login email handling, successful student login and own-portfolio visibility, and that a parent without an approved link cannot see a student's private portfolio item.
+- The QA accounts and portfolio fixture exist only in the local CI database. `scripts/e2e/cleanup-test-users.mjs` deletes both accounts and their cascading data; the local Supabase stack is stopped after the run.
+- The workflow uses pinned Playwright 1.56.1 and Supabase CLI 2.84.2 on Ubuntu 24.04 and stores a short-lived Playwright report.
+- This is isolated authenticated E2E coverage; it does not create accounts or touch the hosted Production or Preview databases.
+
+## Optional integrations
+
+- Configure one AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) to enable the corresponding AI provider path.
+- Configure `STRIPE_SECRET_KEY` only when payment processing is enabled.
+- Configure `TURNSTILE_SECRET_KEY` only when Turnstile is enabled.
+- `ADMIN_EMAIL` is an optional admin bootstrap/allowlist value; database role checks remain authoritative.
+
+## Before Production
+
+- [ ] Confirm all five required Supabase variables exist for Production and Preview.
+- [ ] Confirm `SUPABASE_SERVICE_ROLE_KEY` is encrypted and server-only.
+- [ ] Upgrade the Supabase organization to a plan that includes leaked-password protection (the current organization is Free), then enable the feature in Authentication → Settings and verify it in Security Advisor.
+- [ ] Run the read-only SQL in `supabase/preflight/production_readiness.sql` and require every check to PASS.
+- [ ] Run CI: dependency audit, migration integrity, storage tests, TypeScript, and production build.
+- [ ] Complete the authenticated browser E2E workflow in GitHub Actions. It uses a fresh isolated local Supabase database, disposable student/parent accounts, and a private portfolio fixture; it does not touch hosted Preview or Production. Do not mark complete until the latest workflow run passes.
+- [ ] With an authenticated test account, retry the same evidence finalization request and confirm there is one metadata row and the original private object remains readable.
+- [ ] Verify signup/login with and without email confirmation, student/parent account type assignment, onboarding, parent invite/approval/revocation, portfolio CRUD/PDF, evidence upload/download/quota, opportunity save/filter, application tasks, AI Mentor, and data export.
+- [ ] Verify a fresh Preview deployment and its server-function runtime logs.
+- [ ] Only then review and merge the pull request and schedule Production deployment.
+
+## Current known blockers
+
+- The `SUPABASE_SERVICE_ROLE_KEY` variable has now been created in Vercel for both Preview and Production as a sensitive/secret variable. Vercel's listing confirms both environment targets exist; its API does not expose the secret value for verification. Confirm the value was pasted correctly in the Vercel UI if server-side trusted operations still report a missing-key or authentication error.
+- No AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) is currently configured. AI features can use their deterministic fallbacks, but provider-backed responses are unavailable until a project owner/guardian configures a key. See `docs/AI_PROVIDER_SETUP.md`.
+- No `STRIPE_SECRET_KEY` is currently configured, so Stripe Checkout is unavailable; the manual payment flow is separate.
+- Supabase organization is on the Free plan. Supabase documentation states leaked-password protection requires Pro or above, so this setting cannot be enabled on the current plan. Security Advisor reports it disabled (WARN). It also reports `server_rate_limits` as RLS-enabled with no policies (INFO); this is intentional because browser roles must have no access to the rate-limit table. Do not add permissive policies just to silence that informational finding.
+- The authenticated E2E workflow is implemented with disposable accounts in an isolated local Supabase stack. The latest run must still finish successfully before this gate is cleared.
+
+
+## Legacy user data migration gate
+
+- Read `docs/LEGACY_DATA_AUDIT.md` before any Production cutover. The active `MyPath` Supabase project currently has one Auth user/profile and no onboarding, saved opportunities, applications, portfolio items, evidence, Mentor messages, parent links, or active MyPath actions.
+- The project owner explicitly authorized restoring `supabase-red-ocean` for a read-only audit on 2026-12-04. The audit completed while it was `ACTIVE_HEALTHY`: it contained zero Auth users, identities, sessions, profiles, portfolio items, opportunities, and storage objects. It was paused again and is now `INACTIVE`. No migrations or data changes were made.
+- Confirm the legacy app's original Supabase project and the Vercel Production project's actual Supabase URL before treating the current database as the full user base.
+- No user records were created, moved, or deleted during this audit.
+
