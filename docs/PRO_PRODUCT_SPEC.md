@@ -113,14 +113,16 @@ Known gaps / not yet proven:
 
 Implemented in the current rebuild branch:
 - Portfolio AI polishing checks the authenticated user's subscription on the server and rejects any state other than `PRO_ACTIVE`.
+- A central server-side Pro entitlement registry now defines ten planned feature keys; portfolio AI polishing is the only paid server operation currently wired to it. The registry is not evidence that all ten modules are built or gated.
 - Both the application-side subscription evaluator and the database `is_pro()` function fail closed: missing, invalid, or expired period ends do not grant Pro.
-- Subscription state evaluation has automated tests for active, expired, missing/invalid expiry, exact-boundary expiry, cancelled, payment-failed, and free states. The quality workflow passed these tests.
-- Browser E2E coverage now includes application status/task updates and the student-controlled parent invite → approval → overview → revocation flow, in addition to signup/login validation and unlinked-parent privacy checks.
+- Subscription state evaluation and the new transparent Readiness score have automated tests. The quality workflow passed TypeScript and the production build after the Readiness dashboard integration.
+- Browser E2E coverage includes signup/login validation, private portfolio ownership, application/task flow (including a due date), and the student-controlled parent invite → approval → overview → revocation flow. The local test setup now creates its own deterministic opportunity fixture and ephemeral masked QA passwords.
 - The browser workflow uses the TanStack Vite dev server for the integration tests because this repository's Nitro output targets Cloudflare Workers while the current TanStack preview plugin expects a Node server bundle. The production build is checked separately in Quality CI.
 
 Still not proven / incomplete:
-- The expanded browser E2E run has not yet completed successfully; do not call the new scenarios passed until the GitHub Actions run reports success.
+- The latest expanded browser E2E run is still being validated after making the local fixtures deterministic; do not call the scenarios passed until the GitHub Actions run reports success.
 - The only currently enforced Pro server feature is portfolio AI polishing. The other planned Pro modules do not yet have complete UI, entitlements, usage limits, and server-side enforcement.
+- The dashboard Readiness snapshot is a transparent product-activity measure, not an admissions-readiness prediction. It is not yet the full evidence-backed Pro Readiness & Progress module.
 - The new SQL expiry migration is committed to the rebuild branch but has not been applied to the active hosted Supabase project.
 - Pro payment activation, recurring billing, refunds, cancellation and reconciliation are not production-ready.
 
