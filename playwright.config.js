@@ -13,12 +13,13 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
   },
   webServer: {
-    // TanStack Start is built by Nitro in this repository. Vite preview
-    // looks for the legacy dist/server/server.js output and cannot serve
-    // the generated .output bundle.
-    command: "HOST=127.0.0.1 PORT=4173 node .output/server/index.mjs",
+    // The app's Nitro build targets Cloudflare Workers, while the current
+    // TanStack Vite preview plugin expects a Node dist/server/server.js.
+    // Run the actual TanStack app in Vite dev mode for browser integration
+    // tests; the independent quality workflow still validates production build.
+    command: "npm run dev -- --host 127.0.0.1 --port 4173 --strictPort",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
+    timeout: 60_000,
   },
 });
