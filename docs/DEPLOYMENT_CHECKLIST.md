@@ -42,10 +42,11 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 ## Browser E2E coverage
 
 - `playwright.config.js` runs browser tests against the locally built production bundle.
-- `e2e/auth.spec.js` uses synthetic `student.qa@mypath.invalid` and `parent.qa@mypath.invalid` personas. It verifies student age validation, parent-specific signup fields, weak-password validation, and malformed login email handling.
-- These tests intentionally stop before sending credentials to Supabase. They create no Auth users and touch no real user data.
-- GitHub Actions workflow `.github/workflows/e2e.yml` installs pinned Playwright 1.56.1, Chromium, builds with placeholder public Supabase values, runs the browser suite, and stores a short-lived test report.
-- This is browser-level form validation coverage, not authenticated backend E2E. Full authenticated flows require a separate staging Supabase project with disposable student and parent accounts; never use real student accounts for automated tests.
+- GitHub Actions starts an isolated local Supabase stack, applies all 35 migrations to a fresh local database, and creates disposable student and parent Auth accounts using `scripts/e2e/setup-test-users.mjs`.
+- `e2e/auth.spec.js` verifies student age validation, parent-specific signup fields, weak-password validation, malformed login email handling, successful student login and own-portfolio visibility, and that a parent without an approved link cannot see a student's private portfolio item.
+- The QA accounts and portfolio fixture exist only in the local CI database. `scripts/e2e/cleanup-test-users.mjs` deletes both accounts and their cascading data; the local Supabase stack is stopped after the run.
+- The workflow uses pinned Playwright 1.56.1 and Supabase CLI 2.84.2 on Ubuntu 24.04 and stores a short-lived Playwright report.
+- This is isolated authenticated E2E coverage; it does not create accounts or touch the hosted Production or Preview databases.
 
 ## Optional integrations
 
