@@ -270,24 +270,28 @@ export const getMyPathActionFn = createServerFn({ method: "POST" })
  */
 export const mentorChatFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { message: string; lang?: string }) => {
+  .validator((d: { message: string; lang?: string; mode?: "general" | "career" | "academic" | "applications" | "startup" | "research" | "portfolio" }) => {
     if (!d || typeof d.message !== "string" || !d.message.trim() || d.message.length > 4000) {
       throw new Error("Message must be between 1 and 4,000 characters");
     }
     if (d.lang && !["en", "ru", "kk"].includes(d.lang)) {
       throw new Error("Unsupported language");
     }
-    return { ...d, message: d.message.trim() };
+    const allowedModes = ["general", "career", "academic", "applications", "startup", "research", "portfolio"];
+    if (d.mode !== undefined && !allowedModes.includes(d.mode)) throw new Error("Unsupported mentor mode");
+    return { ...d, message: d.message.trim(), mode: d.mode ?? "general" };
   })
   .handler(async ({ context, data }) => {
     const userId = context.userId;
     await enforceServerRateLimit(userId, "mentor_chat", 20, 600);
+    if (data.mode !== "general") await requireProFeature(userId, "ai_mentor_specialist_modes");
 
     // Persist the user's message before generating a response.
     const { error: userMessageError } = await (supabaseAdmin as any).from("chat_messages").insert({
       user_id: userId,
       role: "user",
       content: data.message,
+      mode: data.mode,
     });
     if (userMessageError) {
       throw new Error("Your message could not be saved. Please try again.");
@@ -366,6 +370,7 @@ export const mentorChatFn = createServerFn({ method: "POST" })
       portfolioSummary,
       conversationHistory: history,
       lang: data.lang || profileRes.data?.language || "en",
+      mode: data.mode,
     });
 
     // Persist the assistant reply so the next turn has complete history.
@@ -373,6 +378,7 @@ export const mentorChatFn = createServerFn({ method: "POST" })
       user_id: userId,
       role: "assistant",
       content: reply,
+      mode: data.mode,
     });
     if (assistantMessageError) {
       throw new Error("Your mentor response could not be saved. Please retry.");
