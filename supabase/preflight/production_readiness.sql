@@ -13,7 +13,10 @@ WITH expected_migrations(version, description) AS (
     ('20261202125126', 'foreign key supporting indexes'),
     ('20261202152921', 'lock evidence metadata writes'),
     ('20261202153504', 'atomic evidence quota'),
-    ('20261202153802', 'validate evidence quota RPC inputs')
+    ('20261202153802', 'validate evidence quota RPC inputs'),
+    ('20261204120109', 'atomic career hypothesis replacement'),
+    ('20261204120323', 'strict career hypothesis payload validation'),
+    ('20261204120352', 'fix career hypothesis skills mapping')
 ),
 checks AS (
   SELECT
@@ -85,6 +88,20 @@ checks AS (
       ELSE 'PASS'
     END,
     'Evidence finalization serializes per-user quota checks in one transaction; only service_role may execute the invoker function'
+
+  UNION ALL
+
+  SELECT
+    'career_hypothesis_atomic_replace',
+    CASE
+      WHEN to_regprocedure('public.replace_active_career_hypotheses(uuid,jsonb)') IS NULL THEN 'PENDING'
+      WHEN NOT has_function_privilege('service_role', 'public.replace_active_career_hypotheses(uuid,jsonb)', 'EXECUTE') THEN 'FAIL'
+      WHEN has_function_privilege('authenticated', 'public.replace_active_career_hypotheses(uuid,jsonb)', 'EXECUTE')
+        OR has_function_privilege('anon', 'public.replace_active_career_hypotheses(uuid,jsonb)', 'EXECUTE') THEN 'FAIL'
+      WHEN (SELECT prosecdef FROM pg_proc WHERE oid = to_regprocedure('public.replace_active_career_hypotheses(uuid,jsonb)')) THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'Career hypothesis replacement is atomic and restricted to service_role'
 
   UNION ALL
 
