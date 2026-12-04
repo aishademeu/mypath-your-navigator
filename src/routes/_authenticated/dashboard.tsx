@@ -12,6 +12,7 @@ import {
 } from "@/lib/supabase-hooks";
 import { openOpportunities, type Category } from "@/lib/opportunities";
 import { rankOpportunities } from "@/lib/matching";
+import { calculateReadiness } from "@/lib/readiness";
 import { formatDate } from "@/lib/format";
 import { useOpportunities } from "@/lib/supabase-hooks";
 import { useI18n } from "@/lib/i18n";
@@ -115,6 +116,50 @@ function Dashboard() {
     100,
     Math.round((portfolioItemCount / maxPortfolioItems) * 100),
   );
+
+  // A transparent activity snapshot, not an admissions prediction or judgment.
+  const readiness = calculateReadiness({
+    profile,
+    onboarding,
+    portfolio: portfolio ?? [],
+    applications: applications ?? [],
+    tasks: allTasks ?? [],
+  });
+  const readinessCopy = lang === "ru"
+    ? {
+        title: "Твой прогресс в MyPath",
+        subtitle: "Это снимок того, как ты используешь платформу, а не оценка шансов на поступление.",
+        score: "Индекс прогресса",
+        focus: "Следующий полезный шаг",
+        labels: { profile: "Профиль и цели", exploration: "Исследование возможностей", portfolio: "Портфолио", execution: "Действия и задачи" },
+        actions: { profile: "Заполни профиль", exploration: "Изучи подходящие возможности", portfolio: "Добавь работу в портфолио", execution: "Продвинь одну задачу" },
+        note: "Показатель основан только на данных, которые ты добавил(а) в MyPath. Он не измеряет талант и не предсказывает решения университетов.",
+      }
+    : lang === "kk"
+      ? {
+          title: "MyPath-тағы прогресің",
+          subtitle: "Бұл платформаны қалай пайдаланып жүргеніңді көрсетеді, оқуға түсу мүмкіндігін бағаламайды.",
+          score: "Прогресс индексі",
+          focus: "Келесі пайдалы қадам",
+          labels: { profile: "Профиль және мақсаттар", exploration: "Мүмкіндіктерді зерттеу", portfolio: "Портфолио", execution: "Әрекеттер мен тапсырмалар" },
+          actions: { profile: "Профильді толтыр", exploration: "Саған сай мүмкіндіктерді зертте", portfolio: "Портфолиоға жұмыс қос", execution: "Бір тапсырманы аяқта" },
+          note: "Көрсеткіш MyPath-қа енгізген деректеріңе ғана негізделеді. Ол қабілетті өлшемейді және университет шешімін болжамайды.",
+        }
+      : {
+          title: "Your MyPath progress",
+          subtitle: "A snapshot of how you use the platform — not an admissions rating or prediction.",
+          score: "Progress index",
+          focus: "Your next useful step",
+          labels: { profile: "Profile & goals", exploration: "Opportunity exploration", portfolio: "Portfolio", execution: "Actions & tasks" },
+          actions: { profile: "Complete your profile", exploration: "Explore relevant opportunities", portfolio: "Add work to your portfolio", execution: "Move one task forward" },
+          note: "This score uses only information you add to MyPath. It does not measure talent or predict university decisions.",
+        };
+  const readinessHref = {
+    profile: "/profile",
+    exploration: "/opportunities",
+    portfolio: "/portfolio",
+    execution: "/my-plan",
+  }[readiness.nextFocus];
 
   return (
     <div className="min-h-screen pb-24 md:pb-0">
@@ -233,6 +278,50 @@ function Dashboard() {
             )}
           </div>
         </div>
+
+        <section className="mt-8 rounded-3xl border border-navy/10 bg-white p-5 shadow-sm md:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-widest text-navy/45">{readinessCopy.score}</p>
+              <h2 className="mt-1 font-display text-2xl text-navy md:text-3xl">{readinessCopy.title}</h2>
+              <p className="mt-1 text-sm text-navy/60">{readinessCopy.subtitle}</p>
+            </div>
+            <div className="flex h-20 w-20 flex-none flex-col items-center justify-center rounded-2xl bg-ivory">
+              <span className="font-display text-3xl text-navy tabular-nums">{readiness.score}</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-navy/45">/ 100</span>
+            </div>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {readiness.dimensions.map((item) => (
+              <div key={item.key}>
+                <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                  <span className="font-medium text-navy">{readinessCopy.labels[item.key]}</span>
+                  <span className="tabular-nums text-navy/55">{item.score}%</span>
+                </div>
+                <div
+                  className="h-2 overflow-hidden rounded-full bg-navy/8"
+                  role="progressbar"
+                  aria-label={readinessCopy.labels[item.key]}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={item.score}
+                >
+                  <div className="h-full rounded-full bg-clay-deep transition-all" style={{ width: `${item.score}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-navy/8 pt-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-navy/45">{readinessCopy.focus}</p>
+              <p className="mt-1 text-sm font-medium text-navy">{readinessCopy.actions[readiness.nextFocus]}</p>
+            </div>
+            <Link to={readinessHref as any} className="rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-ivory hover:opacity-90">
+              {dict.common.continue} →
+            </Link>
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-navy/45">{readinessCopy.note}</p>
+        </section>
 
         {/* Applications In Progress */}
         {inProgressApps.length > 0 && (
