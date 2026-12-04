@@ -989,9 +989,16 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
     );
 
     if (insertError || !evidenceId) {
-      await supabaseAdmin.storage.from("evidence").remove([data.storagePath]);
+      // A 23505 means this storage path is already registered. Never delete
+      // the object in that case: it may be the file backing an existing row.
+      if (insertError?.code !== "23505") {
+        await supabaseAdmin.storage.from("evidence").remove([data.storagePath]);
+      }
       if (insertError?.code === "23514") {
         throw new Error("Storage quota exceeded. Remove an older evidence file before uploading another.");
+      }
+      if (insertError?.code === "23505") {
+        throw new Error("This evidence upload has already been finalized. Refresh your portfolio.");
       }
       throw new Error("Evidence record could not be saved");
     }
