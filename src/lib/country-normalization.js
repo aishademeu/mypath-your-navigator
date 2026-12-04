@@ -58,8 +58,12 @@ export function normalizeCountry(value) {
  */
 export function countryMatches(userCountry, eligibleCountries) {
   if (!userCountry?.trim()) return true;
-  if (!eligibleCountries || eligibleCountries === "worldwide") return true;
-  if (!Array.isArray(eligibleCountries) || eligibleCountries.length === 0) return true;
+  if (!eligibleCountries) return true;
+  if (typeof eligibleCountries === "string") {
+    return eligibleCountries.toLowerCase() === "worldwide" ||
+      normalizeCountry(eligibleCountries) === normalizeCountry(userCountry);
+  }
+  if (eligibleCountries.length === 0) return true;
 
   const target = normalizeCountry(userCountry);
   return eligibleCountries.some(
