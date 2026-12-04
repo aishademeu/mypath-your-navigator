@@ -116,7 +116,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await expect(page.getByText(/Week 1:/)).toBeVisible();
 
     await page.getByRole("button", { name: /run portfolio audit/i }).click();
-    await expect(page.getByText(/portfolio audit reviews/i)).toBeVisible();
+    await expect(page.getByText(/audit reviews portfolio completeness/i)).toBeVisible();
 
     await page.locator("select").first().selectOption({ label: /ISSAI High School AI Research Fellowship/i });
     await page.getByRole("button", { name: /check eligibility/i }).click();
