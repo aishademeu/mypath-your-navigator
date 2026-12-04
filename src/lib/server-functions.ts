@@ -313,7 +313,7 @@ export const mentorChatFn = createServerFn({ method: "POST" })
           .limit(8),
         (supabaseAdmin as any)
           .from("my_path_actions")
-          .select("action, why_it_matters, expected_outcome, supporting_recommendation, category")
+          .select("action, why_it_matters, expected_outcome, supporting_recommendation")
           .eq("user_id", userId)
           .eq("status", "active")
           .order("created_at", { ascending: false })
@@ -359,7 +359,6 @@ export const mentorChatFn = createServerFn({ method: "POST" })
             why_it_matters: nextActionRes.data.why_it_matters,
             expected_outcome: nextActionRes.data.expected_outcome,
             supporting_recommendation: nextActionRes.data.supporting_recommendation ?? undefined,
-            category: nextActionRes.data.category ?? undefined,
           }
         : null,
       portfolioSummary,
