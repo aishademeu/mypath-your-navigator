@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireProFeature } from "./pro-entitlements.server";
 
 async function enforceServerRateLimit(
   userId: string,
@@ -49,7 +50,6 @@ import {
 } from "./telegram.server";
 import {
   createStripeCheckoutSession,
-  getUserSubscriptionState,
   submitManualPayment,
   verifyManualPayment,
 } from "./billing.server";
@@ -407,10 +407,7 @@ export const polishPortfolioFn = createServerFn({ method: "POST" })
   })
   .handler(async ({ context, data }) => {
     await enforceServerRateLimit(context.userId, "portfolio_polish", 15, 600);
-    const subscription = await getUserSubscriptionState(context.userId);
-    if (subscription.state !== "PRO_ACTIVE") {
-      throw new Error("Portfolio AI polishing requires an active MyPath Pro subscription.");
-    }
+    await requireProFeature(context.userId, "portfolio_ai_polish");
     return await polishPortfolioItem({
       title: data.title,
       section: data.section,
