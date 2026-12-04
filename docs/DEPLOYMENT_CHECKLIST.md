@@ -16,6 +16,13 @@ The service-role key must be stored as an encrypted/sensitive environment variab
 
 The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is missing. Authenticated server functions, private evidence uploads/downloads, parent access operations, and other trusted database actions will not work without it.
 
+## Server-side abuse protection
+
+- All 22 authenticated POST server actions use the database-backed `consume_server_rate_limit` RPC with per-user/action quotas.
+- The rate-limit table is RLS-enabled, has no browser policies, and is writable only by the trusted server role. The RPC is SECURITY INVOKER and executable only by `service_role`.
+- If the database rate-limit check fails, the server action fails closed instead of silently bypassing the limit.
+- The quotas cover Discovery, AI Mentor, portfolio polish, parent linking and consent, evidence uploads/downloads, reports, payment submissions, data export/deletion, and admin operations.
+
 ## Optional integrations
 
 - Configure one AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) to enable the corresponding AI provider path.
