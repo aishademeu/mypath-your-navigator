@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Logo } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
   validateSearch: (s: Record<string, unknown>): Search => ({
     mode: s.mode === "signup" ? "signup" : "login",
-    role: s.role === "parent" ? "parent" : "student",
+    role: s.role === "parent" || s.role === "student" ? s.role : undefined,
   }),
   head: () => ({
     meta: [
@@ -37,6 +37,39 @@ function AuthPage() {
   const [showReset, setShowReset] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
   const [resetBusy, setResetBusy] = useState(false);
+
+  // Email-confirmation redirects can return with an active session before the
+  // user reaches the normal password-login handler. Finish the requested,
+  // self-selected account type only after authentication is established.
+  useEffect(() => {
+    if (isSignup || !initialRole) return;
+    let active = true;
+
+    void supabase.auth.getSession().then(async ({ data, error }) => {
+      if (!active || error || !data.session) return;
+      if (initialRole === "parent") {
+        const { data: updatedProfile, error: roleError } = await (supabase as any)
+          .from("profiles")
+          .update({ role: "parent" })
+          .eq("id", data.session.user.id)
+          .select("id")
+          .maybeSingle();
+
+        if (!active) return;
+        if (roleError || !updatedProfile) {
+          setBanner({ type: "error", text: dict.auth.somethingWrong });
+          return;
+        }
+        navigate({ to: "/parent" as any });
+      } else {
+        navigate({ to: "/onboarding" });
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [initialRole, isSignup, navigate, dict.auth.somethingWrong]);
 
   const studentSignupSchema = z.object({
     name: z.string().trim().min(2, dict.auth.errName).max(80),
@@ -96,31 +129,28 @@ function AuthPage() {
             email: r.data.email,
             password: r.data.password,
             options: {
-              emailRedirectTo: `${window.location.origin}/parent`,
-              data: { name: r.data.name, role: "parent" },
+              emailRedirectTo: `${window.location.origin}/auth?mode=login&role=parent`,
+              data: {
+                name: r.data.name,
+                country: r.data.country,
+                requested_account_type: "parent",
+              },
             },
           });
           if (error) throw error;
-          if (authData.user) {
-            await (supabase as any)
-              .from("profiles")
-              .update({
-                name: r.data.name,
-                display_name: r.data.name,
-                email: r.data.email,
-                country: r.data.country,
-                role: "parent",
-              })
-              .eq("id", authData.user.id);
 
-            await (supabase as any).from("consent_log").insert({
-              user_id: authData.user.id,
-              kind: "parent_registration",
-              text_version: "2026.10-v1",
-            });
+          if (authData.session && authData.user) {
+            const { data: updatedProfile, error: roleError } = await (supabase as any)
+              .from("profiles")
+              .update({ role: "parent" })
+              .eq("id", authData.user.id)
+              .select("id")
+              .maybeSingle();
+            if (roleError || !updatedProfile) throw roleError || new Error("Profile setup incomplete");
+            navigate({ to: "/parent" as any });
+          } else {
+            setBanner({ type: "info", text: dict.auth.checkEmail });
           }
-          // Non-blocking navigation
-          navigate({ to: "/parent" as any });
         } else {
           const r = studentSignupSchema.safeParse(data);
           if (!r.success) {
@@ -133,48 +163,23 @@ function AuthPage() {
             email: r.data.email,
             password: r.data.password,
             options: {
-              emailRedirectTo: `${window.location.origin}/dashboard`,
-              data: { name: r.data.name, role: "student" },
+              emailRedirectTo: `${window.location.origin}/auth?mode=login&role=student`,
+              data: {
+                name: r.data.name,
+                requested_account_type: "student",
+                age: String(r.data.age),
+                country: r.data.country,
+                grade: r.data.grade,
+                phone: r.data.phone || "",
+              },
             },
           });
           if (error) throw error;
 
-          const currentYear = new Date().getFullYear();
-          const birthYear = currentYear - r.data.age;
-          const consentState = r.data.age < 16 ? "pending" : "none";
-
-          if (authData.user) {
-            await (supabase as any)
-              .from("profiles")
-              .update({
-                name: r.data.name,
-                display_name: r.data.name,
-                age: r.data.age,
-                birth_year: birthYear,
-                parental_consent: consentState,
-                country: r.data.country,
-                grade: r.data.grade,
-                email: r.data.email,
-                phone: r.data.phone || null,
-                role: "student",
-              })
-              .eq("id", authData.user.id);
-
-            // Log consent in consent_log
-            await (supabase as any).from("consent_log").insert({
-              user_id: authData.user.id,
-              kind: consentState === "pending" ? "minor_registration_pending_consent" : "standard_tos",
-              text_version: "2026.10-v1",
-            });
-
+          if (authData.session) {
             navigate({ to: "/onboarding" });
           } else {
-            // Optional email notice as non-blocking nudge
-            setBanner({
-              type: "info",
-              text: dict.auth.accountCreated,
-            });
-            navigate({ to: "/onboarding" });
+            setBanner({ type: "info", text: dict.auth.checkEmail });
           }
         }
       } else {
@@ -191,17 +196,47 @@ function AuthPage() {
         });
         if (error) throw error;
         if (loginData.user) {
-          const { data: prof } = await (supabase as any)
+          const { data: prof, error: profileError } = await (supabase as any)
             .from("profiles")
             .select("role")
             .eq("id", loginData.user.id)
             .maybeSingle();
-          if (prof?.role === "parent") {
+          if (profileError) throw profileError;
+
+          if (prof?.role === "admin") {
+            navigate({ to: "/admin" as any });
+            return;
+          }
+
+          const metadata = loginData.user.user_metadata as Record<string, unknown> | undefined;
+          const requestedAccountType =
+            initialRole ??
+            (metadata?.requested_account_type === "parent" || metadata?.requested_account_type === "student"
+              ? metadata.requested_account_type
+              : metadata?.role === "parent" || metadata?.role === "student"
+                ? metadata.role
+                : undefined);
+
+          if (requestedAccountType === "parent" && prof?.role !== "parent") {
+            const { error: roleError } = await (supabase as any)
+              .from("profiles")
+              .update({ role: "parent" })
+              .eq("id", loginData.user.id);
+            if (roleError) throw roleError;
             navigate({ to: "/parent" as any });
             return;
           }
-          if (prof?.role === "admin") {
-            navigate({ to: "/admin" as any });
+
+          if (requestedAccountType === "student" && prof?.role === "parent") {
+            const { error: roleError } = await (supabase as any)
+              .from("profiles")
+              .update({ role: "student" })
+              .eq("id", loginData.user.id);
+            if (roleError) throw roleError;
+          }
+
+          if (requestedAccountType === "parent" || prof?.role === "parent") {
+            navigate({ to: "/parent" as any });
             return;
           }
         }
