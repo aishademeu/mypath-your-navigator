@@ -85,11 +85,13 @@ function generateFallbackMentorResponse(ctx: MentorContext): string {
   const lastUserMsg =
     [...ctx.conversationHistory].reverse().find((m) => m.role === "user")?.content || "";
   const low = lastUserMsg.toLowerCase();
-  const name = (ctx.student.name || "friend").split(" ")[0];
-  const topInterest = ctx.student.interests?.[0] || "your interest";
+  const name = ctx.student.name?.trim().split(" ")[0];
+  const address = name ? `, ${name}` : "";
+  const interests = (ctx.student.interests || []).slice(0, 3);
+  const topInterest = interests[0];
   const leadingHypothesis = ctx.hypotheses[0];
+  const evidence = leadingHypothesis?.evidence?.filter(Boolean).slice(0, 2) ?? [];
 
-  // If asking about next steps / what to do
   if (
     low.includes("next") ||
     low.includes("делать") ||
@@ -99,16 +101,22 @@ function generateFallbackMentorResponse(ctx: MentorContext): string {
   ) {
     if (ctx.nextAction) {
       if (lang === "ru") {
-        return `Здравствуй, ${name}. Давай сфокусируемся на главном.\n\nТвой текущий ключевой шаг сейчас: **${ctx.nextAction.action}**.\n\nПочему именно это: ${ctx.nextAction.why_it_matters}\n\nНе распыляйся на десятки задач одновременно. Сделай этот один шаг за ближайшие 48 часов, и это даст тебе осязаемый результат: ${ctx.nextAction.expected_outcome}.`;
+        return `Здравствуйте${address}. Давай сосредоточимся на одном приоритете.\n\n**Следующий шаг:** ${ctx.nextAction.action}\n\n**Почему он важен:** ${ctx.nextAction.why_it_matters}\n\n**Ожидаемый результат:** ${ctx.nextAction.expected_outcome}\n\nСначала выполни именно этот шаг; новые задачи добавим после.`;
       }
       if (lang === "kk") {
-        return `Сәлем, ${name}. Ең бастысына назар аударайық.\n\nҚазіргі ең маңызды қадамың: **${ctx.nextAction.action}**.\n\nНеге бұл маңызды: ${ctx.nextAction.why_it_matters}\n\nКөп іске бірден шашырама. Алдағы 48 сағатта осы бір қадамды аяқта, ол саған нақты нәтиже береді: ${ctx.nextAction.expected_outcome}.`;
+        return `Сәлем${address}. Бір негізгі басымдыққа назар аударайық.\n\n**Келесі қадам:** ${ctx.nextAction.action}\n\n**Неге маңызды:** ${ctx.nextAction.why_it_matters}\n\n**Күтілетін нәтиже:** ${ctx.nextAction.expected_outcome}\n\nАлдымен осы қадамды аяқтайық, содан кейін келесісін таңдаймыз.`;
       }
-      return `Here is what matters most right now, ${name}:\n\nYour primary next action is: **${ctx.nextAction.action}**.\n\nWhy this matters: ${ctx.nextAction.why_it_matters}\n\nResist the temptation to multitask across five different things. Execute this single step within the next 48 hours to unlock: ${ctx.nextAction.expected_outcome}.`;
+      return `Let's focus on one priority${address}.\n\n**Next action:** ${ctx.nextAction.action}\n\n**Why it matters:** ${ctx.nextAction.why_it_matters}\n\n**Expected outcome:** ${ctx.nextAction.expected_outcome}\n\nComplete this step before adding more tasks.`;
     }
+    if (lang === "ru") {
+      return "В MyPath пока нет сохранённого активного приоритета. Это не проблема: напиши, какой результат хочешь получить в ближайшие две недели, и мы сформулируем один конкретный следующий шаг.";
+    }
+    if (lang === "kk") {
+      return "MyPath-та әзірге сақталған белсенді басымдық жоқ. Бұл мәселе емес: алдағы екі аптада қандай нәтижеге жеткің келетінін жаз, содан кейін бір нақты қадамды анықтаймыз.";
+    }
+    return "There is no active priority saved in MyPath yet. Tell me what result you want to reach in the next two weeks, and we can turn it into one concrete next action.";
   }
 
-  // If asking about direction / hypotheses
   if (
     low.includes("direction") ||
     low.includes("hypothes") ||
@@ -117,38 +125,63 @@ function generateFallbackMentorResponse(ctx: MentorContext): string {
     low.includes("куда")
   ) {
     if (leadingHypothesis) {
+      const evidenceText = evidence.length
+        ? evidence.join("; ")
+        : lang === "ru"
+          ? "пока недостаточно конкретных наблюдений"
+          : lang === "kk"
+            ? "әзірге нақты бақылаулар жеткіліксіз"
+            : "there is not enough concrete evidence yet";
+
       if (lang === "ru") {
-        return `Глядя на твои ответы и профиль, твое ведущее направление сейчас — **${leadingHypothesis.direction_name}**.\n\nЭто не окончательный приговор, а гипотеза для проверки. Она появилась потому, что ты указал интерес к сфере ${topInterest} и сильные стороны в решении задач.\n\nГлавное неизвестное сейчас: ${leadingHypothesis.unknowns[0] || "насколько тебе близок прикладной формат"}. Чтобы проверить это без спешки, попробуй эксперимент: ${leadingHypothesis.next_experiment}.`;
+        return `Текущая рабочая гипотеза — **${leadingHypothesis.direction_name}**. Это не окончательный выбор, а направление, которое стоит проверить.\n\n**Что уже известно:** ${evidenceText}.\n\n**Что ещё нужно выяснить:** ${leadingHypothesis.unknowns?.[0] || "насколько тебе подходит практическая работа в этой сфере"}.\n\n**Небольшой эксперимент:** ${leadingHypothesis.next_experiment}.`;
       }
       if (lang === "kk") {
-        return `Сенің профилің мен жауаптарыңа қарап, қазіргі негізгі жұмыс гипотезаң — **${leadingHypothesis.direction_name}**.\n\nБұл соңғы нүкте емес, сынап көруге арналған бағыт. Ол сенің ${topInterest} саласына қызығушылығың мен қабілеттеріңе негізделген.\n\nБасты белгісіз жайт: ${leadingHypothesis.unknowns[0] || "практикалық форматтың қаншалықты ұнайтыны"}. Мұны тексеру үшін осы тәжірибені жасап көр: ${leadingHypothesis.next_experiment}.`;
+        return `Қазіргі жұмыс гипотезасы — **${leadingHypothesis.direction_name}**. Бұл соңғы таңдау емес, тексеріп көруге болатын бағыт.\n\n**Қазір белгілісі:** ${evidenceText}.\n\n**Әлі анықтау керек:** ${leadingHypothesis.unknowns?.[0] || "осы саладағы практикалық жұмыстың саған сәйкестігі"}.\n\n**Шағын тәжірибе:** ${leadingHypothesis.next_experiment}.`;
       }
-      return `Looking at your evidence and patterns, your leading working direction is **${leadingHypothesis.direction_name}**.\n\nRemember: this is a hypothesis, not a lifetime verdict. It appeared because of your genuine inclination toward ${topInterest}.\n\nWhat we still need to verify: ${leadingHypothesis.unknowns[0] || "your preference for hands-on execution"}. A great low-stakes way to test this is: ${leadingHypothesis.next_experiment}.`;
+      return `Your current working hypothesis is **${leadingHypothesis.direction_name}**. It is not a final decision; it is a direction to test.\n\n**Evidence so far:** ${evidenceText}.\n\n**What remains uncertain:** ${leadingHypothesis.unknowns?.[0] || "whether you enjoy the practical work in this field"}.\n\n**A small experiment:** ${leadingHypothesis.next_experiment}.`;
     }
   }
 
-  // If asking about portfolio / courses / resume
   if (
     low.includes("course") ||
     low.includes("курс") ||
     low.includes("portfolio") ||
     low.includes("портфолио")
   ) {
+    if (ctx.portfolioSummary.length > 0) {
+      const highlights = ctx.portfolioSummary.slice(0, 3).join("; ");
+      if (lang === "ru") {
+        return `В портфолио уже есть материал, с которым можно работать: ${highlights}. Прежде чем записываться на новый курс, выбери одну из этих работ и усили её: добавь свою роль, конкретный результат и подтверждение. Если после этого обнаружится конкретный пробел в знаниях, подберём курс под него.`;
+      }
+      if (lang === "kk") {
+        return `Портфолиоңда жұмыс істеуге болатын материал бар: ${highlights}. Жаңа курсқа жазылмас бұрын, осы жұмыстардың бірін күшейт: өз рөліңді, нақты нәтижені және дәлелді көрсет. Содан кейін білімдегі нақты олқылық байқалса, соған сай курс таңдаймыз.`;
+      }
+      return `You already have portfolio material to build on: ${highlights}. Before taking another course, strengthen one item by clarifying your role, outcome, and evidence. If that reveals a specific knowledge gap, choose a course to address that gap.`;
+    }
     if (lang === "ru") {
-      return `Честный совет, ${name}: я бы не рекомендовал сейчас записываться на очередной теоретический курс. У тебя уже достаточно общей информации.\n\nТо, чего сейчас действительно не хватает в профиле — это осязаемых доказательств того, что ты умеешь применять знания на практике. Один законченный проект или эссе принесут тебе в пять раз больше пользы, чем еще один сертификат о прослушивании лекций.`;
+      return "Не стоит выбирать курс только ради сертификата. Сначала возьми одну интересующую тебя тему и создай небольшой результат: прототип, исследовательскую заметку, разбор или полезный материал. После этого станет понятнее, каких именно знаний не хватает и нужен ли курс.";
     }
     if (lang === "kk") {
-      return `Саған шынайы ақыл, ${name}: мен дәл қазір тағы бір теориялық курс оқуды ұсынбаймын. Сенде жалпы түсінік қалыптасқан.\n\nҚазір саған ең керегі — біліміңді іс жүзінде қолдана алатыныңды көрсететін нақты нәтиже. Аяқталған бір шағын жоба немесе зерттеу саған ондаған теориялық сертификаттан гөрі әлдеқайда көп пайда береді.`;
+      return "Курсты тек сертификат үшін таңдаудың қажеті жоқ. Алдымен қызықты тақырыпты алып, шағын нәтиже жаса: прототип, зерттеу жазбасы, талдау немесе пайдалы материал. Содан кейін қандай білім жетіспейтінін және курс қажет пе екенін түсінесің.";
     }
-    return `An honest observation, ${name}: I would not recommend doing another course right now. You already have enough theoretical exposure in this area.\n\nWhat you appear to be missing is tangible evidence that you can apply it. One finished proof-of-work project or structured analysis will advance your profile far more than another passive completion certificate.`;
+    return "Do not choose a course just to collect a certificate. Pick one topic and create a small result first: a prototype, research note, analysis, or useful resource. That will reveal which specific skills you need next and whether a course is necessary.";
   }
 
-  // General grounded response
   if (lang === "ru") {
-    return `Хороший вопрос, ${name}. Твой профиль сейчас развивается вокруг интереса к «${topInterest}». Главный принцип MyPath — направление открывается в действии, а не в бесконечных размышлениях.\n\nКакой один небольшой шаг ты готов сделать в ближайшие 48 часов, чтобы проверить свои силы?`;
+    const interestLine = interests.length
+      ? `В профиле отмечены интересы: ${interests.join(", ")}.`
+      : "В профиле пока мало данных об интересах — это можно заполнить позже.";
+    return `${interestLine} Давай превратим это в практический план: опиши результат, которого хочешь достичь, и я помогу выбрать один реалистичный следующий шаг.`;
   }
   if (lang === "kk") {
-    return `Жақсы сұрақ, ${name}. Сенің профилің қазір «${topInterest}» төңірегінде қалыптасуда. MyPath-тің басты қағидасы — бағыт ойланудан емес, нақты әрекеттен табылады.\n\nӨз күшіңді сынап көру үшін алдағы 48 сағатта қандай кішкене қадам жасауға дайынсың?`;
+    const interestLine = interests.length
+      ? `Профильде мына қызығушылықтар көрсетілген: ${interests.join(", ")}.`
+      : "Профильде қызығушылықтар туралы әзірге ақпарат аз — оны кейін толтыруға болады.";
+    return `${interestLine} Енді оны нақты жоспарға айналдырайық: қандай нәтижеге жеткің келетінін жаз, мен бір шынайы келесі қадамды таңдауға көмектесемін.`;
   }
-  return `That's a meaningful question, ${name}. Your profile is currently centered around ${topInterest}. The core principle of MyPath is that direction is discovered through action, not abstract contemplation.\n\nWhat is one concrete, low-stakes action you can commit to completing in the next 48 hours?`;
+  const interestLine = interests.length
+    ? `Your profile currently lists these interests: ${interests.join(", ")}.`
+    : "Your profile does not contain much interest information yet; you can add it later.";
+  return `${interestLine} Tell me what result you want to achieve, and I will help turn it into one realistic next step.`;
 }
