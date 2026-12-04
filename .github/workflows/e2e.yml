@@ -1,12 +1,10 @@
 name: MyPath browser E2E
 
 on:
-  push:
-    branches:
-      - mypath-product-rebuild
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -34,6 +32,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Setup Supabase CLI
+        id: setup-supabase-cli
         uses: supabase/setup-cli@v3
         with:
           version: 2.84.2
@@ -67,8 +66,6 @@ jobs:
           E2E_STUDENT_PASSWORD: StudentE2E_2026!
           E2E_PARENT_EMAIL: parent.qa@mypath.invalid
           E2E_PARENT_PASSWORD: ParentE2E_2026!
-      - name: Build application against isolated Supabase
-        run: npm run build
       - name: Run browser E2E tests
         run: npx playwright test
         env:
@@ -83,7 +80,7 @@ jobs:
           E2E_STUDENT_EMAIL: student.qa@mypath.invalid
           E2E_PARENT_EMAIL: parent.qa@mypath.invalid
       - name: Stop isolated Supabase stack
-        if: always()
+        if: always() && steps.setup-supabase-cli.outcome == 'success'
         run: supabase stop --no-backup
       - name: Upload Playwright report
         if: always()
