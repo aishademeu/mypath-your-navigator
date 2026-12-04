@@ -23,6 +23,12 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - If the database rate-limit check fails, the server action fails closed instead of silently bypassing the limit.
 - The quotas cover Discovery, AI Mentor, portfolio polish, parent linking and consent, evidence uploads/downloads, reports, payment submissions, data export/deletion, and admin operations.
 
+## Evidence upload validation scope
+
+- The server checks the declared MIME type against format-specific file headers/container bounds, rejects malformed or truncated headers, enforces the 10 MB per-file limit, and enforces the 100 MB per-user quota.
+- These checks are not a complete PDF/image decoder and are not malware scanning. Do not describe them as antivirus protection or as proof that an uploaded document is harmless.
+- The evidence bucket remains private; uploads are validated server-side before evidence metadata is registered.
+
 ## Optional integrations
 
 - Configure one AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) to enable the corresponding AI provider path.
