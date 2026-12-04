@@ -677,6 +677,8 @@ export const getParentStudentOverviewFn = createServerFn({ method: "POST" })
         .select("action,why_it_matters,expected_outcome")
         .eq("user_id", data.studentId)
         .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .limit(1)
         .maybeSingle(),
       (supabaseAdmin as any)
         .from("career_hypotheses")
