@@ -13,7 +13,10 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
   },
   webServer: {
-    command: "npm run preview -- --host 127.0.0.1 --port 4173",
+    // TanStack Start is built by Nitro in this repository. Vite preview
+    // looks for the legacy dist/server/server.js output and cannot serve
+    // the generated .output bundle.
+    command: "HOST=127.0.0.1 PORT=4173 node .output/server/index.mjs",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
