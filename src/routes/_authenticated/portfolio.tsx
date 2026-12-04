@@ -137,20 +137,48 @@ function PortfolioPage() {
       });
       await queryClient.invalidateQueries({ queryKey: ["portfolio-evidence", user?.id] });
       setUploadNotice(lang === "ru" ? "Документ загружен. Он приватный и не появится в публичном портфолио." : lang === "kk" ? "Құжат жүктелді. Ол жеке сақталады және ашық портфолиода көрсетілмейді." : "File uploaded. It is private and will not appear in your public portfolio.");
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : (lang === "ru" ? "Не удалось загрузить файл." : lang === "kk" ? "Файлды жүктеу сәтсіз аяқталды." : "Upload failed."));
+    } catch {
+      setUploadError(
+        lang === "ru"
+          ? "Не удалось загрузить файл. Проверь подключение и попробуй ещё раз."
+          : lang === "kk"
+            ? "Файлды жүктеу сәтсіз аяқталды. Байланысты тексеріп, қайта көр."
+            : "Upload failed. Check your connection and try again.",
+      );
     } finally {
       setUploadingItemId(null);
     }
   };
 
   const openEvidence = async (storagePath: string) => {
+    // Open the tab during the click event; browsers may block a new tab opened
+    // only after the signed-URL request resolves.
+    const previewWindow = window.open("about:blank", "_blank");
+    if (!previewWindow) {
+      setUploadError(
+        lang === "ru"
+          ? "Браузер заблокировал новую вкладку. Разреши всплывающие окна для MyPath и повтори попытку."
+          : lang === "kk"
+            ? "Браузер жаңа қойындыны бұғаттады. MyPath үшін қалқымалы терезелерге рұқсат беріп, қайта көр."
+            : "Your browser blocked the new tab. Allow pop-ups for MyPath and try again.",
+      );
+      return;
+    }
+    previewWindow.opener = null;
+
     try {
       const result = await getEvidenceSignedUrlFn({ data: { storagePath, expiresInSeconds: 300 } });
       if (!result.signedUrl) throw new Error("Unable to open this file");
-      window.open(result.signedUrl, "_blank", "noopener,noreferrer");
+      previewWindow.location.replace(result.signedUrl);
     } catch {
-      setUploadError(lang === "ru" ? "Не удалось открыть документ." : lang === "kk" ? "Құжатты ашу мүмкін болмады." : "Could not open this file.");
+      previewWindow.close();
+      setUploadError(
+        lang === "ru"
+          ? "Не удалось открыть документ. Попробуй ещё раз."
+          : lang === "kk"
+            ? "Құжатты ашу мүмкін болмады. Қайталап көр."
+            : "Could not open this file. Please try again.",
+      );
     }
   };
 
