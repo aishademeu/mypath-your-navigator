@@ -38,6 +38,9 @@ jobs:
       - name: Evidence storage validation tests
         run: npm run test:storage
 
+      - name: Server function security contract
+        run: npm run check:server-functions
+
       - name: TypeScript
         run: npx tsc --noEmit
       - name: Production build
