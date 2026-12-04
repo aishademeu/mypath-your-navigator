@@ -24,7 +24,7 @@ describe("calculateReadiness", () => {
   it("does not exceed 100 with large activity counts", () => {
     const result = calculateReadiness({
       profile: { name: "A", age: 15, grade: "9", country: "KZ", school: "School", about: "About" },
-      onboarding: { completed_at: "2026-12-01", interests: ["AI"], goals: ["Research"] },
+      onboarding: { completed_at: "2026-12-01", interests: ["AI", "CS", "Business", "Research", "Design"], goals: ["Research"] },
       portfolio: Array.from({ length: 30 }, (_, i) => ({ section: String(i) })),
       applications: Array.from({ length: 20 }, () => ({ status: "planning" })),
       tasks: Array.from({ length: 30 }, () => ({ completed: true })),
