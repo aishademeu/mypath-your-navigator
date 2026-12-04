@@ -1,5 +1,6 @@
 import type { Opportunity } from "./opportunities";
 import { countryMatches } from "./country-normalization";
+import { matchOpportunityInterests, matchesOpportunityType } from "./opportunity-matching";
 
 export type ProfileContext = {
   age?: number | null;
@@ -79,21 +80,11 @@ export function matchOpportunity(opp: Opportunity, ctx: ProfileContext): MatchRe
 
   // interest overlap
   const interests = ctx.interests ?? [];
-  const interestHits = opp.fields.filter((f) => interests.includes(f));
+  const interestHits = matchOpportunityInterests(opp.fields, opp.tags, interests);
   if (interestHits.length)
     reasons.push(`Aligns with your interest in ${interestHits.slice(0, 2).join(" & ")}`);
 
-  const selectedOpportunityTypes = new Set([
-    "Scholarships",
-    "Competitions",
-    "Research",
-    "Internships",
-    "Summer Programs",
-    "Volunteering",
-    "Hackathons",
-    "Leadership Programs",
-  ]);
-  const categoryHit = selectedOpportunityTypes.has(opp.category) && interests.includes(opp.category);
+  const categoryHit = matchesOpportunityType(opp.category, interests);
   if (categoryHit) reasons.push("Matches your preferred opportunity type");
 
   // problems overlap via keywords
