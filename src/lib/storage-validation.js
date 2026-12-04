@@ -183,7 +183,7 @@ function verifyJpeg(bytes) {
 
 function verifyWebp(bytes) {
   if (
-    bytes.length < 30 ||
+    bytes.length < 26 ||
     !matchesAscii(bytes, 0, "RIFF") ||
     !matchesAscii(bytes, 8, "WEBP") ||
     readUint32LE(bytes, 4) + 8 !== bytes.length
