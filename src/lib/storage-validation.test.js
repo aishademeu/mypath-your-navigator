@@ -50,7 +50,7 @@ function makeWebp() {
   return new Uint8Array([
     0x52, 0x49, 0x46, 0x46, 18, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
     0x56, 0x50, 0x38, 0x4c, 5, 0, 0, 0,
-    0x2f, 0, 0, 0, 0, 0,
+    0x2f, 0, 0, 0, 0, 0, 0, // 5-byte VP8L payload plus RIFF padding byte
   ]);
 }
 
