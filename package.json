@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "check:migrations": "node scripts/verify-migrations.mjs",
     "test:storage": "node --test src/lib/storage-validation.test.js",
-    "check:server-functions": "node scripts/check-server-functions.mjs"
+    "check:server-functions": "node scripts/check-server-functions.mjs",
+    "test:matching": "node --test src/lib/country-normalization.test.js"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.16",
