@@ -1,9 +1,6 @@
 name: MyPath browser E2E
 
 on:
-  push:
-    branches:
-      - mypath-product-rebuild
   pull_request:
     branches:
       - main
