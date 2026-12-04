@@ -55,7 +55,8 @@ export function verifyFileContentMagicBytes(buffer) {
     (
       (buffer[12] === 0x56 && buffer[13] === 0x50 && buffer[14] === 0x38 && (buffer[15] === 0x20 || buffer[15] === 0x4c || buffer[15] === 0x58))
     ) &&
-    ((buffer[16] | (buffer[17] << 8) | (buffer[18] << 16) | (buffer[19] << 24)) >>> 0) <= buffer.length - 20
+    ((buffer[16] | (buffer[17] << 8) | (buffer[18] << 16) | (buffer[19] << 24)) >>> 0) <= buffer.length - 20 &&
+    ((buffer[4] | (buffer[5] << 8) | (buffer[6] << 16) | (buffer[7] << 24)) >>> 0) >= 12 + ((buffer[16] | (buffer[17] << 8) | (buffer[18] << 16) | (buffer[19] << 24)) >>> 0)
   ) {
     detectedMime = "image/webp";
   }
