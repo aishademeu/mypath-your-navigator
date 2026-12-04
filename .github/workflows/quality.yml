@@ -38,6 +38,9 @@ jobs:
       - name: Evidence storage validation tests
         run: npm run test:storage
 
+      - name: Opportunity country matching tests
+        run: npm run test:matching
+
       - name: Server function security contract
         run: npm run check:server-functions
 
