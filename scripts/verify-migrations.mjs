@@ -31,7 +31,12 @@ const parentCore = await readMigration("20261202095323_parent_core.sql");
 const applicationTasks = await readMigration("20261202095350_application_tasks.sql");
 const hardening = await readMigration("20261202095412_protect_profile_admin_role.sql");
 const portfolioSecurity = await readMigration("20261202095914_public_portfolio_invoker_security.sql");
+const proExpiry = await readMigration("20261205010000_fail_closed_pro_subscription_expiry.sql");
 
+if (!proExpiry.includes("current_period_end IS NOT NULL") ||
+    !proExpiry.includes("current_period_end > now()")) {
+  throw new Error("The database Pro entitlement must fail closed when the subscription period end is missing or expired.");
+}
 if (!phaseA1.includes("CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunities_slug")) {
   throw new Error("Opportunity seed requires a unique slug index in Phase A1.");
 }
