@@ -35,12 +35,12 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <Link to="/growth-studio" className="hover:underline">
+              <Link to={"/growth-studio" as any} className="hover:underline">
                 {dict.nav.myPath}
               </Link>
             </li>
             <li>
-              <Link to="/school" className="hover:underline">
+              <Link to={"/school" as any} className="hover:underline">
                 {lang === "en" ? "School collaboration" : lang === "ru" ? "Сотрудничество со школой" : "Мектеппен ынтымақтастық"}
               </Link>
             </li>
@@ -66,9 +66,9 @@ export function Footer() {
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider text-navy/60">MyPath</div>
           <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/privacy" className="hover:underline">{lang === "en" ? "Privacy notice" : lang === "ru" ? "Конфиденциальность" : "Құпиялылық"}</Link></li>
-            <li><Link to="/terms" className="hover:underline">{lang === "en" ? "Terms of use" : lang === "ru" ? "Условия использования" : "Пайдалану шарттары"}</Link></li>
-            <li><Link to="/support" className="hover:underline">{lang === "en" ? "Support" : lang === "ru" ? "Поддержка" : "Қолдау"}</Link></li>
+            <li><Link to={"/privacy" as any} className="hover:underline">{lang === "en" ? "Privacy notice" : lang === "ru" ? "Конфиденциальность" : "Құпиялылық"}</Link></li>
+            <li><Link to={"/terms" as any} className="hover:underline">{lang === "en" ? "Terms of use" : lang === "ru" ? "Условия использования" : "Пайдалану шарттары"}</Link></li>
+            <li><Link to={"/support" as any} className="hover:underline">{lang === "en" ? "Support" : lang === "ru" ? "Поддержка" : "Қолдау"}</Link></li>
           </ul>
           <p className="mt-4 text-sm text-muted-foreground">
             © {new Date().getFullYear()} MyPath Platform.
