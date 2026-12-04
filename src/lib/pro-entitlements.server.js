@@ -1,8 +1,6 @@
 import { getUserSubscriptionState } from "./billing.server";
 
-/** @typedef {import("./billing.server").SubscriptionState} SubscriptionState */
-
-export const PRO_FEATURES = [
+export const PRO_FEATURES = Object.freeze([
   "advanced_opportunity_intelligence",
   "application_workspace_advanced",
   "portfolio_intelligence",
@@ -13,26 +11,14 @@ export const PRO_FEATURES = [
   "parent_school_collaboration",
   "calendar_and_deadline_automation",
   "enhanced_exports",
-] as const;
-
-export type ProFeature = (typeof PRO_FEATURES)[number];
-
-export type ProEntitlement = {
-  feature: ProFeature;
-  allowed: boolean;
-  subscriptionState: SubscriptionState;
-  requiredPlan: "pro";
-};
+]);
 
 /**
  * Single server-side entitlement entry point.
  * UI visibility is not authorization; every paid server operation must call
  * this function before accessing paid data or invoking a paid provider.
  */
-export async function getProEntitlement(
-  userId: string,
-  feature: ProFeature,
-): Promise<ProEntitlement> {
+export async function getProEntitlement(userId, feature) {
   const subscription = await getUserSubscriptionState(userId);
   return {
     feature,
@@ -42,10 +28,7 @@ export async function getProEntitlement(
   };
 }
 
-export async function requireProFeature(
-  userId: string,
-  feature: ProFeature,
-): Promise<void> {
+export async function requireProFeature(userId, feature) {
   const entitlement = await getProEntitlement(userId, feature);
   if (!entitlement.allowed) {
     throw new Error(
