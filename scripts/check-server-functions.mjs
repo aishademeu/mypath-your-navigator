@@ -35,6 +35,19 @@ if (!mentorChunk.includes('.from("my_path_actions")') || !mentorChunk.includes("
   failures.push("mentorChatFn: missing saved MyPath next-action context");
 }
 
+
+const parentOverviewStart = source.indexOf("export const getParentStudentOverviewFn");
+const parentOverviewEnd = source.indexOf("export const moderateOpportunityFn", parentOverviewStart);
+const parentOverviewChunk = parentOverviewStart >= 0
+  ? source.slice(parentOverviewStart, parentOverviewEnd >= 0 ? parentOverviewEnd : source.length)
+  : "";
+
+if (!parentOverviewChunk.includes('.from("my_path_actions")') ||
+    !parentOverviewChunk.includes(".limit(1)") ||
+    !parentOverviewChunk.includes(".maybeSingle()")) {
+  failures.push("getParentStudentOverviewFn: active action query must select a single latest record");
+}
+
 if (failures.length > 0) {
   console.error("Server function security contract failed:");
   for (const failure of failures) console.error(`- ${failure}`);
