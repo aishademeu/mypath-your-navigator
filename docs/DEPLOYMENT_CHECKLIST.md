@@ -44,8 +44,7 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 
 ## Current known blockers
 
-- Vercel now has the four non-secret Supabase URL/publishable-key variables configured for both Preview and Production. `SUPABASE_SERVICE_ROLE_KEY` is still missing from Preview and Production.
-- Vercel runtime errors have confirmed the missing service-role variable. Do not consider the Preview functionally ready until the key is added.
+- The `SUPABASE_SERVICE_ROLE_KEY` variable has now been created in Vercel for both Preview and Production as a sensitive/secret variable. Vercel's listing confirms both environment targets exist; its API does not expose the secret value for verification. Confirm the value was pasted correctly in the Vercel UI if server-side trusted operations still report a missing-key or authentication error.
 - No AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) is currently configured. AI features can use their deterministic fallbacks, but provider-backed responses are unavailable until a key is configured.
 - No `STRIPE_SECRET_KEY` is currently configured, so Stripe Checkout is unavailable; the manual payment flow is separate.
 - The current Supabase Security Advisor warning is leaked-password protection disabled.
