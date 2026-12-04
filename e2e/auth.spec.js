@@ -86,6 +86,24 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await expect(page.getByText("E2E_PRIVATE_STUDENT_PORTFOLIO", { exact: true })).toHaveCount(0);
   });
 
+  test("student can track an application, change status, and add a task", async ({ page }) => {
+    await signIn(page, QA_PERSONAS.student.email, process.env.E2E_STUDENT_PASSWORD);
+    await expect(page).toHaveURL(/dashboard|onboarding/);
+    await page.goto("/my-plan");
+
+    const application = page.getByRole("button", { name: /ISSAI High School AI Research Fellowship/i });
+    await expect(application).toBeVisible();
+    await application.click();
+
+    const taskInput = page.getByPlaceholder("e.g. Write research essay");
+    await taskInput.fill("E2E_TASK_PREPARE_RESEARCH_ESSAY");
+    await page.getByRole("button", { name: /add task/i }).click();
+    await expect(page.getByText("E2E_TASK_PREPARE_RESEARCH_ESSAY", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Planning", exact: true }).click();
+    await expect(page.getByText("Planning", { exact: true }).first()).toBeVisible();
+  });
+
   test("student consent grants parent overview and revocation removes it", async ({ browser }) => {
     const studentContext = await browser.newContext();
     const parentContext = await browser.newContext();
