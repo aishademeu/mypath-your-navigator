@@ -141,19 +141,37 @@ export async function verifyManualPayment(
       verified_at: new Date().toISOString(),
     };
 
-    await (supabaseAdmin as any).from("manual_payments").update(updatePayload).eq("id", paymentId);
+    if (payment.status !== "pending") {
+      return { success: false, error: "This payment has already been reviewed" };
+    }
+
+    const { data: updatedPayment, error: updateError } = await (supabaseAdmin as any)
+      .from("manual_payments")
+      .update(updatePayload)
+      .eq("id", paymentId)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
+
+    if (updateError) return { success: false, error: "Payment review could not be saved" };
+    if (!updatedPayment) return { success: false, error: "This payment has already been reviewed" };
 
     if (decision === "approved") {
       const periodEnd = new Date();
       periodEnd.setDate(periodEnd.getDate() + 30);
 
-      await (supabaseAdmin as any).from("subscriptions").upsert({
+      const { error: subscriptionError } = await (supabaseAdmin as any).from("subscriptions").upsert({
         user_id: payment.user_id,
         plan: "pro",
         status: "active",
         current_period_end: periodEnd.toISOString(),
         updated_at: new Date().toISOString(),
-      });
+      }, { onConflict: "user_id" });
+
+      if (subscriptionError) {
+        // Do not report a successful activation if the entitlement write failed.
+        return { success: false, error: "Payment was reviewed, but Pro activation failed. An administrator must reconcile this payment." };
+      }
     }
 
     return { success: true };
