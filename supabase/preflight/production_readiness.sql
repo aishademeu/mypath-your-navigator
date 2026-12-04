@@ -17,7 +17,7 @@ WITH expected_migrations(version, description) AS (
     ('20261204120109', 'atomic career hypothesis replacement'),
     ('20261204120323', 'strict career hypothesis payload validation'),
     ('20261204120352', 'fix career hypothesis skills mapping'),
-    ('20261204143000', 'distributed server rate limits')
+    ('20261204122250', 'distributed server rate limits')
 ),
 checks AS (
   SELECT
