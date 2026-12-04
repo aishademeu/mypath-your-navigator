@@ -37,13 +37,20 @@ export async function createStripeCheckoutSession(
   userEmail: string,
   origin: string,
 ): Promise<{ url: string | null; error?: string }> {
+  // Checkout remains fail-closed until an adult-authorized legal business,
+  // supported payment provider, verified webhook, and refund/cancellation path exist.
+  if (process.env.BILLING_ENABLED !== "true") {
+    return { url: null, error: "Online billing is not enabled. No payment will be initiated." };
+  }
+  if (process.env.BILLING_PROVIDER !== "stripe") {
+    return { url: null, error: "The configured billing provider does not support this checkout adapter." };
+  }
+  if (!process.env.BILLING_BUSINESS_COUNTRY || process.env.BILLING_BUSINESS_COUNTRY === "KZ") {
+    return { url: null, error: "Stripe cannot onboard a business registered in Kazakhstan. Select a provider that legally supports the business location." };
+  }
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
-  if (!stripeSecretKey) {
-    return {
-      url: null,
-      error:
-        "Stripe API key is not configured. Please use the manual payment or contact administrator.",
-    };
+  if (!stripeSecretKey || !process.env.STRIPE_WEBHOOK_SECRET) {
+    return { url: null, error: "A server-side payment key and verified webhook secret are required before checkout can start." };
   }
 
   try {
