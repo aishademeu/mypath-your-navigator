@@ -17,7 +17,8 @@ WITH expected_migrations(version, description) AS (
     ('20261204120109', 'atomic career hypothesis replacement'),
     ('20261204120323', 'strict career hypothesis payload validation'),
     ('20261204120352', 'fix career hypothesis skills mapping'),
-    ('20261204122250', 'distributed server rate limits')
+    ('20261204122250', 'distributed server rate limits'),
+    ('20261204131328', 'idempotent evidence upload finalization')
 ),
 checks AS (
   SELECT
@@ -89,6 +90,19 @@ checks AS (
       ELSE 'PASS'
     END,
     'Evidence finalization serializes per-user quota checks in one transaction; only service_role may execute the invoker function'
+
+  UNION ALL
+
+  SELECT
+    'evidence_finalization_idempotency',
+    CASE
+      WHEN to_regclass('public.evidence_unique_file_storage_path') IS NULL THEN 'PENDING'
+      WHEN NOT has_function_privilege('service_role', 'public.insert_evidence_with_quota(uuid,uuid,text,text,bigint,text)', 'EXECUTE') THEN 'FAIL'
+      WHEN has_function_privilege('authenticated', 'public.insert_evidence_with_quota(uuid,uuid,text,text,bigint,text)', 'EXECUTE')
+        OR has_function_privilege('anon', 'public.insert_evidence_with_quota(uuid,uuid,text,text,bigint,text)', 'EXECUTE') THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'File storage paths are unique; repeated finalization is idempotent and the RPC remains service_role-only'
 
   UNION ALL
 
