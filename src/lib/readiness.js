@@ -40,9 +40,11 @@ export function calculateReadiness(input) {
 
   const completedTasks = tasks.filter((task) => task.completed).length;
   const activeTasks = tasks.filter((task) => !task.completed).length;
+  const taskEngagement = tasks.length
+    ? Math.min(80, tasks.length * 10) + (completedTasks / tasks.length) * 20
+    : 0;
   const executionScore = clamp(
-    Math.min(50, completedTasks * 20) +
-    Math.min(30, activeTasks * 10) +
+    taskEngagement +
     Math.min(20, applications.filter((app) => ["planning", "in_progress", "submitted"].includes(app.status)).length * 10),
   );
 
