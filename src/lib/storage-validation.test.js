@@ -86,6 +86,15 @@ test("rejects unrecognized signature", () => {
   assert.equal(validateFileSignatureAndSize(new Uint8Array(16).fill(0x41), "application/pdf").valid, false);
 });
 
+test("requires storage extension to match detected MIME type", async () => {
+  const { isFileExtensionMatchingMimeType } = await import("./storage-validation.js");
+  assert.equal(isFileExtensionMatchingMimeType("user/item/file.pdf", "application/pdf"), true);
+  assert.equal(isFileExtensionMatchingMimeType("user/item/file.jpg", "image/jpeg"), true);
+  assert.equal(isFileExtensionMatchingMimeType("user/item/file.pdf", "image/png"), false);
+  assert.equal(isFileExtensionMatchingMimeType("user/item/file.png", "image/jpeg"), false);
+  assert.equal(isFileExtensionMatchingMimeType("user/item/file.exe", "application/pdf"), false);
+});
+
 test("rejects MIME mismatch", () => {
   const pdf = new Uint8Array(signatures[0][1]);
   const result = validateFileSignatureAndSize(pdf, "image/png");
