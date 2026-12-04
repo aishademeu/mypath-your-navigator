@@ -98,3 +98,23 @@ export function validateFileSignatureAndSize(buffer, declaredMimeType) {
   }
   return { valid: true, mimeType: magicCheck.detectedMime };
 }
+
+
+/**
+ * Ensures the server-generated object suffix agrees with the detected MIME
+ * type before evidence metadata is registered.
+ * @param {string} storagePath
+ * @param {string} mimeType
+ * @returns {boolean}
+ */
+export function isFileExtensionMatchingMimeType(storagePath, mimeType) {
+  if (typeof storagePath !== "string") return false;
+  const extensionByMime = {
+    "application/pdf": ".pdf",
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/webp": ".webp",
+  };
+  const expectedExtension = extensionByMime[mimeType];
+  return Boolean(expectedExtension && storagePath.toLowerCase().endsWith(expectedExtension));
+}
