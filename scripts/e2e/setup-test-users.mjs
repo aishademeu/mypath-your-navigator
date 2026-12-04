@@ -58,6 +58,40 @@ try {
     }, { onConflict: "id" });
   if (parentRoleError) throw parentRoleError;
 
+  const { error: studentProfileError } = await supabase
+    .from("profiles")
+    .upsert({
+      id: student.id,
+      email: student.email,
+      name: "MyPath E2E Student",
+      role: "student",
+      age: 14,
+      grade: "8",
+      country: "Kazakhstan",
+      country_code: "KZ",
+      school: "E2E Test School",
+      mini_bio: "Synthetic account used only in local browser tests.",
+    }, { onConflict: "id" });
+  if (studentProfileError) throw studentProfileError;
+
+  const { error: subscriptionError } = await supabase.from("subscriptions").upsert({
+    user_id: student.id,
+    plan: "pro",
+    status: "active",
+    current_period_end: "2027-01-15T00:00:00.000Z",
+  }, { onConflict: "user_id" });
+  if (subscriptionError) throw subscriptionError;
+
+  const { data: school, error: schoolError } = await supabase.from("school_workspaces")
+    .insert({ name: "E2E Test School Workspace", created_by: parent.id })
+    .select("id").single();
+  if (schoolError || !school) throw schoolError || new Error("Could not create E2E school workspace");
+
+  const { error: membershipError } = await supabase.from("school_memberships").insert({
+    workspace_id: school.id, user_id: parent.id, role: "educator", status: "active",
+  });
+  if (membershipError) throw membershipError;
+
   const { error: portfolioError } = await supabase.from("portfolio_items").insert({
     user_id: student.id,
     section: "projects",
