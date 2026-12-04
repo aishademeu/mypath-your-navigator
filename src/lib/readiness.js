@@ -39,7 +39,6 @@ export function calculateReadiness(input) {
   );
 
   const completedTasks = tasks.filter((task) => task.completed).length;
-  const activeTasks = tasks.filter((task) => !task.completed).length;
   const taskEngagement = tasks.length
     ? Math.min(80, tasks.length * 10) + (completedTasks / tasks.length) * 20
     : 0;
