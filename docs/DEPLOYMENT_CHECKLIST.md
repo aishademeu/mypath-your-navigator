@@ -28,6 +28,7 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - The server checks the declared MIME type against format-specific file headers/container bounds, rejects malformed or truncated headers, enforces the 10 MB per-file limit, and enforces the 100 MB per-user quota.
 - These checks are not a complete PDF/image decoder and are not malware scanning. Do not describe them as antivirus protection or as proof that an uploaded document is harmless.
 - The evidence bucket remains private; uploads are validated server-side before evidence metadata is registered.
+- The detected MIME type must match the server-generated file extension. File object paths are unique, and repeating finalization with identical metadata returns the existing evidence row rather than creating a duplicate.
 
 ## Optional integrations
 
@@ -44,6 +45,7 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - [ ] Run the read-only SQL in `supabase/preflight/production_readiness.sql` and require every check to PASS.
 - [ ] Run CI: dependency audit, migration integrity, storage tests, TypeScript, and production build.
 - [ ] Complete authenticated E2E tests using separate disposable student and parent accounts.
+- [ ] With an authenticated test account, retry the same evidence finalization request and confirm there is one metadata row and the original private object remains readable.
 - [ ] Verify signup/login, onboarding, parent invite/approval/revocation, portfolio CRUD/PDF, evidence upload/download/quota, opportunity save/filter, application tasks, AI Mentor, and data export.
 - [ ] Verify a fresh Preview deployment and its server-function runtime logs.
 - [ ] Only then review and merge the pull request and schedule Production deployment.
