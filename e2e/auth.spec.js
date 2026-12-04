@@ -1,11 +1,17 @@
 import { test, expect } from "@playwright/test";
 
-// These are synthetic QA personas, not real student/parent accounts.
-// The tests stop at client-side validation and never create Supabase users.
+// Synthetic QA personas are created only in the isolated local Supabase stack.
 const QA_PERSONAS = {
   student: { email: "student.qa@mypath.invalid", name: "Student QA" },
   parent: { email: "parent.qa@mypath.invalid", name: "Parent QA" },
 };
+
+async function signIn(page, email, password) {
+  await page.goto("/auth");
+  await page.locator('input[name="email"]').fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  await page.locator("form").locator('button[type="submit"]').click();
+}
 
 test.describe("MyPath authentication — isolated QA personas", () => {
   test("student signup validates age and required fields before any auth request", async ({ page }) => {
@@ -23,7 +29,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.locator('input[name="age"]').fill("12");
     await page.locator('input[name="grade"]').fill("8");
     await page.locator('input[name="country"]').fill("Kazakhstan");
-    await page.locator('form').locator('button[type="submit"]').click();
+    await page.locator("form").locator('button[type="submit"]').click();
 
     await expect(page.locator('input[name="age"]').locator("xpath=..").locator(".text-destructive")).toBeVisible();
     expect(signupRequests).toBe(0);
@@ -46,7 +52,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.locator('input[name="email"]').fill(QA_PERSONAS.parent.email);
     await page.locator('input[name="password"]').fill("weak");
     await page.locator('input[name="country"]').fill("Kazakhstan");
-    await page.locator('form').locator('button[type="submit"]').click();
+    await page.locator("form").locator('button[type="submit"]').click();
 
     await expect(page.locator('input[name="password"]').locator("xpath=..").locator(".text-destructive")).toBeVisible();
     expect(signupRequests).toBe(0);
@@ -61,31 +67,64 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.goto("/auth");
     await page.locator('input[name="email"]').fill("not-an-email");
     await page.locator('input[name="password"]').fill("any-password");
-    await page.locator('form').locator('button[type="submit"]').click();
+    await page.locator("form").locator('button[type="submit"]').click();
 
     await expect(page.locator('input[name="email"]').locator("xpath=..").locator(".text-destructive")).toBeVisible();
     expect(authRequests).toBe(0);
   });
 
   test("isolated student account can sign in and read its own portfolio item", async ({ page }) => {
-    await page.goto("/auth");
-    await page.locator('input[name="email"]').fill(QA_PERSONAS.student.email);
-    await page.locator('input[name="password"]').fill(process.env.E2E_STUDENT_PASSWORD);
-    await page.locator('form').locator('button[type="submit"]').click();
-
+    await signIn(page, QA_PERSONAS.student.email, process.env.E2E_STUDENT_PASSWORD);
     await expect(page).toHaveURL(/dashboard|onboarding/);
     await page.goto("/portfolio");
     await expect(page.getByText("E2E_PRIVATE_STUDENT_PORTFOLIO", { exact: true })).toBeVisible();
   });
 
   test("isolated parent account cannot see an unlinked student's private portfolio item", async ({ page }) => {
-    await page.goto("/auth");
-    await page.locator('input[name="email"]').fill(QA_PERSONAS.parent.email);
-    await page.locator('input[name="password"]').fill(process.env.E2E_PARENT_PASSWORD);
-    await page.locator('form').locator('button[type="submit"]').click();
-
+    await signIn(page, QA_PERSONAS.parent.email, process.env.E2E_PARENT_PASSWORD);
     await expect(page).toHaveURL(/parent/);
     await expect(page.getByText("E2E_PRIVATE_STUDENT_PORTFOLIO", { exact: true })).toHaveCount(0);
   });
 
+  test("student consent grants parent overview and revocation removes it", async ({ browser }) => {
+    const studentContext = await browser.newContext();
+    const parentContext = await browser.newContext();
+    const studentPage = await studentContext.newPage();
+    const parentPage = await parentContext.newPage();
+
+    try {
+      await signIn(studentPage, QA_PERSONAS.student.email, process.env.E2E_STUDENT_PASSWORD);
+      await expect(studentPage).toHaveURL(/dashboard|onboarding/);
+      await studentPage.goto("/profile");
+      await studentPage.getByRole("button", { name: /create code/i }).click();
+
+      const invite = studentPage.getByText(/^MP-[A-HJ-NP-Z2-9]{16}$/);
+      await expect(invite).toBeVisible();
+      const inviteCode = await invite.innerText();
+
+      await signIn(parentPage, QA_PERSONAS.parent.email, process.env.E2E_PARENT_PASSWORD);
+      await expect(parentPage).toHaveURL(/parent/);
+      await parentPage.locator("form").locator("input").fill(inviteCode);
+      await parentPage.locator("form").locator('button[type="submit"]').click();
+      await expect(parentPage.getByText(/approval/i).first()).toBeVisible();
+
+      await studentPage.reload();
+      await expect(studentPage.getByText(QA_PERSONAS.parent.email)).toBeVisible();
+      await studentPage.getByRole("button", { name: /approve/i }).click();
+      await expect(studentPage.getByRole("status")).toContainText(/approved/i);
+
+      await parentPage.reload();
+      await expect(parentPage.getByText("E2E_PRIVATE_STUDENT_PORTFOLIO", { exact: true })).toBeVisible();
+
+      studentPage.once("dialog", (dialog) => dialog.accept());
+      await studentPage.getByRole("button", { name: /revoke parent access/i }).click();
+      await expect(studentPage.getByRole("status")).toContainText(/revoked/i);
+
+      await parentPage.reload();
+      await expect(parentPage.getByText("E2E_PRIVATE_STUDENT_PORTFOLIO", { exact: true })).toHaveCount(0);
+    } finally {
+      await studentContext.close();
+      await parentContext.close();
+    }
+  });
 });
