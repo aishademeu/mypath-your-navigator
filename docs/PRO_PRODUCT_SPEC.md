@@ -98,16 +98,16 @@ Known existing building blocks:
 - Parent relationship/overview foundations with access restrictions.
 - Admin opportunity moderation and Telegram ingestion foundations.
 - RU/EN/KZ dictionaries and localization foundations.
-- Central Pro pricing page at 5,000 ₸ / month and a manual payment-review flow.
+- Pro pricing page with the 5,000 ₸ / month target price; purchase is disabled until the promised package is built and tested. Manual payment-review code exists but is not currently accepting public payments.
 
 Known gaps / not yet proven:
 - Pro entitlements and server-side usage limits need a full audit; a pricing page is not proof that paid capabilities are gated correctly.
 - A provider API key is not configured. The current deterministic fallback is not equivalent to a generative AI service.
-- Automated recurring billing is not configured. The current public flow is manual Kaspi receipt-note submission and admin activation; do not describe it as automatic recurring billing.
+- Automated recurring billing is not configured. The public purchase CTA is disabled and no payments are accepted; do not describe the manual review code as a live checkout or recurring billing.
 - Specialized mentor modes, saved searches/collections, full readiness dimensions, 30/90-day strategy, periodic reassessment, and complete parent/school collaboration need implementation and tests.
 - Telegram reminders require secure bot credentials, user opt-in, unsubscribe, rate limits, and delivery monitoring.
 - Calendar export and advanced reports need end-to-end validation.
-- E2E currently covers only a subset of signup/login and parent/student privacy. It does not yet prove the complete paid product.
+- E2E coverage is being expanded to application/task tracking and the complete student-approved parent-link lifecycle. Passing the expanded run is still pending, and this does not prove the complete paid product.
 
 ## 4.1 Engineering status — 5 December 2026
 
