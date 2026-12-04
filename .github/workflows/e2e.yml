@@ -30,13 +30,51 @@ jobs:
         run: npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.56.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Build application
-        run: npm run build
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 2.84.2
+      - name: Start isolated local Supabase stack
+        run: supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Apply all project migrations to local database
+        run: supabase db reset --local
+      - name: Export local Supabase credentials to job environment
+        shell: bash
+        run: |
+          supabase status -o env \
+            --override-name api.url=SUPABASE_URL \
+            --override-name auth.anon_key=SUPABASE_PUBLISHABLE_KEY \
+            --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY \
+            > /tmp/mypath-supabase-e2e.env
+          cat /tmp/mypath-supabase-e2e.env >> "$GITHUB_ENV"
+          source /tmp/mypath-supabase-e2e.env
+          echo "VITE_SUPABASE_URL=$SUPABASE_URL" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+      - name: Create disposable student and parent accounts
+        run: node scripts/e2e/setup-test-users.mjs
         env:
-          VITE_SUPABASE_URL: https://e2e-placeholder.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: e2e-placeholder-public-key
+          E2E_STUDENT_EMAIL: student.qa@mypath.invalid
+          E2E_STUDENT_PASSWORD: StudentE2E_2026!
+          E2E_PARENT_EMAIL: parent.qa@mypath.invalid
+          E2E_PARENT_PASSWORD: ParentE2E_2026!
+      - name: Build application against isolated Supabase
+        run: npm run build
       - name: Run browser E2E tests
         run: npx playwright test
+        env:
+          E2E_STUDENT_EMAIL: student.qa@mypath.invalid
+          E2E_STUDENT_PASSWORD: StudentE2E_2026!
+          E2E_PARENT_EMAIL: parent.qa@mypath.invalid
+          E2E_PARENT_PASSWORD: ParentE2E_2026!
+      - name: Clean up disposable test accounts
+        if: always()
+        run: node scripts/e2e/cleanup-test-users.mjs
+        env:
+          E2E_STUDENT_EMAIL: student.qa@mypath.invalid
+          E2E_PARENT_EMAIL: parent.qa@mypath.invalid
+      - name: Stop isolated Supabase stack
+        if: always()
+        run: supabase stop --no-backup
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v4
