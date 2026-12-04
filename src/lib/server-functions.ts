@@ -942,7 +942,7 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
   })
   .handler(async ({ context, data }) => {
     await enforceServerRateLimit(context.userId, "evidence_upload_complete", 20, 3600);
-    const { validateFileUpload, generateSignedEvidenceUrl } = await import("./storage.server");
+    const { validateFileUpload, generateSignedEvidenceUrl, isFileExtensionMatchingMimeType } = await import("./storage.server");
     const segments = data.storagePath.split("/");
     const filenamePattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(pdf|png|jpg|webp)$/i;
     if (
@@ -967,9 +967,13 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
     if (downloadError || !file) throw new Error("Uploaded file could not be verified");
     const bytes = new Uint8Array(await file.arrayBuffer());
     const validation = await validateFileUpload(context.userId, bytes, data.mimeType);
-    if (!validation.valid || !validation.mimeType) {
+    if (
+      !validation.valid ||
+      !validation.mimeType ||
+      !isFileExtensionMatchingMimeType(data.storagePath, validation.mimeType)
+    ) {
       await supabaseAdmin.storage.from("evidence").remove([data.storagePath]);
-      throw new Error(validation.error || "File validation failed");
+      throw new Error(validation.error || "Uploaded file type does not match its storage extension");
     }
 
     const { data: evidenceId, error: insertError } = await (supabaseAdmin as any).rpc(
