@@ -5,10 +5,11 @@ import {
   USER_STORAGE_QUOTA_BYTES,
   verifyFileContentMagicBytes,
   validateFileSignatureAndSize,
+  isFileExtensionMatchingMimeType,
   type AllowedMimeType,
 } from "./storage-validation.js";
 
-export { MAX_FILE_SIZE_BYTES, USER_STORAGE_QUOTA_BYTES, verifyFileContentMagicBytes };
+export { MAX_FILE_SIZE_BYTES, USER_STORAGE_QUOTA_BYTES, verifyFileContentMagicBytes, isFileExtensionMatchingMimeType };
 export type { AllowedMimeType };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
