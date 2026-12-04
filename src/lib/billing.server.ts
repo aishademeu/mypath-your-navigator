@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { evaluateSubscriptionState, type SubscriptionState } from "./subscription-state";
 
-export type SubscriptionState =
-  "FREE" | "PRO_ACTIVE" | "PRO_EXPIRED" | "PAYMENT_FAILED" | "CANCELLED";
+export type { SubscriptionState };
 
 export const PRO_MONTHLY_PRICE_KZT = 5000;
 
@@ -20,27 +20,10 @@ export async function getUserSubscriptionState(userId: string): Promise<{
       .eq("user_id", userId)
       .maybeSingle();
 
-    if (error || !data) {
+    if (error) {
       return { state: "FREE", currentPeriodEnd: null, plan: "free" };
     }
-
-    if (data.plan === "pro") {
-      if (data.status === "active") {
-        const periodEnd = data.current_period_end ? Date.parse(data.current_period_end) : Number.NaN;
-        if (Number.isFinite(periodEnd) && periodEnd > Date.now()) {
-          return { state: "PRO_ACTIVE", currentPeriodEnd: data.current_period_end, plan: "pro" };
-        }
-        return { state: "PRO_EXPIRED", currentPeriodEnd: data.current_period_end, plan: "pro" };
-      }
-      if (data.status === "cancelled") {
-        return { state: "CANCELLED", currentPeriodEnd: data.current_period_end, plan: "pro" };
-      }
-      if (data.status === "payment_failed") {
-        return { state: "PAYMENT_FAILED", currentPeriodEnd: data.current_period_end, plan: "pro" };
-      }
-    }
-
-    return { state: "FREE", currentPeriodEnd: null, plan: "free" };
+    return evaluateSubscriptionState(data);
   } catch {
     return { state: "FREE", currentPeriodEnd: null, plan: "free" };
   }
