@@ -53,7 +53,7 @@ export function normalizeCountry(value) {
  * Returns true when the user's country is included in the opportunity's
  * eligibility list. Missing eligibility or an explicit worldwide value is open.
  * @param {string | null | undefined} userCountry
- * @param {string[] | "worldwide" | null | undefined} eligibleCountries
+ * @param {string | string[] | null | undefined} eligibleCountries
  * @returns {boolean}
  */
 export function countryMatches(userCountry, eligibleCountries) {
