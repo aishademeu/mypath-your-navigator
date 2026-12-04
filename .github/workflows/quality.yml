@@ -38,6 +38,9 @@ jobs:
       - name: Evidence storage validation tests
         run: npm run test:storage
 
+      - name: ESLint
+        run: npm run lint
+
       - name: TypeScript
         run: npx tsc --noEmit
       - name: Production build
