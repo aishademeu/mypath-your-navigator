@@ -49,6 +49,18 @@ if (!parentOverviewChunk.includes('.from("my_path_actions")') ||
   failures.push("getParentStudentOverviewFn: active action query must select a single latest record");
 }
 
+
+const parentClaimStart = source.indexOf("export const linkStudentFn");
+const parentClaimEnd = source.indexOf("export const ", parentClaimStart + 1);
+const parentClaimChunk = parentClaimStart >= 0
+  ? source.slice(parentClaimStart, parentClaimEnd >= 0 ? parentClaimEnd : source.length)
+  : "";
+
+if (!parentClaimChunk.includes('.in("status", ["pending", "approved"])') ||
+    !parentClaimChunk.includes('claimError?.code === "23505"')) {
+  failures.push("linkStudentFn: missing duplicate active parent/student link protection");
+}
+
 if (failures.length > 0) {
   console.error("Server function security contract failed:");
   for (const failure of failures) console.error(`- ${failure}`);
