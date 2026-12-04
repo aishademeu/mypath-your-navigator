@@ -14,7 +14,8 @@
     "test:storage": "node --test src/lib/storage-validation.test.js",
     "check:server-functions": "node scripts/check-server-functions.mjs",
     "test:matching": "node --test src/lib/country-normalization.test.js src/lib/opportunity-matching.test.js",
-    "test:billing": "node --test src/lib/subscription-state.test.js"
+    "test:billing": "node --test src/lib/subscription-state.test.js",
+    "test:readiness": "node --test src/lib/readiness.test.js"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.16",
