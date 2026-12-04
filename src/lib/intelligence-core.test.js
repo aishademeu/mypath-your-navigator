@@ -20,7 +20,7 @@ test("eligibility flags a known age mismatch and keeps unknowns visible", () => 
 test("country eligibility accepts country names and codes without overstating acceptance", () => {
   const result = evaluateOpportunityEligibility({ profile: { age: 15, country: "Kazakhstan" }, opportunity: { eligibility_countries: ["KZ"], deadline_date: "2099-01-01" } });
   assert.equal(result.status, "potential_match");
-  assert.match(result.disclaimer, /not a substitute/i);
+  assert.match(result.disclaimer, /not an admissions decision/i);
 });
 
 test("portfolio audit rewards linked evidence and surfaces missing role/outcomes", () => {
