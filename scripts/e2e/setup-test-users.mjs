@@ -62,6 +62,23 @@ try {
   });
   if (portfolioError) throw portfolioError;
 
+  const { data: opportunity, error: opportunityError } = await supabase
+    .from("opportunities")
+    .select("id")
+    .eq("slug", "issai-research-fellowship-2027")
+    .eq("status", "approved")
+    .single();
+  if (opportunityError || !opportunity) {
+    throw opportunityError || new Error("The approved E2E application opportunity fixture is missing");
+  }
+
+  const { error: applicationError } = await supabase.from("saved_opportunities").insert({
+    user_id: student.id,
+    opportunity_id: String(opportunity.id),
+    status: "saved",
+  });
+  if (applicationError) throw applicationError;
+
   // Do not print credentials, tokens, or user metadata into CI logs.
   process.stdout.write("Created isolated local student and parent QA accounts.\n");
 } catch (error) {
