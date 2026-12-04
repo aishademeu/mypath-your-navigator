@@ -97,8 +97,11 @@ test.describe("MyPath authentication — isolated QA personas", () => {
 
     const taskInput = page.getByPlaceholder("e.g. Write research essay");
     await taskInput.fill("E2E_TASK_PREPARE_RESEARCH_ESSAY");
+    await page.getByLabel(/due date/i).fill("2027-01-15");
     await page.getByRole("button", { name: /add task/i }).click();
-    await expect(page.getByText("E2E_TASK_PREPARE_RESEARCH_ESSAY", { exact: true })).toBeVisible();
+    const createdTask = page.getByText("E2E_TASK_PREPARE_RESEARCH_ESSAY", { exact: true });
+    await expect(createdTask).toBeVisible();
+    await expect(createdTask.locator("..")).toContainText("Jan 15, 2027");
 
     await page.getByRole("button", { name: "Planning", exact: true }).last().click();
     await expect(page.getByText("Planning", { exact: true }).first()).toBeVisible();
