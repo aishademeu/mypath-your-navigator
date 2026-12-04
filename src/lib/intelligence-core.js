@@ -190,7 +190,10 @@ export function auditPortfolio(input = {}) {
     section_coverage: coverage,
     strengths,
     gaps,
-    next_steps: gaps.sort((a, b) => ({ high: 0, medium: 1, low: 2 }[a.priority] - ({ high: 0, medium: 1, low: 2 }[b.priority])).slice(0, 5),
+    next_steps: gaps.sort((a, b) => {
+      const priority = { high: 0, medium: 1, low: 2 };
+      return priority[a.priority] - priority[b.priority];
+    }).slice(0, 5),
     target_opportunity: target ? { id: target.id, title: target.title } : null,
     disclaimer: "This audit reviews portfolio completeness and clarity, not the student's talent, worth, or likelihood of admission."
   };
