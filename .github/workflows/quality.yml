@@ -51,6 +51,9 @@ jobs:
       - name: Readiness score tests
         run: npm run test:readiness
 
+      - name: Growth intelligence tests
+        run: npm run test:intelligence
+
       - name: Server function security contract
         run: npm run check:server-functions
 
