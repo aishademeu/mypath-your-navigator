@@ -69,6 +69,7 @@ function MyPlan() {
   const [filterStatus, setFilterStatus] = useState<Status | "all">("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [newTaskText, setNewTaskText] = useState<Record<string, string>>({});
+  const [newTaskDueDate, setNewTaskDueDate] = useState<Record<string, string>>({});
   const [addingTask, setAddingTask] = useState<Record<string, boolean>>({});
 
   const filtered = useMemo(() => {
@@ -92,9 +93,17 @@ function MyPlan() {
     const text = newTaskText[app.opportunity_id]?.trim();
     if (!text) return;
     setAddingTask((p) => ({ ...p, [app.opportunity_id]: true }));
-    await addTask.mutateAsync({ opportunity_id: app.opportunity_id, title: text });
-    setNewTaskText((p) => ({ ...p, [app.opportunity_id]: "" }));
-    setAddingTask((p) => ({ ...p, [app.opportunity_id]: false }));
+    try {
+      await addTask.mutateAsync({
+        opportunity_id: app.opportunity_id,
+        title: text,
+        due_date: newTaskDueDate[app.opportunity_id] || null,
+      });
+      setNewTaskText((p) => ({ ...p, [app.opportunity_id]: "" }));
+      setNewTaskDueDate((p) => ({ ...p, [app.opportunity_id]: "" }));
+    } finally {
+      setAddingTask((p) => ({ ...p, [app.opportunity_id]: false }));
+    }
   };
 
   const counts = useMemo(() => {
@@ -306,7 +315,7 @@ function MyPlan() {
                       </div>
 
                       {/* Add task */}
-                      <div className="mt-2 flex gap-2">
+                      <div className="mt-2 flex flex-wrap gap-2">
                         <input
                           type="text"
                           placeholder={dict.myPlan.taskPlaceholder}
@@ -315,7 +324,17 @@ function MyPlan() {
                             setNewTaskText((p) => ({ ...p, [app.opportunity_id]: e.target.value }))
                           }
                           onKeyDown={(e) => e.key === "Enter" && handleAddTask(app)}
-                          className="flex-1 min-h-[40px] rounded-xl border border-navy/15 bg-white px-3.5 py-2 text-sm outline-none focus:border-navy focus:ring-1 focus:ring-clay/30"
+                          className="min-h-[40px] min-w-0 flex-1 rounded-xl border border-navy/15 bg-white px-3.5 py-2 text-sm outline-none focus:border-navy focus:ring-1 focus:ring-clay/30"
+                        />
+                        <input
+                          type="date"
+                          aria-label={dict.myPlan.dueDate}
+                          title={dict.myPlan.dueDate}
+                          value={newTaskDueDate[app.opportunity_id] ?? ""}
+                          onChange={(e) =>
+                            setNewTaskDueDate((p) => ({ ...p, [app.opportunity_id]: e.target.value }))
+                          }
+                          className="min-h-[40px] rounded-xl border border-navy/15 bg-white px-3 py-2 text-sm outline-none focus:border-navy focus:ring-1 focus:ring-clay/30"
                         />
                         <button
                           aria-label={dict.myPlan.addTask}
