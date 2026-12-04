@@ -544,6 +544,9 @@ export const en = {
     portfolio: "Portfolio highlights",
     items: "items",
     noEvidence: "The student has not added portfolio evidence yet.",
+    overviewLoading: "Loading the student's shared progress…",
+    overviewLoadError: "We couldn't load the shared progress. Your access has not changed.",
+    overviewRetry: "Try again",
   },
   profile: {
     kicker: "Profile",
