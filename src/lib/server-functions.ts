@@ -106,7 +106,11 @@ export const discoveryTurnFn = createServerFn({ method: "POST" })
  */
 export const getMyPathActionFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { lang?: string }) => d)
+  .validator((d: { lang?: string }) => {
+    if (d !== undefined && d !== null && typeof d !== "object") throw new Error("Invalid request");
+    if (d?.lang && !["en", "ru", "kk"].includes(d.lang)) throw new Error("Unsupported language");
+    return d ?? {};
+  })
   .handler(async ({ context, data }) => {
     const userId = context.userId;
 
@@ -373,7 +377,12 @@ export const polishPortfolioFn = createServerFn({ method: "POST" })
  */
 export const linkStudentFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { inviteCode?: string; studentEmail?: string }) => d)
+  .validator((d: { inviteCode?: string; studentEmail?: string }) => {
+    if (!d || typeof d.inviteCode !== "string" || d.inviteCode.trim().length > 32) {
+      throw new Error("A valid parent invite code is required");
+    }
+    return { inviteCode: d.inviteCode.trim() };
+  })
   .handler(async ({ context, data }) => {
     const parentId = context.userId;
 
@@ -462,7 +471,11 @@ export const generateParentInviteFn = createServerFn({ method: "POST" })
  */
 export const respondToParentLinkFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { linkId: string; decision: "approved" | "rejected" }) => d)
+  .validator((d: { linkId: string; decision: "approved" | "rejected" }) => {
+    if (!d || typeof d.linkId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d.linkId)) throw new Error("Invalid parent link");
+    if (d.decision !== "approved" && d.decision !== "rejected") throw new Error("Invalid parent access decision");
+    return d;
+  })
   .handler(async ({ context, data }) => {
     if (data.decision !== "approved" && data.decision !== "rejected") {
       return { success: false, error: "Invalid parent access decision" };
@@ -547,7 +560,10 @@ export const getPendingParentRequestsFn = createServerFn({ method: "POST" })
  */
 export const revokeParentLinkFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { linkId: string }) => d)
+  .validator((d: { linkId: string }) => {
+    if (!d || typeof d.linkId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d.linkId)) throw new Error("Invalid parent link");
+    return d;
+  })
   .handler(async ({ context, data }) => {
     if ((await getAccountRole(context.userId)) !== "student") {
       return { success: false, error: "Only the linked student can revoke parent access" };
@@ -574,7 +590,10 @@ export const revokeParentLinkFn = createServerFn({ method: "POST" })
  */
 export const getParentStudentOverviewFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { studentId: string }) => d)
+  .validator((d: { studentId: string }) => {
+    if (!d || typeof d.studentId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d.studentId)) throw new Error("Invalid student reference");
+    return d;
+  })
   .handler(async ({ context, data }) => {
     if ((await getAccountRole(context.userId)) !== "parent") {
       return { success: false, error: "Only parent accounts can view a student overview" };
@@ -644,7 +663,12 @@ export const getParentStudentOverviewFn = createServerFn({ method: "POST" })
 export const moderateOpportunityFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(
-    (d: { id: string; status: "approved" | "rejected" | "expired" | "active" | "needs_review" | "hidden"; verified?: boolean }) => d,
+    (d: { id: string; status: "approved" | "rejected" | "expired" | "active" | "needs_review" | "hidden"; verified?: boolean }) => {
+      if (!d || typeof d.id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d.id)) throw new Error("Invalid opportunity");
+      if (!["approved", "rejected", "expired", "active", "needs_review", "hidden"].includes(d.status)) throw new Error("Invalid opportunity status");
+      if (d.verified !== undefined && typeof d.verified !== "boolean") throw new Error("Invalid verification flag");
+      return d;
+    },
   )
   .handler(async ({ context, data }) => {
     const { verifyIsAdmin, writeAuditLog } = await import("./auth-security.server");
@@ -681,7 +705,17 @@ export const moderateOpportunityFn = createServerFn({ method: "POST" })
  */
 export const submitPaymentFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { note?: string; receiptUrl?: string }) => d)
+  .validator((d: { note?: string; receiptUrl?: string }) => {
+    if (!d || typeof d !== "object") throw new Error("Invalid payment submission");
+    if (d.note !== undefined && (typeof d.note !== "string" || d.note.length > 500)) throw new Error("Payment note must be 500 characters or fewer");
+    if (d.receiptUrl !== undefined) {
+      if (typeof d.receiptUrl !== "string" || d.receiptUrl.length > 2048) throw new Error("Invalid receipt URL");
+      let url: URL;
+      try { url = new URL(d.receiptUrl); } catch { throw new Error("Invalid receipt URL"); }
+      if (url.protocol !== "https:") throw new Error("Receipt URL must use HTTPS");
+    }
+    return d;
+  })
   .handler(async ({ context, data }) => {
     const res = await submitManualPayment(context.userId, data.note, data.receiptUrl);
     if (res.success) {
@@ -698,7 +732,11 @@ export const submitPaymentFn = createServerFn({ method: "POST" })
 
 export const adminVerifyPaymentFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { paymentId: string; decision: "approved" | "rejected" }) => d)
+  .validator((d: { paymentId: string; decision: "approved" | "rejected" }) => {
+    if (!d || typeof d.paymentId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d.paymentId)) throw new Error("Invalid payment reference");
+    if (d.decision !== "approved" && d.decision !== "rejected") throw new Error("Invalid payment decision");
+    return d;
+  })
   .handler(async ({ context, data }) => {
     const { verifyIsAdmin, writeAuditLog } = await import("./auth-security.server");
     const adminId = context.userId;
@@ -725,7 +763,19 @@ export const adminVerifyPaymentFn = createServerFn({ method: "POST" })
  */
 export const ingestTelegramPostFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: RawTelegramPost) => d)
+  .validator((d: RawTelegramPost) => {
+    if (!d || typeof d.channel_username !== "string" || !/^[A-Za-z0-9_]{1,64}$/.test(d.channel_username)) throw new Error("Invalid Telegram channel");
+    if (!Number.isSafeInteger(d.message_id) || d.message_id <= 0) throw new Error("Invalid Telegram message ID");
+    if (typeof d.text !== "string" || d.text.trim().length < 30 || d.text.length > 10000) throw new Error("Telegram post must be 30–10,000 characters");
+    if (d.date !== undefined && (typeof d.date !== "string" || !Number.isFinite(Date.parse(d.date)))) throw new Error("Invalid Telegram post date");
+    if (d.url !== undefined) {
+      if (typeof d.url !== "string" || d.url.length > 2048) throw new Error("Invalid Telegram post URL");
+      let url: URL;
+      try { url = new URL(d.url); } catch { throw new Error("Invalid Telegram post URL"); }
+      if (url.protocol !== "https:" || !/(^|\.)t\.me$/.test(url.hostname)) throw new Error("Telegram URL must use https://t.me");
+    }
+    return { ...d, channel_username: d.channel_username.trim(), text: d.text.trim() };
+  })
   .handler(async ({ context, data }) => {
     const { verifyIsAdmin, writeAuditLog } = await import("./auth-security.server");
     const adminId = context.userId;
@@ -933,7 +983,11 @@ export const getEvidenceSignedUrlFn = createServerFn({ method: "POST" })
  */
 export const recordConsentFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { kind: string; textVersion: string }) => d)
+  .validator((d: { kind: string; textVersion: string }) => {
+    if (!d || typeof d.kind !== "string" || !/^[a-z][a-z0-9_]{1,49}$/.test(d.kind)) throw new Error("Invalid consent type");
+    if (typeof d.textVersion !== "string" || !d.textVersion.trim() || d.textVersion.trim().length > 80) throw new Error("Invalid consent text version");
+    return { kind: d.kind, textVersion: d.textVersion.trim() };
+  })
   .handler(async ({ context, data }) => {
     const { logConsent, writeAuditLog } = await import("./auth-security.server");
     await logConsent(context.userId, data.kind, data.textVersion);
@@ -951,7 +1005,13 @@ export const recordConsentFn = createServerFn({ method: "POST" })
  */
 export const submitReportFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { targetType: "opportunity" | "user" | "other"; targetId: string; message: string }) => d)
+  .validator((d: { targetType: "opportunity" | "user" | "other"; targetId: string; message: string }) => {
+    if (!d || !["opportunity", "user", "other"].includes(d.targetType)) throw new Error("Invalid report target type");
+    if (typeof d.targetId !== "string" || !d.targetId.trim() || d.targetId.length > 120) throw new Error("Invalid report target");
+    if ((d.targetType === "opportunity" || d.targetType === "user") && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d.targetId)) throw new Error("Invalid report target reference");
+    if (typeof d.message !== "string" || d.message.trim().length < 5 || d.message.length > 2000) throw new Error("Report message must be 5–2,000 characters");
+    return { ...d, targetId: d.targetId.trim(), message: d.message.trim() };
+  })
   .handler(async ({ context, data }) => {
     const { error } = await (supabaseAdmin as any).from("reports").insert({
       user_id: context.userId,
