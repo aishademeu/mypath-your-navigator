@@ -536,6 +536,7 @@ export const respondToParentLinkFn = createServerFn({ method: "POST" })
 export const getPendingParentRequestsFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await enforceServerRateLimit(context.userId, "parent_requests_read", 60, 600);
     if ((await getAccountRole(context.userId)) !== "student") {
       return { requests: [], approvedParents: [] };
     }
@@ -624,6 +625,7 @@ export const getParentStudentOverviewFn = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ context, data }) => {
+    await enforceServerRateLimit(context.userId, "parent_overview", 30, 600);
     if ((await getAccountRole(context.userId)) !== "parent") {
       return { success: false, error: "Only parent accounts can view a student overview" };
     }
@@ -702,6 +704,7 @@ export const moderateOpportunityFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { verifyIsAdmin, writeAuditLog } = await import("./auth-security.server");
     const adminId = context.userId;
+    await enforceServerRateLimit(adminId, "admin_moderation", 60, 600);
 
     const isAdmin = await verifyIsAdmin(adminId);
     if (!isAdmin) {
@@ -770,6 +773,7 @@ export const adminVerifyPaymentFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { verifyIsAdmin, writeAuditLog } = await import("./auth-security.server");
     const adminId = context.userId;
+    await enforceServerRateLimit(adminId, "admin_payment_verify", 30, 600);
 
     const isAdmin = await verifyIsAdmin(adminId);
     if (!isAdmin) {
@@ -809,6 +813,7 @@ export const ingestTelegramPostFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { verifyIsAdmin, writeAuditLog } = await import("./auth-security.server");
     const adminId = context.userId;
+    await enforceServerRateLimit(adminId, "admin_telegram_ingest", 30, 3600);
 
     const isAdmin = await verifyIsAdmin(adminId);
     if (!isAdmin) {
@@ -831,6 +836,7 @@ export const ingestTelegramPostFn = createServerFn({ method: "POST" })
 export const triggerAutoExpirationFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await enforceServerRateLimit(context.userId, "admin_expiration", 5, 3600);
     const { verifyIsAdmin, writeAuditLog } = await import("./auth-security.server");
     if (!(await verifyIsAdmin(context.userId))) {
       throw new Error("Unauthorized: Admin access required");
@@ -851,6 +857,7 @@ export const triggerAutoExpirationFn = createServerFn({ method: "POST" })
 export const exportUserDataFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await enforceServerRateLimit(context.userId, "data_export", 3, 3600);
     const { exportUserData, writeAuditLog } = await import("./auth-security.server");
     const data = await exportUserData(context.userId);
     await writeAuditLog({
@@ -867,6 +874,7 @@ export const exportUserDataFn = createServerFn({ method: "POST" })
 export const requestAccountDeletionFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await enforceServerRateLimit(context.userId, "account_deletion_request", 1, 86400);
     const { requestAccountDeletion } = await import("./auth-security.server");
     return await requestAccountDeletion(context.userId);
   });
@@ -1006,6 +1014,7 @@ export const getEvidenceSignedUrlFn = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ context, data }) => {
+    await enforceServerRateLimit(context.userId, "evidence_download_url", 60, 600);
     const { generateSignedEvidenceUrl } = await import("./storage.server");
     return await generateSignedEvidenceUrl(context.userId, data.storagePath, data.expiresInSeconds);
   });
