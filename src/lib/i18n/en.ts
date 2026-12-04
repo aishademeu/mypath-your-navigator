@@ -784,7 +784,7 @@ export const en = {
       },
       {
         q: "What does Pro unlock?",
-        a: "Hand-picked opportunities each month, deadline reminders, portfolio guidance, and direct support.",
+        a: "The planned package includes a personal strategy, advanced opportunity matching, an application workspace, portfolio intelligence, specialist AI mentors, and progress analytics. Features will launch in stages; subscriptions are not available yet.",
       },
       {
         q: "Can I cancel anytime?",
