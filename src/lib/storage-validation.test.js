@@ -48,9 +48,9 @@ function makeJpeg() {
 
 function makeWebp() {
   return new Uint8Array([
-    0x52, 0x49, 0x46, 0x46, 22, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
-    0x56, 0x50, 0x38, 0x58, 10, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0x52, 0x49, 0x46, 0x46, 18, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+    0x56, 0x50, 0x38, 0x4c, 5, 0, 0, 0,
+    0x2f, 0, 0, 0, 0, 0,
   ]);
 }
 
@@ -122,8 +122,11 @@ test("rejects malformed WebP RIFF sizes and unsupported image chunks", () => {
   unsupported[12] = 0x4e;
   assert.equal(verifyFileContentMagicBytes(unsupported).valid, false);
 
-  const missingImageChunk = makeWebp();
-  missingImageChunk[12] = 0x4a;
+  const missingImageChunk = new Uint8Array([
+    0x52, 0x49, 0x46, 0x46, 22, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+    0x56, 0x50, 0x38, 0x58, 10, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  ]);
   assert.equal(verifyFileContentMagicBytes(missingImageChunk).valid, false);
 });
 
