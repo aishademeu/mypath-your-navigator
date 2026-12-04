@@ -76,6 +76,10 @@ test("rejects truncated or unsupported WebP chunks", () => {
   const unsupported = makeWebp();
   unsupported[12] = 0x4e;
   assert.equal(verifyFileContentMagicBytes(unsupported).valid, false);
+
+  const inconsistentRiffSize = makeWebp();
+  inconsistentRiffSize[4] = 12;
+  assert.equal(verifyFileContentMagicBytes(inconsistentRiffSize).valid, false);
 });
 
 test("rejects unrecognized signature", () => {
