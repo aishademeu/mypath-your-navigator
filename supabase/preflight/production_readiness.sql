@@ -16,7 +16,8 @@ WITH expected_migrations(version, description) AS (
     ('20261202153802', 'validate evidence quota RPC inputs'),
     ('20261204120109', 'atomic career hypothesis replacement'),
     ('20261204120323', 'strict career hypothesis payload validation'),
-    ('20261204120352', 'fix career hypothesis skills mapping')
+    ('20261204120352', 'fix career hypothesis skills mapping'),
+    ('20261204143000', 'distributed server rate limits')
 ),
 checks AS (
   SELECT
@@ -102,6 +103,24 @@ checks AS (
       ELSE 'PASS'
     END,
     'Career hypothesis replacement is atomic and restricted to service_role'
+
+  UNION ALL
+
+  SELECT
+    'distributed_server_rate_limits',
+    CASE
+      WHEN to_regclass('public.server_rate_limits') IS NULL
+        OR to_regprocedure('public.consume_server_rate_limit(text,integer,integer)') IS NULL THEN 'PENDING'
+      WHEN NOT has_function_privilege('service_role', 'public.consume_server_rate_limit(text,integer,integer)', 'EXECUTE') THEN 'FAIL'
+      WHEN has_function_privilege('authenticated', 'public.consume_server_rate_limit(text,integer,integer)', 'EXECUTE')
+        OR has_function_privilege('anon', 'public.consume_server_rate_limit(text,integer,integer)', 'EXECUTE') THEN 'FAIL'
+      WHEN (SELECT prosecdef FROM pg_proc WHERE oid = to_regprocedure('public.consume_server_rate_limit(text,integer,integer)')) THEN 'FAIL'
+      WHEN NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.server_rate_limits'::regclass) THEN 'FAIL'
+      WHEN has_table_privilege('authenticated', 'public.server_rate_limits', 'SELECT,INSERT,UPDATE,DELETE')
+        OR has_table_privilege('anon', 'public.server_rate_limits', 'SELECT,INSERT,UPDATE,DELETE') THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'Rate limits are atomic, database-backed, and inaccessible to browser roles'
 
   UNION ALL
 
