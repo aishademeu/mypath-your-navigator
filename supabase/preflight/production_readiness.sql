@@ -18,7 +18,9 @@ WITH expected_migrations(version, description) AS (
     ('20261204120323', 'strict career hypothesis payload validation'),
     ('20261204120352', 'fix career hypothesis skills mapping'),
     ('20261204122250', 'distributed server rate limits'),
-    ('20261204131328', 'idempotent evidence upload finalization')
+    ('20261204131328', 'idempotent evidence upload finalization'),
+    ('20261204135723', 'self-service parent and student account types'),
+    ('20261204135836', 'signup profile and consent initialization')
 ),
 checks AS (
   SELECT
@@ -236,12 +238,23 @@ checks AS (
       WHERE tgrelid = to_regclass('public.profiles')
         AND tgname = 'prevent_profile_admin_role_escalation'
         AND NOT tgisinternal
-        AND position(
-          'Account roles can only be changed by a trusted server operation'
-          IN pg_get_functiondef(tgfoid)
-        ) > 0
+        AND position('new.role = ''admin''' IN lower(pg_get_functiondef(tgfoid))) > 0
+        AND position('new.role is distinct from old.role' IN lower(pg_get_functiondef(tgfoid))) = 0
     ) THEN 'PASS' ELSE 'FAIL' END,
-    'Authenticated users cannot self-assign admin or change their account role'
+    'Users may choose student/parent account type; admin assignment remains server-only and parent data still requires an approved student link'
+
+  UNION ALL
+
+  SELECT
+    'signup_profile_and_consent_trigger',
+    CASE
+      WHEN to_regprocedure('public.handle_new_user()') IS NULL THEN 'FAIL'
+      WHEN position('insert into public.profiles' IN lower(pg_get_functiondef('public.handle_new_user()'::regprocedure))) = 0 THEN 'FAIL'
+      WHEN position('insert into public.consent_log' IN lower(pg_get_functiondef('public.handle_new_user()'::regprocedure))) = 0 THEN 'FAIL'
+      WHEN position('parental_consent' IN lower(pg_get_functiondef('public.handle_new_user()'::regprocedure))) = 0 THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'Signup trigger persists validated self-reported profile fields and a consent event even when email confirmation delays the first session'
 
   UNION ALL
 
