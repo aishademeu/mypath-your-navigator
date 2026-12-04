@@ -20,7 +20,8 @@ WITH expected_migrations(version, description) AS (
     ('20261204122250', 'distributed server rate limits'),
     ('20261204131328', 'idempotent evidence upload finalization'),
     ('20261204135723', 'self-service parent and student account types'),
-    ('20261204135836', 'signup profile and consent initialization')
+    ('20261204135836', 'signup profile and consent initialization'),
+    ('20261204140151', 'unique active parent/student links')
 ),
 checks AS (
   SELECT
@@ -216,6 +217,26 @@ checks AS (
       ELSE 'PASS'
     END,
     'Only own-link SELECT policy should remain for authenticated clients'
+
+  UNION ALL
+
+  SELECT
+    'parent_link_active_pair_uniqueness',
+    CASE
+      WHEN to_regclass('public.parent_student_links_unique_active_pair') IS NULL THEN 'FAIL'
+      WHEN NOT (
+        SELECT indexdef ILIKE '%UNIQUE INDEX%'
+          AND indexdef ILIKE '%parent_id, student_id%'
+          AND indexdef ILIKE '%status%'
+          AND indexdef ILIKE '%pending%'
+          AND indexdef ILIKE '%approved%'
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND indexname = 'parent_student_links_unique_active_pair'
+      ) THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'A parent/student pair can have only one pending or approved link; rejected rows and student invite placeholders are excluded'
 
   UNION ALL
 
