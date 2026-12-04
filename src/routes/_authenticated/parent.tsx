@@ -49,7 +49,12 @@ function ParentPortalPage() {
   const activeLinkApproved = approvedLinks.some((link: any) => link.student_id === activeStudentId);
 
   // The link list is refreshed periodically; hide cached overview data as soon as consent is revoked.
-  const { data: parentOverview } = useQuery({
+  const {
+    data: parentOverview,
+    isLoading: overviewLoading,
+    isError: overviewError,
+    refetch: refetchOverview,
+  } = useQuery({
     queryKey: ["parent-student-overview", activeStudentId],
     enabled: !!activeStudentId && activeLinkApproved && profile?.role === "parent",
     queryFn: async () => {
@@ -118,6 +123,23 @@ function ParentPortalPage() {
         {/* Linked Student High-Level Overview */}
         {approvedLinks.length > 0 && activeStudentId && (
           <div className="mt-8 space-y-6">
+            {overviewLoading && (
+              <p role="status" className="rounded-xl border border-navy/10 bg-white px-4 py-3 text-sm text-navy/65">
+                {dict.parent.overviewLoading}
+              </p>
+            )}
+            {overviewError && (
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                <span>{dict.parent.overviewLoadError}</span>
+                <button
+                  type="button"
+                  onClick={() => void refetchOverview()}
+                  className="min-h-[40px] rounded-lg border border-current/20 px-3 py-1.5 font-semibold hover:bg-white/60"
+                >
+                  {dict.parent.overviewRetry}
+                </button>
+              </div>
+            )}
             {/* Multi-student selector if parent has >1 linked students */}
             {approvedLinks.length > 1 && (
               <div className="flex gap-2">
@@ -186,11 +208,11 @@ function ParentPortalPage() {
                       </div>
                     ))}
                   </div>
-                ) : (
+                ) : !overviewLoading && !overviewError ? (
                   <p className="mt-4 text-sm text-ivory/70">
                     {dict.parent.interviewPending}
                   </p>
-                )}
+                ) : null}
               </div>
             </div>
 
@@ -209,9 +231,9 @@ function ParentPortalPage() {
                     {dict.parent.expectedOutcome}: {studentAction.expected_outcome}
                   </div>
                 </div>
-              ) : (
+              ) : !overviewLoading && !overviewError ? (
                 <p className="mt-2 text-xs text-navy/60">{dict.parent.noAction}</p>
-              )}
+              ) : null}
             </div>
 
             {/* Portfolio Highlights */}
@@ -233,7 +255,7 @@ function ParentPortalPage() {
                     )}
                   </div>
                 ))}
-                {(studentPortfolio || []).length === 0 && (
+                {(studentPortfolio || []).length === 0 && !overviewLoading && !overviewError && (
                   <div className="text-xs text-navy/50 italic col-span-full">
                     {dict.parent.noEvidence}
                   </div>
