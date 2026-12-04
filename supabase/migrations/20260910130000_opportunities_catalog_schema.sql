@@ -33,5 +33,4 @@ ALTER TABLE public.opportunities
 -- The seed uses ON CONFLICT (slug); a unique index also permits legacy rows
 -- without a slug while preventing duplicate catalog identifiers.
 CREATE UNIQUE INDEX IF NOT EXISTS opportunities_slug_unique
-  ON public.opportunities (slug)
-  WHERE slug IS NOT NULL;
+  ON public.opportunities (slug);
