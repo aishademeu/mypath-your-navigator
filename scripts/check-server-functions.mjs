@@ -24,6 +24,17 @@ for (let i = 0; i < declarations.length; i += 1) {
   }
 }
 
+
+const mentorStart = source.indexOf("export const mentorChatFn");
+const mentorEnd = source.indexOf("export const polishPortfolioFn", mentorStart);
+const mentorChunk = mentorStart >= 0
+  ? source.slice(mentorStart, mentorEnd >= 0 ? mentorEnd : source.length)
+  : "";
+
+if (!mentorChunk.includes('.from("my_path_actions")') || !mentorChunk.includes("nextAction: nextActionRes.data")) {
+  failures.push("mentorChatFn: missing saved MyPath next-action context");
+}
+
 if (failures.length > 0) {
   console.error("Server function security contract failed:");
   for (const failure of failures) console.error(`- ${failure}`);
