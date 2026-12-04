@@ -3,9 +3,223 @@ export const USER_STORAGE_QUOTA_BYTES = 100 * 1024 * 1024;
 
 /** @typedef {"application/pdf" | "image/png" | "image/jpeg" | "image/webp"} AllowedMimeType */
 
+function readUint32BE(bytes, offset) {
+  return (
+    bytes[offset] * 0x1000000 +
+    (bytes[offset + 1] << 16) +
+    (bytes[offset + 2] << 8) +
+    bytes[offset + 3]
+  );
+}
+
+function readUint32LE(bytes, offset) {
+  return (
+    bytes[offset] +
+    (bytes[offset + 1] << 8) +
+    (bytes[offset + 2] << 16) +
+    bytes[offset + 3] * 0x1000000
+  );
+}
+
+function crc32(bytes, start, end) {
+  let crc = 0xffffffff;
+  for (let i = start; i < end; i += 1) {
+    crc ^= bytes[i];
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function matchesAscii(bytes, offset, value) {
+  for (let i = 0; i < value.length; i += 1) {
+    if (bytes[offset + i] !== value.charCodeAt(i)) return false;
+  }
+  return true;
+}
+
+function verifyPdf(bytes) {
+  if (
+    !matchesAscii(bytes, 0, "%PDF-") ||
+    (bytes[5] !== 0x31 && bytes[5] !== 0x32) ||
+    bytes[6] !== 0x2e ||
+    bytes[7] < 0x30 ||
+    bytes[7] > 0x39
+  ) return false;
+
+  const tailStart = Math.max(0, bytes.length - 1024);
+  const tail = new TextDecoder("latin1").decode(bytes.subarray(tailStart));
+  const eofIndex = tail.lastIndexOf("%%EOF");
+  const xrefIndex = tail.lastIndexOf("startxref");
+  return eofIndex >= 0 && xrefIndex >= 0 && xrefIndex < eofIndex;
+}
+
+function verifyPng(bytes) {
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length < 45 || !signature.every((value, index) => bytes[index] === value)) {
+    return false;
+  }
+
+  let offset = 8;
+  let chunkIndex = 0;
+  let hasImageData = false;
+  let hasEnd = false;
+
+  while (offset + 12 <= bytes.length) {
+    const length = readUint32BE(bytes, offset);
+    const chunkEnd = offset + 12 + length;
+    if (chunkEnd > bytes.length) return false;
+
+    const typeOffset = offset + 4;
+    const dataOffset = offset + 8;
+    const crcOffset = dataOffset + length;
+    const type = String.fromCharCode(
+      bytes[typeOffset], bytes[typeOffset + 1], bytes[typeOffset + 2], bytes[typeOffset + 3],
+    );
+
+    if (readUint32BE(bytes, crcOffset) !== crc32(bytes, typeOffset, crcOffset)) {
+      return false;
+    }
+
+    if (chunkIndex === 0) {
+      if (type !== "IHDR" || length !== 13) return false;
+      if (readUint32BE(bytes, dataOffset) === 0 || readUint32BE(bytes, dataOffset + 4) === 0) {
+        return false;
+      }
+    } else if (type === "IHDR") {
+      return false;
+    }
+
+    if (type === "IDAT") hasImageData = true;
+    if (type === "IEND") {
+      if (length !== 0 || !hasImageData || chunkEnd !== bytes.length) return false;
+      hasEnd = true;
+      break;
+    }
+
+    offset = chunkEnd;
+    chunkIndex += 1;
+  }
+
+  return hasImageData && hasEnd;
+}
+
+function isJpegStartOfFrame(marker) {
+  return (
+    marker >= 0xc0 && marker <= 0xcf &&
+    ![0xc4, 0xc8, 0xcc].includes(marker)
+  );
+}
+
+function verifyJpeg(bytes) {
+  if (bytes.length < 14 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return false;
+
+  let offset = 2;
+  let hasFrame = false;
+  let hasScan = false;
+
+  while (offset < bytes.length) {
+    if (bytes[offset] !== 0xff) return false;
+    while (offset < bytes.length && bytes[offset] === 0xff) offset += 1;
+    if (offset >= bytes.length) return false;
+
+    const marker = bytes[offset];
+    offset += 1;
+
+    if (marker === 0xd9) {
+      return hasFrame && hasScan && offset === bytes.length;
+    }
+    if (marker === 0x00 || marker === 0xd8) return false;
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+
+    if (offset + 2 > bytes.length) return false;
+    const segmentLength = (bytes[offset] << 8) | bytes[offset + 1];
+    if (segmentLength < 2 || offset + segmentLength > bytes.length) return false;
+
+    if (isJpegStartOfFrame(marker)) {
+      if (segmentLength < 8) return false;
+      const height = (bytes[offset + 3] << 8) | bytes[offset + 4];
+      const width = (bytes[offset + 5] << 8) | bytes[offset + 6];
+      const components = bytes[offset + 7];
+      if (width === 0 || height === 0 || components === 0) return false;
+      hasFrame = true;
+    }
+
+    if (marker !== 0xda) {
+      offset += segmentLength;
+      continue;
+    }
+
+    if (segmentLength < 6) return false;
+    hasScan = true;
+    offset += segmentLength;
+
+    // In entropy-coded data, FF00 is a stuffed byte and FFD0–FFD7 are restart
+    // markers. Any other marker starts the next JPEG segment or ends the file.
+    let foundMarker = false;
+    while (offset < bytes.length) {
+      if (bytes[offset] !== 0xff) {
+        offset += 1;
+        continue;
+      }
+      let markerOffset = offset;
+      while (offset < bytes.length && bytes[offset] === 0xff) offset += 1;
+      if (offset >= bytes.length) return false;
+      const scanMarker = bytes[offset];
+      if (scanMarker === 0x00 || (scanMarker >= 0xd0 && scanMarker <= 0xd7)) {
+        offset += 1;
+        continue;
+      }
+      offset = markerOffset;
+      foundMarker = true;
+      break;
+    }
+    if (!foundMarker) return false;
+  }
+
+  return false;
+}
+
+function verifyWebp(bytes) {
+  if (
+    bytes.length < 30 ||
+    !matchesAscii(bytes, 0, "RIFF") ||
+    !matchesAscii(bytes, 8, "WEBP") ||
+    readUint32LE(bytes, 4) + 8 !== bytes.length
+  ) return false;
+
+  let offset = 12;
+  let hasImageChunk = false;
+
+  while (offset + 8 <= bytes.length) {
+    const chunkSize = readUint32LE(bytes, offset + 4);
+    const dataStart = offset + 8;
+    const dataEnd = dataStart + chunkSize;
+    const paddedEnd = dataEnd + (chunkSize & 1);
+    if (paddedEnd > bytes.length) return false;
+
+    if (matchesAscii(bytes, offset, "VP8 ")) {
+      if (chunkSize < 10) return false;
+      hasImageChunk = true;
+    } else if (matchesAscii(bytes, offset, "VP8L")) {
+      if (chunkSize < 5 || bytes[dataStart] !== 0x2f) return false;
+      hasImageChunk = true;
+    } else if (matchesAscii(bytes, offset, "VP8X")) {
+      if (chunkSize !== 10) return false;
+      hasImageChunk = true;
+    }
+
+    offset = paddedEnd;
+  }
+
+  return hasImageChunk && offset === bytes.length;
+}
+
 /**
- * Checks format-specific headers and basic container bounds. This is not a
- * full document decoder or malware scan; it prevents trivial spoofed headers.
+ * Performs format-specific container checks, including PNG chunk CRCs,
+ * JPEG marker/segment framing, WebP RIFF chunk bounds, and PDF EOF markers.
+ * This is not a full image/PDF decoder and is not malware scanning.
  * @param {Uint8Array} buffer
  * @returns {{valid: boolean, detectedMime?: AllowedMimeType, error?: string}}
  */
@@ -17,49 +231,10 @@ export function verifyFileContentMagicBytes(buffer) {
   /** @type {AllowedMimeType | undefined} */
   let detectedMime;
 
-  // PDF header: %PDF- followed by a supported major/minor version.
-  if (
-    buffer[0] === 0x25 && buffer[1] === 0x50 && buffer[2] === 0x44 &&
-    buffer[3] === 0x46 && buffer[4] === 0x2d &&
-    (buffer[5] === 0x31 || buffer[5] === 0x32) &&
-    buffer[6] === 0x2e && buffer[7] >= 0x30 && buffer[7] <= 0x39
-  ) {
-    detectedMime = "application/pdf";
-  // PNG: signature plus a complete IHDR header with non-zero dimensions.
-  } else if (
-    buffer.length >= 33 &&
-    buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e &&
-    buffer[3] === 0x47 && buffer[4] === 0x0d && buffer[5] === 0x0a &&
-    buffer[6] === 0x1a && buffer[7] === 0x0a &&
-    buffer[8] === 0 && buffer[9] === 0 && buffer[10] === 0 && buffer[11] === 13 &&
-    buffer[12] === 0x49 && buffer[13] === 0x48 && buffer[14] === 0x44 && buffer[15] === 0x52 &&
-    (buffer[16] !== 0 || buffer[17] !== 0 || buffer[18] !== 0 || buffer[19] !== 0) &&
-    (buffer[20] !== 0 || buffer[21] !== 0 || buffer[22] !== 0 || buffer[23] !== 0)
-  ) {
-    detectedMime = "image/png";
-  // JPEG: SOI followed by a marker segment whose declared length fits the file.
-  } else if (
-    buffer[0] === 0xff && buffer[1] === 0xd8 &&
-    buffer[2] === 0xff && buffer[3] !== 0x00 && buffer[3] !== 0xff &&
-    buffer[3] !== 0xd8 && buffer[3] !== 0xd9 &&
-    ((buffer[4] << 8) | buffer[5]) >= 2 &&
-    ((buffer[4] << 8) | buffer[5]) <= buffer.length - 4
-  ) {
-    detectedMime = "image/jpeg";
-  // WebP: RIFF size and first image chunk must fit within the supplied bytes.
-  } else if (
-    buffer[0] === 0x52 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x46 &&
-    buffer[8] === 0x57 && buffer[9] === 0x45 && buffer[10] === 0x42 && buffer[11] === 0x50 &&
-    ((buffer[4] | (buffer[5] << 8) | (buffer[6] << 16) | (buffer[7] << 24)) >>> 0) + 8 <= buffer.length &&
-    buffer.length >= 20 &&
-    (
-      (buffer[12] === 0x56 && buffer[13] === 0x50 && buffer[14] === 0x38 && (buffer[15] === 0x20 || buffer[15] === 0x4c || buffer[15] === 0x58))
-    ) &&
-    ((buffer[16] | (buffer[17] << 8) | (buffer[18] << 16) | (buffer[19] << 24)) >>> 0) <= buffer.length - 20 &&
-    ((buffer[4] | (buffer[5] << 8) | (buffer[6] << 16) | (buffer[7] << 24)) >>> 0) >= 12 + ((buffer[16] | (buffer[17] << 8) | (buffer[18] << 16) | (buffer[19] << 24)) >>> 0)
-  ) {
-    detectedMime = "image/webp";
-  }
+  if (verifyPdf(buffer)) detectedMime = "application/pdf";
+  else if (verifyPng(buffer)) detectedMime = "image/png";
+  else if (verifyJpeg(buffer)) detectedMime = "image/jpeg";
+  else if (verifyWebp(buffer)) detectedMime = "image/webp";
 
   if (!detectedMime) {
     return {
@@ -98,7 +273,6 @@ export function validateFileSignatureAndSize(buffer, declaredMimeType) {
   }
   return { valid: true, mimeType: magicCheck.detectedMime };
 }
-
 
 /**
  * Ensures the server-generated object suffix agrees with the detected MIME
