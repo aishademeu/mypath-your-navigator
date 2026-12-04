@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { useI18n } from "@/lib/i18n";
 import { submitReportFn } from "@/lib/server-functions";
 
-export const Route = createFileRoute("/support" as any)({ component: SupportPage });
+export const Route = createFileRoute("/support")({ component: SupportPage });
 
 function SupportPage() {
   const { lang } = useI18n();
