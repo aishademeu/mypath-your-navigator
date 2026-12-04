@@ -206,8 +206,8 @@ function verifyWebp(bytes) {
       if (chunkSize < 5 || bytes[dataStart] !== 0x2f) return false;
       hasImageChunk = true;
     } else if (matchesAscii(bytes, offset, "VP8X")) {
+      // VP8X is only an extended container header, not image data itself.
       if (chunkSize !== 10) return false;
-      hasImageChunk = true;
     }
 
     offset = paddedEnd;
