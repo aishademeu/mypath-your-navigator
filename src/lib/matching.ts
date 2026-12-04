@@ -1,4 +1,5 @@
 import type { Opportunity } from "./opportunities";
+import { countryMatches } from "./country-normalization";
 
 export type ProfileContext = {
   age?: number | null;
@@ -55,8 +56,6 @@ function gradeOk(opp: Opportunity, grade?: number | null): boolean {
   if (opp.maxGrade != null && grade > opp.maxGrade) return false;
   return true;
 }
-
-import { countryMatches } from "./country-normalization";
 
 function countryOk(opp: Opportunity, country?: string | null): boolean {
   return countryMatches(country, opp.countries);
