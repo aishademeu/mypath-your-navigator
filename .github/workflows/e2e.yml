@@ -49,10 +49,17 @@ jobs:
             --override-name auth.anon_key=SUPABASE_PUBLISHABLE_KEY \
             --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY \
             > /tmp/mypath-supabase-e2e.env
-          cat /tmp/mypath-supabase-e2e.env >> "$GITHUB_ENV"
+          # Supabase CLI emits shell-quoted values. Source them for parsing, then
+          # write plain KEY=value records: GitHub's GITHUB_ENV parser does not
+          # strip shell quotes and would otherwise pass literal quotes to SDKs.
           source /tmp/mypath-supabase-e2e.env
-          echo "VITE_SUPABASE_URL=$SUPABASE_URL" >> "$GITHUB_ENV"
-          echo "VITE_SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          {
+            printf 'SUPABASE_URL=%s\\n' "$SUPABASE_URL"
+            printf 'SUPABASE_PUBLISHABLE_KEY=%s\\n' "$SUPABASE_PUBLISHABLE_KEY"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\\n' "$SUPABASE_SERVICE_ROLE_KEY"
+            printf 'VITE_SUPABASE_URL=%s\\n' "$SUPABASE_URL"
+            printf 'VITE_SUPABASE_PUBLISHABLE_KEY=%s\\n' "$SUPABASE_PUBLISHABLE_KEY"
+          } >> "$GITHUB_ENV"
       - name: Create disposable student and parent accounts
         run: node scripts/e2e/setup-test-users.mjs
         env:
