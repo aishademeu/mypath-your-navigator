@@ -10,3 +10,4 @@ export function validateFileSignatureAndSize(
   buffer: Uint8Array,
   declaredMimeType?: string,
 ): { valid: boolean; error?: string; mimeType?: AllowedMimeType };
+export function isFileExtensionMatchingMimeType(storagePath: string, mimeType: string): boolean;
