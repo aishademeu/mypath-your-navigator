@@ -2,6 +2,27 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
+async function enforceServerRateLimit(
+  userId: string,
+  action: string,
+  maxAttempts: number,
+  windowSeconds: number,
+): Promise<void> {
+  const { data, error } = await (supabaseAdmin as any).rpc("consume_server_rate_limit", {
+    p_key: `${action}:${userId}`,
+    p_max_attempts: maxAttempts,
+    p_window_seconds: windowSeconds,
+  });
+  if (error || !data || typeof data.allowed !== "boolean") {
+    console.error("[RateLimit] Database enforcement unavailable", error?.message);
+    throw new Error("Request protection is temporarily unavailable. Please try again later.");
+  }
+  if (!data.allowed) {
+    const wait = Number.isInteger(data.retry_after_seconds) ? data.retry_after_seconds : windowSeconds;
+    throw new Error(`Too many requests. Please try again in ${wait} seconds.`);
+  }
+}
+
 async function getAccountRole(userId: string): Promise<string | null> {
   const { data, error } = await (supabaseAdmin as any)
     .from("profiles")
@@ -56,6 +77,7 @@ export const discoveryTurnFn = createServerFn({ method: "POST" })
   })
   .handler(async ({ context, data }) => {
     const userId = context.userId;
+    await enforceServerRateLimit(userId, "discovery", 5, 600);
 
     // Fetch user profile and onboarding data
     const [profileRes, onboardingRes] = await Promise.all([
@@ -113,6 +135,7 @@ export const getMyPathActionFn = createServerFn({ method: "POST" })
   })
   .handler(async ({ context, data }) => {
     const userId = context.userId;
+    await enforceServerRateLimit(userId, "next_action", 30, 600);
 
     const [profileRes, onboardingRes, hypothesesRes, portfolioRes, savedRes, actionsRes] =
       await Promise.all([
@@ -256,6 +279,7 @@ export const mentorChatFn = createServerFn({ method: "POST" })
   })
   .handler(async ({ context, data }) => {
     const userId = context.userId;
+    await enforceServerRateLimit(userId, "mentor_chat", 20, 600);
 
     // Persist the user's message before generating a response.
     const { error: userMessageError } = await (supabaseAdmin as any).from("chat_messages").insert({
@@ -363,7 +387,8 @@ export const polishPortfolioFn = createServerFn({ method: "POST" })
     }
     return { ...d, title: d.title.trim(), rawDescription: d.rawDescription.trim() };
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ context, data }) => {
+    await enforceServerRateLimit(context.userId, "portfolio_polish", 15, 600);
     return await polishPortfolioItem({
       title: data.title,
       section: data.section,
@@ -385,6 +410,7 @@ export const linkStudentFn = createServerFn({ method: "POST" })
   })
   .handler(async ({ context, data }) => {
     const parentId = context.userId;
+    await enforceServerRateLimit(parentId, "parent_link", 5, 900);
 
     if ((await getAccountRole(parentId)) !== "parent") {
       return { success: false, error: "Only parent accounts can claim student invite codes" };
@@ -445,6 +471,7 @@ export const generateParentInviteFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const studentId = context.userId;
+    await enforceServerRateLimit(studentId, "parent_invite", 5, 3600);
     if ((await getAccountRole(studentId)) !== "student") {
       throw new Error("Only student accounts can generate parent invite codes");
     }
@@ -477,6 +504,7 @@ export const respondToParentLinkFn = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ context, data }) => {
+    await enforceServerRateLimit(context.userId, "parent_link_decision", 10, 3600);
     if (data.decision !== "approved" && data.decision !== "rejected") {
       return { success: false, error: "Invalid parent access decision" };
     }
@@ -565,6 +593,7 @@ export const revokeParentLinkFn = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ context, data }) => {
+    await enforceServerRateLimit(context.userId, "parent_link_revoke", 10, 3600);
     if ((await getAccountRole(context.userId)) !== "student") {
       return { success: false, error: "Only the linked student can revoke parent access" };
     }
@@ -717,6 +746,7 @@ export const submitPaymentFn = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ context, data }) => {
+    await enforceServerRateLimit(context.userId, "manual_payment", 3, 86400);
     const res = await submitManualPayment(context.userId, data.note, data.receiptUrl);
     if (res.success) {
       const { writeAuditLog } = await import("./auth-security.server");
@@ -858,6 +888,7 @@ export const createEvidenceUploadUrlFn = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ context, data }) => {
+    await enforceServerRateLimit(context.userId, "evidence_upload_start", 20, 3600);
     const { getUserEvidenceStorageUsage } = await import("./storage.server");
     const { data: item, error: itemError } = await (supabaseAdmin as any)
       .from("portfolio_items")
@@ -902,6 +933,7 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
     return { ...d, title: d.title.trim() };
   })
   .handler(async ({ context, data }) => {
+    await enforceServerRateLimit(context.userId, "evidence_upload_complete", 20, 3600);
     const { validateFileUpload, generateSignedEvidenceUrl } = await import("./storage.server");
     const segments = data.storagePath.split("/");
     const filenamePattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(pdf|png|jpg|webp)$/i;
@@ -989,6 +1021,7 @@ export const recordConsentFn = createServerFn({ method: "POST" })
     return { kind: d.kind, textVersion: d.textVersion.trim() };
   })
   .handler(async ({ context, data }) => {
+    await enforceServerRateLimit(context.userId, "consent_record", 10, 3600);
     const { logConsent, writeAuditLog } = await import("./auth-security.server");
     await logConsent(context.userId, data.kind, data.textVersion);
     await writeAuditLog({
@@ -1013,6 +1046,7 @@ export const submitReportFn = createServerFn({ method: "POST" })
     return { ...d, targetId: d.targetId.trim(), message: d.message.trim() };
   })
   .handler(async ({ context, data }) => {
+    await enforceServerRateLimit(context.userId, "community_report", 5, 3600);
     const { error } = await (supabaseAdmin as any).from("reports").insert({
       user_id: context.userId,
       target_type: data.targetType,
