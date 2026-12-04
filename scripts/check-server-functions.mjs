@@ -42,9 +42,31 @@ const portfolioPolishChunk = portfolioPolishStart >= 0
   ? source.slice(portfolioPolishStart, portfolioPolishEnd >= 0 ? portfolioPolishEnd : source.length)
   : "";
 
-if (!portfolioPolishChunk.includes("getUserSubscriptionState(context.userId)") ||
-    !portfolioPolishChunk.includes('subscription.state !== "PRO_ACTIVE"')) {
-  failures.push("polishPortfolioFn: missing server-authoritative active Pro entitlement check");
+if (!portfolioPolishChunk.includes('requireProFeature(context.userId, "portfolio_ai_polish")') ||
+    !source.includes('import { requireProFeature } from "./pro-entitlements.server"')) {
+  failures.push("polishPortfolioFn: missing central server-authoritative Pro entitlement check");
+}
+
+const entitlementSource = readFileSync("src/lib/pro-entitlements.server.js", "utf8");
+const requiredProFeatures = [
+  "advanced_opportunity_intelligence",
+  "application_workspace_advanced",
+  "portfolio_intelligence",
+  "portfolio_ai_polish",
+  "ai_mentor_specialist_modes",
+  "personal_strategy_studio",
+  "readiness_analytics",
+  "parent_school_collaboration",
+  "calendar_and_deadline_automation",
+  "enhanced_exports",
+];
+for (const feature of requiredProFeatures) {
+  if (!entitlementSource.includes(`"${feature}"`)) {
+    failures.push(`Pro entitlement registry: missing feature key ${feature}`);
+  }
+}
+if (!entitlementSource.includes('subscription.state === "PRO_ACTIVE"')) {
+  failures.push("Pro entitlement registry: access must require PRO_ACTIVE");
 }
 
 const parentOverviewStart = source.indexOf("export const getParentStudentOverviewFn");
