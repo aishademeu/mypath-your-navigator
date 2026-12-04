@@ -107,6 +107,63 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await expect(page.getByText("Planning", { exact: true }).first()).toBeVisible();
   });
 
+  test("Pro Growth Studio creates strategy, audits portfolio, checks eligibility, and saves readiness", async ({ page }) => {
+    await signIn(page, QA_PERSONAS.student.email, process.env.E2E_STUDENT_PASSWORD);
+    await page.goto("/growth-studio");
+
+    await page.getByRole("button", { name: /generate \/ refresh plan/i }).click();
+    await expect(page.getByText("90-day growth strategy", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Week 1:/)).toBeVisible();
+
+    await page.getByRole("button", { name: /run portfolio audit/i }).click();
+    await expect(page.getByText(/portfolio audit reviews/i)).toBeVisible();
+
+    await page.locator("select").first().selectOption({ label: /ISSAI High School AI Research Fellowship/i });
+    await page.getByRole("button", { name: /check eligibility/i }).click();
+    await expect(page.getByText("not eligible", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: /save progress snapshot/i }).click();
+    await expect(page.getByText(/100|[0-9]+\/100/).first()).toBeVisible();
+  });
+
+  test("school sharing requires student consent and can be revoked", async ({ browser }) => {
+    const studentContext = await browser.newContext();
+    const educatorContext = await browser.newContext();
+    const studentPage = await studentContext.newPage();
+    const educatorPage = await educatorContext.newPage();
+    try {
+      await signIn(educatorPage, QA_PERSONAS.parent.email, process.env.E2E_PARENT_PASSWORD);
+      await educatorPage.goto("/school");
+      await educatorPage.locator("select").selectOption({ label: "E2E Test School Workspace" });
+      await educatorPage.getByRole("button", { name: /create student invite/i }).click();
+      const invite = educatorPage.getByText(/^MP-SCHOOL-[A-HJ-NP-Z2-9]{32}$/);
+      await expect(invite).toBeVisible();
+      const code = await invite.innerText();
+
+      await signIn(studentPage, QA_PERSONAS.student.email, process.env.E2E_STUDENT_PASSWORD);
+      await studentPage.goto("/school");
+      await studentPage.locator('input[placeholder="MP-SCHOOL-…"]').fill(code);
+      await studentPage.getByRole("button", { name: /review permissions and share/i }).click();
+      await expect(studentPage.getByRole("status")).toContainText(/permission saved|разрешение сохранено|рұқсат сақталды/i);
+
+      await educatorPage.reload();
+      await educatorPage.goto("/school");
+      await educatorPage.locator("select").selectOption({ label: "E2E Test School Workspace" });
+      await expect(educatorPage.getByText(/Student #1/i)).toBeVisible();
+
+      await studentPage.reload();
+      await studentPage.getByRole("button", { name: /revoke access/i }).click();
+      await expect(studentPage.getByRole("status")).toContainText(/access revoked|доступ отозван|қолжетімділік қайтарылды/i);
+      await educatorPage.reload();
+      await educatorPage.goto("/school");
+      await educatorPage.locator("select").selectOption({ label: "E2E Test School Workspace" });
+      await expect(educatorPage.getByText(/Student #1/i)).toHaveCount(0);
+    } finally {
+      await studentContext.close();
+      await educatorContext.close();
+    }
+  });
+
   test("student consent grants parent overview and revocation removes it", async ({ browser }) => {
     const studentContext = await browser.newContext();
     const parentContext = await browser.newContext();
