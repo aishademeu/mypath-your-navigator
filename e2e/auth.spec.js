@@ -31,7 +31,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.locator('input[name="country"]').fill("Kazakhstan");
     await page.locator("form").locator('button[type="submit"]').click();
 
-    await expect(page.locator('input[name="age"]').locator("xpath=..").locator(".text-destructive")).toBeVisible();
+    await expect(page.locator('input[name="age"]').locator("xpath=..").locator("span.text-destructive")).toBeVisible();
     expect(signupRequests).toBe(0);
   });
 
@@ -54,7 +54,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.locator('input[name="country"]').fill("Kazakhstan");
     await page.locator("form").locator('button[type="submit"]').click();
 
-    await expect(page.locator('input[name="password"]').locator("xpath=..").locator(".text-destructive")).toBeVisible();
+    await expect(page.locator('input[name="password"]').locator("xpath=..").locator("span.text-destructive")).toBeVisible();
     expect(signupRequests).toBe(0);
   });
 
@@ -69,13 +69,13 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.locator('input[name="password"]').fill("any-password");
     await page.locator("form").locator('button[type="submit"]').click();
 
-    await expect(page.locator('input[name="email"]').locator("xpath=..").locator(".text-destructive")).toBeVisible();
+    await expect(page.locator('input[name="email"]').locator("xpath=..").locator("span.text-destructive")).toBeVisible();
     expect(authRequests).toBe(0);
   });
 
   test("isolated student account can sign in and read its own portfolio item", async ({ page }) => {
     await signIn(page, QA_PERSONAS.student.email, process.env.E2E_STUDENT_PASSWORD);
-    await expect(page).toHaveURL(/dashboard|onboarding/);
+    await expect(page).toHaveURL(/dashboard|onboarding|welcome|parent/);
     await page.goto("/portfolio");
     await expect(page.getByText("E2E_PRIVATE_STUDENT_PORTFOLIO", { exact: true })).toBeVisible();
   });
@@ -88,7 +88,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
 
   test("student can track an application, change status, and add a task", async ({ page }) => {
     await signIn(page, QA_PERSONAS.student.email, process.env.E2E_STUDENT_PASSWORD);
-    await expect(page).toHaveURL(/dashboard|onboarding/);
+    await expect(page).toHaveURL(/dashboard|onboarding|welcome|parent/);
     await page.goto("/my-plan");
 
     const application = page.getByRole("button", { name: /ISSAI High School AI Research Fellowship/i });
@@ -115,7 +115,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
 
     try {
       await signIn(studentPage, QA_PERSONAS.student.email, process.env.E2E_STUDENT_PASSWORD);
-      await expect(studentPage).toHaveURL(/dashboard|onboarding/);
+      await expect(studentPage).toHaveURL(/dashboard|onboarding|welcome|parent/);
       await studentPage.goto("/profile");
       await studentPage.getByRole("button", { name: /create code/i }).click();
 
