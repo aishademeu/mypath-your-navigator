@@ -11,7 +11,7 @@ import {
   claimSchoolStudentInviteFn, getMySchoolSharesFn, revokeSchoolShareFn,
 } from "@/lib/growth-functions";
 
-export const Route = createFileRoute("/_authenticated/school")({
+export const Route = createFileRoute("/_authenticated/school" as any)({
   component: SchoolPage,
   head: () => ({ meta: [{ title: "MyPath — School Collaboration" }] }),
 });
