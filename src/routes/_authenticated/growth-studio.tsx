@@ -12,7 +12,7 @@ import {
   saveReadinessSnapshotFn, getReadinessHistoryFn, getAIProviderStatusFn,
 } from "@/lib/growth-functions";
 
-export const Route = createFileRoute("/_authenticated/growth-studio")({
+export const Route = createFileRoute("/_authenticated/growth-studio" as any)({
   component: GrowthStudioPage,
   head: () => ({ meta: [{ title: "MyPath — Growth Studio" }] }),
 });
