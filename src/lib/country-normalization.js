@@ -28,6 +28,7 @@ const COUNTRY_CODE_BY_ALIAS = {
   ua: "UA", ukraine: "UA",
   ug: "UG", uganda: "UG",
   us: "US", "united states": "US", "united states of america": "US",
+  uz: "UZ", uzbekistan: "UZ",
 };
 
 /**
