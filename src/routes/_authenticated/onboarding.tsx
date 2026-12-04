@@ -2,56 +2,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Logo } from "@/components/Logo";
 import { useSession, useSaveOnboarding } from "@/lib/supabase-hooks";
+import { useI18n, LANGS, type Lang } from "@/lib/i18n";
+import { INTERESTS, OPPORTUNITY_TYPES, GOALS } from "@/lib/onboarding-options";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({ component: Onboarding });
-
-const INTERESTS = [
-  "Technology",
-  "Science",
-  "Mathematics",
-  "Engineering",
-  "Business",
-  "Entrepreneurship",
-  "Arts",
-  "Design",
-  "Music",
-  "Writing",
-  "Film & Media",
-  "Sports",
-  "Social Impact",
-  "Leadership",
-  "Law",
-  "Psychology",
-  "Healthcare",
-  "Environment",
-  "Education",
-  "History",
-  "Philosophy",
-  "Languages",
-];
-
-const OPPORTUNITY_TYPES = [
-  "Scholarships",
-  "Competitions",
-  "Research",
-  "Internships",
-  "Summer Programs",
-  "Volunteering",
-  "Hackathons",
-  "Leadership Programs",
-  "Courses",
-];
-
-const GOALS = [
-  "Build projects",
-  "Find competitions",
-  "Prepare for universities",
-  "Develop skills",
-  "Get scholarships",
-  "Do research",
-  "Start something of my own",
-  "Build my portfolio",
-];
 
 const STEPS = [
   {
@@ -78,6 +32,7 @@ const STEPS = [
 ];
 
 function Onboarding() {
+  const { dict, lang, setLang } = useI18n();
   const navigate = useNavigate();
   const { user } = useSession();
   const save = useSaveOnboarding(user?.id);
@@ -90,6 +45,7 @@ function Onboarding() {
   });
 
   const current = STEPS[step];
+  const currentCopy = dict.onboarding.steps[current.key];
   const pct = ((step + 1) / STEPS.length) * 100;
   const selected = state[current.key] ?? [];
 
@@ -105,7 +61,7 @@ function Onboarding() {
 
   const finish = async () => {
     await save.mutateAsync({
-      interests: state.interests,
+      interests: [...new Set([...state.interests, ...state.opportunityTypes])],
       problems: [],
       strengths: [],
       goals: state.goals,
@@ -124,8 +80,22 @@ function Onboarding() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <Logo className="h-8 w-auto md:h-9" />
-          <div className="text-xs font-semibold uppercase tracking-widest text-navy/50">
-            Step {step + 1} of {STEPS.length}
+          <div className="flex items-center gap-3">
+            <label className="sr-only" htmlFor="onboarding-language">{dict.profile.languageTitle}</label>
+            <select
+              id="onboarding-language"
+              aria-label={dict.profile.languageTitle}
+              value={lang}
+              onChange={(event) => setLang(event.target.value as Lang)}
+              className="min-h-9 rounded-xl border border-navy/15 bg-white/80 px-2 text-xs font-semibold text-navy"
+            >
+              {LANGS.map((item) => (
+                <option key={item.code} value={item.code}>{item.native}</option>
+              ))}
+            </select>
+            <div className="text-xs font-semibold uppercase tracking-widest text-navy/50">
+              {dict.common.step} {step + 1} {dict.common.of} {STEPS.length}
+            </div>
           </div>
         </div>
 
@@ -142,8 +112,8 @@ function Onboarding() {
           key={current.key}
           className="animate-fade-up mt-8 rounded-2xl border border-navy/10 bg-white/90 p-6 shadow-sm backdrop-blur sm:p-8 md:mt-10"
         >
-          <h1 className="font-display text-2xl md:text-4xl text-balance">{current.title}</h1>
-          <p className="mt-2 text-navy/60 text-sm md:text-base">{current.sub}</p>
+          <h1 className="font-display text-2xl md:text-4xl text-balance">{currentCopy.title}</h1>
+          <p className="mt-2 text-navy/60 text-sm md:text-base">{currentCopy.sub}</p>
 
           <div className="mt-6 flex flex-wrap gap-2 md:gap-2.5">
             {current.options.map((opt) => {
@@ -159,7 +129,7 @@ function Onboarding() {
                       : "border-navy/15 bg-white text-navy hover:border-navy/40 hover:bg-navy/5"
                   }`}
                 >
-                  {opt}
+                  {dict.onboarding.optionLabels[opt as keyof typeof dict.onboarding.optionLabels] ?? opt}
                 </button>
               );
             })}
@@ -172,7 +142,7 @@ function Onboarding() {
               disabled={step === 0}
               className="min-h-[44px] rounded-xl border border-navy/15 px-5 py-2.5 text-sm font-medium disabled:opacity-40 hover:bg-navy/5 transition"
             >
-              ← Back
+              {dict.common.back}
             </button>
 
             {step < STEPS.length - 1 ? (
@@ -181,7 +151,7 @@ function Onboarding() {
                 onClick={() => setStep((n) => n + 1)}
                 className="min-h-[48px] rounded-xl bg-navy px-8 py-3 text-sm font-semibold text-ivory transition hover:opacity-90"
               >
-                Continue →
+                {dict.common.continue} →
               </button>
             ) : (
               <button
@@ -190,14 +160,14 @@ function Onboarding() {
                 disabled={save.isPending}
                 className="min-h-[48px] rounded-xl bg-clay-deep px-8 py-3 text-sm font-semibold text-ivory transition hover:opacity-90 disabled:opacity-60"
               >
-                {save.isPending ? "Saving…" : "Go to my dashboard →"}
+                {save.isPending ? dict.common.saving : dict.onboarding.finish}
               </button>
             )}
           </div>
 
           {/* Skip option */}
           <p className="mt-4 text-center text-xs text-navy/40">
-            You can skip any step — your selections can be updated in your profile later.
+            {dict.onboarding.skipHint}
           </p>
         </div>
       </div>

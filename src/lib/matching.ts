@@ -1,4 +1,6 @@
 import type { Opportunity } from "./opportunities";
+import { countryMatches } from "./country-normalization";
+import { matchOpportunityInterests, matchesOpportunityType } from "./opportunity-matching";
 
 export type ProfileContext = {
   age?: number | null;
@@ -57,9 +59,7 @@ function gradeOk(opp: Opportunity, grade?: number | null): boolean {
 }
 
 function countryOk(opp: Opportunity, country?: string | null): boolean {
-  if (!country) return true;
-  if (!opp.countries || opp.countries === "worldwide") return true;
-  return opp.countries.some((c) => c.toLowerCase() === country.toLowerCase());
+  return countryMatches(country, opp.countries);
 }
 
 export function matchOpportunity(opp: Opportunity, ctx: ProfileContext): MatchResult {
@@ -80,9 +80,12 @@ export function matchOpportunity(opp: Opportunity, ctx: ProfileContext): MatchRe
 
   // interest overlap
   const interests = ctx.interests ?? [];
-  const interestHits = opp.fields.filter((f) => interests.includes(f));
+  const interestHits = matchOpportunityInterests(opp.fields, opp.tags, interests);
   if (interestHits.length)
     reasons.push(`Aligns with your interest in ${interestHits.slice(0, 2).join(" & ")}`);
+
+  const categoryHit = matchesOpportunityType(opp.category, interests);
+  if (categoryHit) reasons.push("Matches your preferred opportunity type");
 
   // problems overlap via keywords
   const problems = ctx.problems ?? [];
@@ -115,13 +118,14 @@ export function matchOpportunity(opp: Opportunity, ctx: ProfileContext): MatchRe
     qualitativeBadge = "Check Eligibility";
   } else if (interestHits.length > 0 && problemHits > 0) {
     qualitativeBadge = "Top Fit";
-  } else if (interestHits.length > 0 || problemHits > 0) {
+  } else if (interestHits.length > 0 || problemHits > 0 || categoryHit) {
     qualitativeBadge = "Recommended";
   }
 
   // Internal rank score only for sorting
   let score = 50;
   score += interestHits.length * 20;
+  score += categoryHit ? 15 : 0;
   score += Math.min(problemHits, 3) * 10;
   if (!eligible) score -= 40;
 

@@ -1,24 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import {
   useSession,
   useProfile,
   useOnboarding,
+  useSaveOnboarding,
   usePortfolio,
   useUpdateProfile,
   useAddPortfolio,
   useRemovePortfolio,
   useUpdatePortfolio,
   useSavedOpportunities,
+  useOpportunities,
   type PortfolioRow,
 } from "@/lib/supabase-hooks";
-import { OPPORTUNITIES } from "@/lib/opportunities";
 import { formatDate } from "@/lib/format";
 import { useI18n, LANGS, type Lang } from "@/lib/i18n";
 import { usePro } from "@/lib/pro";
-import { polishPortfolioFn, generateParentInviteFn } from "@/lib/server-functions";
+import { INTERESTS, OPPORTUNITY_TYPES, GOALS } from "@/lib/onboarding-options";
+import { polishPortfolioFn, generateParentInviteFn, getPendingParentRequestsFn, respondToParentLinkFn, revokeParentLinkFn } from "@/lib/server-functions";
 
 export const Route = createFileRoute("/_authenticated/profile")({ component: ProfilePage });
 
@@ -38,13 +41,20 @@ function ProfilePage() {
   const { user } = useSession();
   const { data: profile } = useProfile(user);
   const { data: onboarding } = useOnboarding(user);
+  const savePreferences = useSaveOnboarding(user?.id);
   const { data: portfolio } = usePortfolio(user);
   const { data: saved } = useSavedOpportunities(user);
+  const { data: parentAccess = { requests: [], approvedParents: [] }, refetch: refetchParentRequests } = useQuery({
+    queryKey: ["pending-parent-requests", user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => await getPendingParentRequestsFn(),
+  });
   const updateProfile = useUpdateProfile(user?.id);
   const addItem = useAddPortfolio(user?.id);
   const remove = useRemovePortfolio(user?.id);
   const update = useUpdatePortfolio(user?.id);
   const { dict, lang, setLang } = useI18n();
+  const { data: opportunities } = useOpportunities(lang);
   const { isPro } = usePro();
 
   const [preview, setPreview] = useState(false);
@@ -54,11 +64,30 @@ function ProfilePage() {
   const [generatingCode, setGeneratingCode] = useState(false);
   const [miniBioEdit, setMiniBioEdit] = useState(false);
   const [miniBioDraft, setMiniBioDraft] = useState("");
+  const [editingPreferences, setEditingPreferences] = useState(false);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [selectedOpportunityTypes, setSelectedOpportunityTypes] = useState<string[]>([]);
+  const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
+  const [preferencesNotice, setPreferencesNotice] = useState<string | null>(null);
+  const [preferencesError, setPreferencesError] = useState<string | null>(null);
+  const [respondingToParentLinkId, setRespondingToParentLinkId] = useState<string | null>(null);
+  const [parentLinkFeedback, setParentLinkFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!onboarding) return;
+    const stored = onboarding.interests ?? [];
+    const storedTypes = stored.filter((value) =>
+      OPPORTUNITY_TYPES.includes(value as (typeof OPPORTUNITY_TYPES)[number]),
+    );
+    setSelectedInterests(stored.filter((value) => !storedTypes.includes(value)));
+    setSelectedOpportunityTypes(storedTypes);
+    setSelectedGoals(onboarding.goals ?? []);
+  }, [onboarding]);
 
   const savedList = useMemo(() => {
     const ids = new Set((saved ?? []).map((s) => s.opportunity_id));
-    return OPPORTUNITIES.filter((o) => ids.has(o.id));
-  }, [saved]);
+    return (opportunities ?? []).filter((o) => ids.has(o.id));
+  }, [saved, opportunities]);
 
   if (!profile) {
     return (
@@ -80,9 +109,77 @@ function ProfilePage() {
     }
   };
 
+  const pendingParentRequests = parentAccess.requests;
+  const approvedParentConnections = parentAccess.approvedParents;
+
+  const handleParentLinkResponse = async (linkId: string, decision: "approved" | "rejected") => {
+    setRespondingToParentLinkId(linkId);
+    setParentLinkFeedback(null);
+    try {
+      const result = await respondToParentLinkFn({ data: { linkId, decision } });
+      if (!result?.success) throw new Error(result?.error || "Could not update parent access");
+      await refetchParentRequests();
+      setParentLinkFeedback(
+        decision === "approved" ? dict.profile.parentLinkApproved : dict.profile.parentLinkRejected,
+      );
+    } catch {
+      setParentLinkFeedback(dict.profile.parentLinkError);
+    } finally {
+      setRespondingToParentLinkId(null);
+    }
+  };
+
+  const handleRevokeParentAccess = async (linkId: string) => {
+    if (!window.confirm(dict.profile.revokeParentConfirm)) return;
+    setRespondingToParentLinkId(linkId);
+    setParentLinkFeedback(null);
+    try {
+      const result = await revokeParentLinkFn({ data: { linkId } });
+      if (!result?.success) throw new Error(result?.error || "Could not revoke parent access");
+      await refetchParentRequests();
+      setParentLinkFeedback(dict.profile.parentAccessRevoked);
+    } catch {
+      setParentLinkFeedback(dict.profile.parentLinkError);
+    } finally {
+      setRespondingToParentLinkId(null);
+    }
+  };
+
   const handleSaveMiniBio = async () => {
     await updateProfile.mutateAsync({ mini_bio: miniBioDraft.trim() });
     setMiniBioEdit(false);
+  };
+
+  const handleSavePreferences = async () => {
+    setPreferencesNotice(null);
+    setPreferencesError(null);
+    try {
+      await savePreferences.mutateAsync({
+        interests: [...new Set([...selectedInterests, ...selectedOpportunityTypes])],
+        strengths: onboarding?.strengths ?? [],
+        problems: onboarding?.problems ?? [],
+        goals: selectedGoals,
+        dream: onboarding?.dream ?? null,
+        experience_level: onboarding?.experience_level ?? null,
+        completed_at: onboarding?.completed_at ?? new Date().toISOString(),
+      });
+      setEditingPreferences(false);
+      setPreferencesNotice(dict.profile.preferencesSaved);
+    } catch {
+      setPreferencesError(dict.profile.preferencesError);
+    }
+  };
+
+  const resetPreferences = () => {
+    const stored = onboarding?.interests ?? [];
+    const storedTypes = stored.filter((value) =>
+      OPPORTUNITY_TYPES.includes(value as (typeof OPPORTUNITY_TYPES)[number]),
+    );
+    setSelectedInterests(stored.filter((value) => !storedTypes.includes(value)));
+    setSelectedOpportunityTypes(storedTypes);
+    setSelectedGoals(onboarding?.goals ?? []);
+    setEditingPreferences(false);
+    setPreferencesError(null);
   };
 
   if (preview) {
@@ -106,7 +203,7 @@ function ProfilePage() {
             {/* Banner preview */}
             <div className="relative h-48 w-full overflow-hidden bg-gradient-to-r from-navy via-[#1b3565] to-lavender md:h-56">
               {profile.banner_url && (
-                <img src={profile.banner_url} alt="Banner" className="h-full w-full object-cover" />
+                <img src={profile.banner_url} alt={dict.profile.bannerAlt} className="h-full w-full object-cover" />
               )}
             </div>
 
@@ -116,7 +213,7 @@ function ProfilePage() {
                 {profile.avatar_url ? (
                   <img
                     src={profile.avatar_url}
-                    alt="Avatar"
+                    alt={dict.profile.avatarAlt}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -126,7 +223,7 @@ function ProfilePage() {
 
               <div className="mt-4">
                 <h1 className="font-display text-3xl md:text-4xl">
-                  {profile.name ?? "MyPath Student"}
+                  {profile.name ?? dict.profile.defaultName}
                 </h1>
                 <div className="mt-1 text-sm text-navy/60">
                   {profile.country ?? ""} {profile.city ? `· ${profile.city}` : ""} ·{" "}
@@ -193,7 +290,7 @@ function ProfilePage() {
             {profile.banner_url ? (
               <img
                 src={profile.banner_url}
-                alt="Profile Banner"
+                alt={dict.profile.bannerAlt}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -210,7 +307,7 @@ function ProfilePage() {
                   {profile.avatar_url ? (
                     <img
                       src={profile.avatar_url}
-                      alt={profile.name ?? "Avatar"}
+                      alt={profile.name ?? dict.profile.avatarAlt}
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -226,14 +323,14 @@ function ProfilePage() {
                 <span
                   className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${isPro ? "bg-gradient-to-r from-gold to-lavender text-navy" : "bg-navy/5 text-navy/70"}`}
                 >
-                  {isPro ? "✦ Pro Member" : "Free Plan"}
+                  {isPro ? "✦ " + dict.profile.proMember : dict.profile.freePlan}
                 </span>
                 {!isPro && (
                   <Link
                     to="/pricing"
                     className="text-xs font-semibold text-growth underline underline-offset-4"
                   >
-                    Upgrade to Pro
+                    {dict.profile.upgradePro}
                   </Link>
                 )}
               </div>
@@ -265,11 +362,7 @@ function ProfilePage() {
             <div className="mt-5 rounded-2xl border border-navy/10 bg-ivory/70 p-4">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-navy/60">
-                  {lang === "ru"
-                    ? "Мини-биография"
-                    : lang === "kk"
-                      ? "Қысқаша мәлімет"
-                      : "Mini Bio"}
+                  {dict.profile.miniBio}
                 </span>
                 {!miniBioEdit && (
                   <button
@@ -291,13 +384,7 @@ function ProfilePage() {
                     onChange={(e) => setMiniBioDraft(e.target.value)}
                     maxLength={300}
                     rows={2}
-                    placeholder={
-                      lang === "ru"
-                        ? "1–2 предложения о себе своими словами (например: 'Учусь в 10 классе, интересуюсь робототехникой и мечтаю запустить свой проект')"
-                        : lang === "kk"
-                          ? "Өзіңіз туралы 1-2 сөйлем (мысалы: '10-сынып оқушысымын, робототехникаға қызығамын')"
-                          : "1-2 sentences about yourself in your own words (e.g. '10th grader passionate about robotics and social tech')"
-                    }
+                    placeholder={dict.profile.miniBioPlaceholder}
                     className="w-full rounded-xl border border-navy/20 bg-white p-3 text-sm outline-none focus:border-navy"
                   />
                   <div className="flex items-center justify-between">
@@ -324,11 +411,7 @@ function ProfilePage() {
                     profile.mini_bio
                   ) : (
                     <span className="italic text-navy/40">
-                      {lang === "ru"
-                        ? "Напиши коротко о себе. AI Ментор будет использовать это как ориентир."
-                        : lang === "kk"
-                          ? "Өзіңіз туралы қысқаша жазыңыз. AI Тәлімгер осы мәліметті басшылыққа алады."
-                          : "Add a short note about who you are. AI Mentor uses this as real context."}
+                      {dict.profile.miniBioHint}
                     </span>
                   )}
                 </p>
@@ -342,27 +425,24 @@ function ProfilePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg md:text-xl text-navy">
-                {lang === "ru"
-                  ? "Пригласить родителя"
-                  : lang === "kk"
-                    ? "Ата-ананы шақыру"
-                    : "Invite a Parent"}
+                {dict.profile.inviteParent}
               </h2>
               <p className="mt-1 text-xs text-navy/60">
-                {lang === "ru"
-                  ? "Родитель сможет видеть твои цели, общее направление и портфолио. Твои диалоги с AI Ментором остаются строго приватными."
-                  : lang === "kk"
-                    ? "Ата-анаңыз сіздің мақсаттарыңыз бен жетістіктеріңізді көре алады. AI Тәлімгермен жеке диалогтарыңыз құпия қалады."
-                    : "Parents can view high-level milestones and portfolio progress. Your AI Mentor chats remain strictly private."}
+                {dict.profile.inviteParentHint}
               </p>
             </div>
             <div>
               {inviteCode ? (
-                <div className="flex items-center gap-2 rounded-2xl bg-lavender/20 px-4 py-2">
-                  <span className="text-xs text-navy/70">Code:</span>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 rounded-2xl bg-lavender/20 px-4 py-2">
+                  <span className="text-xs text-navy/70">{dict.profile.code}:</span>
                   <span className="font-mono text-sm font-bold tracking-wider text-navy">
                     {inviteCode}
                   </span>
+                </div>
+                  <p className="max-w-xs text-right text-[11px] leading-relaxed text-navy/55">
+                    {dict.profile.inviteExpiryNote}
+                  </p>
                 </div>
               ) : (
                 <button
@@ -370,17 +450,195 @@ function ProfilePage() {
                   onClick={handleGenerateParentInvite}
                   className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-ivory hover:bg-navy/90"
                 >
-                  {generatingCode
-                    ? "Generating..."
-                    : lang === "ru"
-                      ? "Создать код"
-                      : lang === "kk"
-                        ? "Код жасау"
-                        : "Generate Invite Code"}
+                  {generatingCode ? dict.profile.generating : dict.profile.createCode}
                 </button>
               )}
             </div>
           </div>
+        </section>
+
+          {approvedParentConnections.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-navy/10 bg-white p-4">
+              <h3 className="text-sm font-semibold text-navy">{dict.profile.connectedParents}</h3>
+              <div className="mt-3 space-y-2">
+                {approvedParentConnections.map((link: any) => (
+                  <div key={link.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ivory p-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-navy">{link.parentName || dict.profile.parentRequest}</p>
+                      {link.parentEmail && <p className="mt-0.5 break-all text-xs text-navy/55">{link.parentEmail}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={respondingToParentLinkId === link.id}
+                      onClick={() => handleRevokeParentAccess(link.id)}
+                      className="min-h-9 rounded-lg border border-destructive/25 px-3 text-xs font-semibold text-destructive disabled:opacity-50"
+                    >
+                      {dict.profile.revokeParentAccess}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {pendingParentRequests.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-gold/30 bg-ivory p-4">
+              <h3 className="text-sm font-semibold text-navy">{dict.profile.pendingParentRequest}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-navy/65">{dict.profile.parentRequestHint}</p>
+              <div className="mt-3 space-y-3">
+                {pendingParentRequests.map((link: any) => (
+                  <div key={link.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-navy">{link.parentName || dict.profile.parentRequest}</p>
+                      {link.parentEmail && <p className="mt-0.5 break-all text-xs text-navy/55">{link.parentEmail}</p>}
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={respondingToParentLinkId === link.id}
+                        onClick={() => handleParentLinkResponse(link.id, "rejected")}
+                        className="min-h-9 rounded-lg border border-navy/15 px-3 text-xs font-semibold text-navy disabled:opacity-50"
+                      >
+                        {dict.profile.rejectParent}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={respondingToParentLinkId === link.id}
+                        onClick={() => handleParentLinkResponse(link.id, "approved")}
+                        className="min-h-9 rounded-lg bg-navy px-3 text-xs font-semibold text-ivory disabled:opacity-50"
+                      >
+                        {respondingToParentLinkId === link.id ? dict.common.working : dict.profile.approveParent}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {parentLinkFeedback && (
+            <p className="mt-3 text-xs text-navy/70" role="status">{parentLinkFeedback}</p>
+          )}
+        {/* Recommendation preferences */}
+        <section className="mt-6 rounded-3xl border border-navy/10 bg-white p-5 md:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl md:text-2xl text-navy">{dict.profile.preferencesTitle}</h2>
+              <p className="mt-1 max-w-2xl text-xs text-navy/60">{dict.profile.preferencesSub}</p>
+            </div>
+            {!editingPreferences && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPreferencesNotice(null);
+                  setPreferencesError(null);
+                  setEditingPreferences(true);
+                }}
+                className="rounded-full border border-navy/15 px-4 py-2 text-xs font-semibold text-navy hover:bg-navy/5"
+              >
+                {dict.profile.editPreferences}
+              </button>
+            )}
+          </div>
+
+          {editingPreferences ? (
+            <div className="mt-5 space-y-5">
+              <div>
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-navy/55">{dict.profile.topics}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {INTERESTS.map((option) => {
+                    const active = selectedInterests.includes(option);
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSelectedInterests((current) => active ? current.filter((item) => item !== option) : [...current, option])}
+                        className={active ? "min-h-9 rounded-xl border border-navy bg-navy px-3 py-2 text-xs font-medium text-ivory" : "min-h-9 rounded-xl border border-navy/15 bg-white px-3 py-2 text-xs font-medium text-navy hover:bg-navy/5"}
+                      >
+                        {dict.onboarding.optionLabels[option as keyof typeof dict.onboarding.optionLabels] ?? option}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div>
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-navy/55">{dict.profile.opportunityTypes}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {OPPORTUNITY_TYPES.map((option) => {
+                    const active = selectedOpportunityTypes.includes(option);
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSelectedOpportunityTypes((current) => active ? current.filter((item) => item !== option) : [...current, option])}
+                        className={active ? "min-h-9 rounded-xl border border-navy bg-navy px-3 py-2 text-xs font-medium text-ivory" : "min-h-9 rounded-xl border border-navy/15 bg-white px-3 py-2 text-xs font-medium text-navy hover:bg-navy/5"}
+                      >
+                        {dict.onboarding.optionLabels[option as keyof typeof dict.onboarding.optionLabels] ?? option}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div>
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-navy/55">{dict.profile.goals}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {GOALS.map((option) => {
+                    const active = selectedGoals.includes(option);
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSelectedGoals((current) => active ? current.filter((item) => item !== option) : [...current, option])}
+                        className={active ? "min-h-9 rounded-xl border border-navy bg-navy px-3 py-2 text-xs font-medium text-ivory" : "min-h-9 rounded-xl border border-navy/15 bg-white px-3 py-2 text-xs font-medium text-navy hover:bg-navy/5"}
+                      >
+                        {dict.onboarding.optionLabels[option as keyof typeof dict.onboarding.optionLabels] ?? option}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="flex flex-wrap justify-end gap-2 border-t border-navy/10 pt-4">
+                <button
+                  type="button"
+                  onClick={resetPreferences}
+                  className="rounded-full border border-navy/15 px-4 py-2 text-xs font-semibold text-navy"
+                >
+                  {dict.profile.cancelPreferences}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSavePreferences}
+                  disabled={savePreferences.isPending}
+                  className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-ivory disabled:opacity-60"
+                >
+                  {savePreferences.isPending ? dict.profile.savingPreferences : dict.profile.savePreferences}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-5 space-y-4">
+              {[
+                { title: dict.profile.topics, items: selectedInterests },
+                { title: dict.profile.opportunityTypes, items: selectedOpportunityTypes },
+                { title: dict.profile.goals, items: selectedGoals },
+              ].map((group) => (
+                <div key={group.title}>
+                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-navy/45">{group.title}</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {group.items.length ? group.items.map((item) => (
+                      <span key={item} className="rounded-full bg-ivory px-3 py-1.5 text-xs font-medium text-navy/75">
+                        {dict.onboarding.optionLabels[item as keyof typeof dict.onboarding.optionLabels] ?? item}
+                      </span>
+                    )) : <span className="text-xs italic text-navy/40">{dict.profile.emptySection}</span>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {preferencesNotice && <p role="status" className="mt-4 text-xs font-semibold text-growth">{preferencesNotice}</p>}
+          {preferencesError && <p role="alert" className="mt-4 text-xs font-semibold text-destructive">{preferencesError}</p>}
         </section>
 
         {/* Identity Details */}
@@ -398,12 +656,12 @@ function ProfilePage() {
               onSave={(v) => updateProfile.mutate({ country: v })}
             />
             <Editable
-              label="City"
+              label={dict.profile.fields.city}
               value={profile.city ?? ""}
               onSave={(v) => updateProfile.mutate({ city: v })}
             />
             <Editable
-              label="School"
+              label={dict.profile.fields.school}
               value={profile.school ?? ""}
               onSave={(v) => updateProfile.mutate({ school: v })}
             />
@@ -453,7 +711,7 @@ function ProfilePage() {
             <div>
               <h2 className="font-display text-2xl md:text-3xl">{dict.profile.portfolio}</h2>
               <p className="text-xs text-navy/60">
-                Real proof of your capabilities and accomplishments.
+                {dict.profile.portfolioProof}
               </p>
             </div>
           </div>
@@ -692,7 +950,7 @@ function ItemDialog({
             onClick={handleAIPolish}
             className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-gold/30 to-lavender/40 px-3 py-1 text-xs font-semibold text-navy hover:opacity-90 disabled:opacity-40"
           >
-            ✦ {polishing ? "Polishing..." : "AI Polish"}
+            ✦ {polishing ? dict.profile.polishing : dict.profile.aiPolish}
           </button>
         </div>
 
@@ -739,7 +997,7 @@ function ItemDialog({
 
           {missingInfoPrompt && (
             <div className="rounded-xl bg-lavender/20 p-3 text-xs text-navy/80">
-              💡 <b>Tip:</b> {missingInfoPrompt}
+              💡 <b>{dict.profile.tip}:</b> {missingInfoPrompt}
             </div>
           )}
         </div>

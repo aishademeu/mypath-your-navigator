@@ -37,7 +37,7 @@ USING (
   bucket_id = 'evidence' AND
   (
     (storage.foldername(name))[1] = auth.uid()::text
-    OR public.is_admin(auth.uid())
+    OR private.is_admin()
   )
 );
 
@@ -49,6 +49,6 @@ USING (
   bucket_id = 'evidence' AND
   (
     (storage.foldername(name))[1] = auth.uid()::text
-    OR public.is_admin(auth.uid())
+    OR private.is_admin()
   )
 );

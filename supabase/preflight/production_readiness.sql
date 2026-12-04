@@ -14,7 +14,14 @@ WITH expected_migrations(version, description) AS (
     ('20261202152921', 'lock evidence metadata writes'),
     ('20261202153504', 'atomic evidence quota'),
     ('20261202153802', 'validate evidence quota RPC inputs'),
-    ('20261204120109', 'atomic career hypothesis replacement')
+    ('20261204120109', 'atomic career hypothesis replacement'),
+    ('20261204120323', 'strict career hypothesis payload validation'),
+    ('20261204120352', 'fix career hypothesis skills mapping'),
+    ('20261204122250', 'distributed server rate limits'),
+    ('20261204131328', 'idempotent evidence upload finalization'),
+    ('20261204135723', 'self-service parent and student account types'),
+    ('20261204135836', 'signup profile and consent initialization'),
+    ('20261204140151', 'unique active parent/student links')
 ),
 checks AS (
   SELECT
@@ -90,6 +97,19 @@ checks AS (
   UNION ALL
 
   SELECT
+    'evidence_finalization_idempotency',
+    CASE
+      WHEN to_regclass('public.evidence_unique_file_storage_path') IS NULL THEN 'PENDING'
+      WHEN NOT has_function_privilege('service_role', 'public.insert_evidence_with_quota(uuid,uuid,text,text,bigint,text)', 'EXECUTE') THEN 'FAIL'
+      WHEN has_function_privilege('authenticated', 'public.insert_evidence_with_quota(uuid,uuid,text,text,bigint,text)', 'EXECUTE')
+        OR has_function_privilege('anon', 'public.insert_evidence_with_quota(uuid,uuid,text,text,bigint,text)', 'EXECUTE') THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'File storage paths are unique; repeated finalization is idempotent and the RPC remains service_role-only'
+
+  UNION ALL
+
+  SELECT
     'career_hypothesis_atomic_replace',
     CASE
       WHEN to_regprocedure('public.replace_active_career_hypotheses(uuid,jsonb)') IS NULL THEN 'PENDING'
@@ -100,6 +120,24 @@ checks AS (
       ELSE 'PASS'
     END,
     'Career hypothesis replacement is atomic and restricted to service_role'
+
+  UNION ALL
+
+  SELECT
+    'distributed_server_rate_limits',
+    CASE
+      WHEN to_regclass('public.server_rate_limits') IS NULL
+        OR to_regprocedure('public.consume_server_rate_limit(text,integer,integer)') IS NULL THEN 'PENDING'
+      WHEN NOT has_function_privilege('service_role', 'public.consume_server_rate_limit(text,integer,integer)', 'EXECUTE') THEN 'FAIL'
+      WHEN has_function_privilege('authenticated', 'public.consume_server_rate_limit(text,integer,integer)', 'EXECUTE')
+        OR has_function_privilege('anon', 'public.consume_server_rate_limit(text,integer,integer)', 'EXECUTE') THEN 'FAIL'
+      WHEN (SELECT prosecdef FROM pg_proc WHERE oid = to_regprocedure('public.consume_server_rate_limit(text,integer,integer)')) THEN 'FAIL'
+      WHEN NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.server_rate_limits'::regclass) THEN 'FAIL'
+      WHEN has_table_privilege('authenticated', 'public.server_rate_limits', 'SELECT,INSERT,UPDATE,DELETE')
+        OR has_table_privilege('anon', 'public.server_rate_limits', 'SELECT,INSERT,UPDATE,DELETE') THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'Rate limits are atomic, database-backed, and inaccessible to browser roles'
 
   UNION ALL
 
@@ -183,6 +221,26 @@ checks AS (
   UNION ALL
 
   SELECT
+    'parent_link_active_pair_uniqueness',
+    CASE
+      WHEN to_regclass('public.parent_student_links_unique_active_pair') IS NULL THEN 'FAIL'
+      WHEN NOT (
+        SELECT indexdef ILIKE '%UNIQUE INDEX%'
+          AND indexdef ILIKE '%parent_id, student_id%'
+          AND indexdef ILIKE '%status%'
+          AND indexdef ILIKE '%pending%'
+          AND indexdef ILIKE '%approved%'
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND indexname = 'parent_student_links_unique_active_pair'
+      ) THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'A parent/student pair can have only one pending or approved link; rejected rows and student invite placeholders are excluded'
+
+  UNION ALL
+
+  SELECT
     'parent_data_direct_select',
     CASE WHEN EXISTS (
       SELECT 1 FROM pg_policies
@@ -201,12 +259,23 @@ checks AS (
       WHERE tgrelid = to_regclass('public.profiles')
         AND tgname = 'prevent_profile_admin_role_escalation'
         AND NOT tgisinternal
-        AND position(
-          'Account roles can only be changed by a trusted server operation'
-          IN pg_get_functiondef(tgfoid)
-        ) > 0
+        AND position('new.role = ''admin''' IN lower(pg_get_functiondef(tgfoid))) > 0
+        AND position('new.role is distinct from old.role' IN lower(pg_get_functiondef(tgfoid))) = 0
     ) THEN 'PASS' ELSE 'FAIL' END,
-    'Authenticated users cannot self-assign admin or change their account role'
+    'Users may choose student/parent account type; admin assignment remains server-only and parent data still requires an approved student link'
+
+  UNION ALL
+
+  SELECT
+    'signup_profile_and_consent_trigger',
+    CASE
+      WHEN to_regprocedure('public.handle_new_user()') IS NULL THEN 'FAIL'
+      WHEN position('insert into public.profiles' IN lower(pg_get_functiondef('public.handle_new_user()'::regprocedure))) = 0 THEN 'FAIL'
+      WHEN position('insert into public.consent_log' IN lower(pg_get_functiondef('public.handle_new_user()'::regprocedure))) = 0 THEN 'FAIL'
+      WHEN position('parental_consent' IN lower(pg_get_functiondef('public.handle_new_user()'::regprocedure))) = 0 THEN 'FAIL'
+      ELSE 'PASS'
+    END,
+    'Signup trigger persists validated self-reported profile fields and a consent event even when email confirmation delays the first session'
 
   UNION ALL
 

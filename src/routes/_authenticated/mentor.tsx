@@ -19,26 +19,29 @@ function MentorPage() {
   const { dict, lang } = useI18n();
   const { isPro, openUpgrade } = usePro();
   const [input, setInput] = useState("");
+  const [mode, setMode] = useState<"general" | "career" | "academic" | "applications" | "startup" | "research" | "portfolio">("general");
   const [thinking, setThinking] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chat?.length, thinking]);
 
-  const firstName = (profile?.name ?? "friend").split(" ")[0];
+  const firstName = (profile?.name ?? dict.mentor.fallbackName).split(" ")[0];
 
-  const send = async (text: string) => {
+  const send = async (text: string, selectedMode = mode) => {
     if (!text.trim() || thinking) return;
 
-    // Gate premium prompts for free users
-    if (!isPro && isProPrompt(text)) {
-      openUpgrade(matchProFeature(text, dict));
+    // Specialist modes are checked again on the server; this is only a UI affordance.
+    if (!isPro && selectedMode !== "general") {
+      openUpgrade(dict.pro.lockedFeatureAdvancedMentor);
       return;
     }
 
     const userMessage = text.trim();
     setInput("");
+    setSendError(null);
     setThinking(true);
 
     try {
@@ -46,12 +49,14 @@ function MentorPage() {
         data: {
           message: userMessage,
           lang,
+          mode: selectedMode,
         },
       });
       // Invalidate chat query to fetch the newly appended message & assistant response
       await qc.invalidateQueries({ queryKey: ["chat", user?.id] });
     } catch (err) {
       console.error("Mentor call failed:", err);
+      setSendError(dict.mentor.sendError);
     } finally {
       setThinking(false);
     }
@@ -102,7 +107,7 @@ function MentorPage() {
                 </div>
                 <div className="mt-6">
                   <div className="mb-2 flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-navy/50">
-                    <span>Pro prompts</span>
+                    <span>{dict.mentor.promptsTitle}</span>
                     <ProBadge />
                   </div>
                   <div className="flex flex-wrap justify-center gap-2">
@@ -161,6 +166,37 @@ function MentorPage() {
             )}
             <div ref={endRef} />
           </div>
+          {sendError && (
+            <p role="alert" className="border-t border-red-100 bg-red-50 px-5 py-3 text-sm text-red-800">
+              {sendError}
+            </p>
+          )}
+          <div className="border-t border-navy/10 px-4 py-3">
+            <label htmlFor="mentor-mode" className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-navy/50">
+              {lang === "ru" ? "Режим ментора" : lang === "kk" ? "Тәлімгер режимі" : "Mentor mode"}
+            </label>
+            <select
+              id="mentor-mode"
+              value={mode}
+              onChange={(e) => {
+                const next = e.target.value as typeof mode;
+                if (next !== "general" && !isPro) {
+                  openUpgrade(dict.pro.lockedFeatureAdvancedMentor);
+                  setMode("general");
+                } else setMode(next);
+              }}
+              className="min-h-[42px] w-full rounded-xl border border-navy/15 bg-white px-3 text-sm text-navy outline-none focus:border-navy md:max-w-sm"
+            >
+              <option value="general">{lang === "ru" ? "Общий ментор" : lang === "kk" ? "Жалпы тәлімгер" : "General mentor"}</option>
+              <option value="career">{lang === "ru" ? "Карьера" : lang === "kk" ? "Мансап" : "Career"}</option>
+              <option value="academic">{lang === "ru" ? "Академический рост" : lang === "kk" ? "Академиялық даму" : "Academic growth"}</option>
+              <option value="applications">{lang === "ru" ? "Заявки и поступление" : lang === "kk" ? "Өтінімдер" : "Applications"}</option>
+              <option value="startup">{lang === "ru" ? "Стартапы" : lang === "kk" ? "Стартаптар" : "Startups"}</option>
+              <option value="research">{lang === "ru" ? "Исследования" : lang === "kk" ? "Зерттеу" : "Research"}</option>
+              <option value="portfolio">{lang === "ru" ? "Портфолио" : lang === "kk" ? "Портфолио" : "Portfolio"}</option>
+            </select>
+            {!isPro && <p className="mt-1 text-xs text-navy/50">{lang === "ru" ? "Специализированные режимы доступны в Pro." : lang === "kk" ? "Арнайы режимдер Pro нұсқасында қолжетімді." : "Specialist modes are included in Pro."}</p>}
+          </div>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -190,59 +226,3 @@ function MentorPage() {
   );
 }
 
-// Keywords that signal a premium/Pro-only request across EN/RU/KK.
-const PRO_KEYWORDS = [
-  "essay",
-  "эссе",
-  "cv",
-  "резюме",
-  "резуме",
-  "admission",
-  "admit",
-  "chances",
-  "шанс",
-  "поступлен",
-  "түсу",
-  "ықтимал",
-  "roadmap",
-  "дорожн",
-  "карт",
-  "жол карта",
-  "deep analysis",
-  "deep profile",
-  "глубок",
-  "терең",
-  "portfolio analysis",
-  "анализ портфолио",
-  "портфолио талда",
-];
-
-function isProPrompt(text: string): boolean {
-  const low = text.toLowerCase();
-  return PRO_KEYWORDS.some((k) => low.includes(k));
-}
-
-function matchProFeature(
-  text: string,
-  dict: {
-    pro: {
-      lockedFeatureEssay: string;
-      lockedFeatureCV: string;
-      lockedFeatureAdmission: string;
-      lockedFeatureRoadmap: string;
-      lockedFeatureDeepAnalysis: string;
-      lockedFeaturePortfolio: string;
-      lockedFeatureAdvancedMentor: string;
-    };
-  },
-): string {
-  const low = text.toLowerCase();
-  if (/(essay|эссе)/i.test(low)) return dict.pro.lockedFeatureEssay;
-  if (/(cv|резюме|резуме)/i.test(low)) return dict.pro.lockedFeatureCV;
-  if (/(admission|admit|chance|шанс|поступлен|түсу|ықтимал)/i.test(low))
-    return dict.pro.lockedFeatureAdmission;
-  if (/(roadmap|дорожн|жол карта|карт)/i.test(low)) return dict.pro.lockedFeatureRoadmap;
-  if (/(portfolio|портфолио)/i.test(low)) return dict.pro.lockedFeaturePortfolio;
-  if (/(deep|глубок|терең)/i.test(low)) return dict.pro.lockedFeatureDeepAnalysis;
-  return dict.pro.lockedFeatureAdvancedMentor;
-}

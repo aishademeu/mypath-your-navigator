@@ -127,8 +127,10 @@ export function exportPortfolioPDF(profile: ProfileData, items: PortfolioRow[]):
         (item) => `
     <div class="item">
       <div class="item-title">${esc(item.title)}</div>
+      ${item.organization ? `<div class="item-date">${esc(item.organization)}</div>` : ""}
       ${item.date ? `<div class="item-date">${esc(item.date)}</div>` : ""}
       ${item.description ? `<div class="item-desc">${esc(item.description).replace(/\n/g, "<br/>")}</div>` : ""}
+      ${safeExternalUrl(item.link) ? `<div class="item-desc"><a href="${esc(safeExternalUrl(item.link)!)}" target="_blank" rel="noopener noreferrer">${esc(safeExternalUrl(item.link)!)}</a></div>` : ""}
     </div>`,
       )
       .join("")}
@@ -145,11 +147,12 @@ export function exportPortfolioPDF(profile: ProfileData, items: PortfolioRow[]):
 </body>
 </html>`;
 
-  const win = window.open("", "_blank", "width=900,height=700,noopener");
+  const win = window.open("", "_blank", "width=900,height=700");
   if (!win) {
     alert("Please allow pop-ups for this site to download your portfolio as PDF.");
     return;
   }
+  win.opener = null;
   win.document.write(html);
   win.document.close();
   win.focus();
@@ -165,4 +168,16 @@ function esc(str: string): string {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+
+/** Only allow external HTTP(S) links in the exported document. */
+function safeExternalUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
 }

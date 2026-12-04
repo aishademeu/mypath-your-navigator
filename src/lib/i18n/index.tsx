@@ -48,8 +48,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const stored = window.localStorage.getItem(STORAGE_KEY) as Lang | null;
-    if (stored && DICTS[stored]) setLangState(stored);
-    // Also mirror from profile once signed in
+    if (stored && DICTS[stored]) {
+      setLangState(stored);
+      return;
+    }
+    // Use the saved profile preference only when this browser has no language choice yet.
     supabase.auth.getSession().then(({ data }) => {
       const uid = data.session?.user?.id;
       if (!uid) return;
@@ -61,7 +64,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         .then(({ data }) => {
           const pref = (data as { preferred_lang?: string } | null)?.preferred_lang as
             Lang | undefined;
-          if (pref && DICTS[pref] && pref !== (window.localStorage.getItem(STORAGE_KEY) as Lang)) {
+          if (pref && DICTS[pref] && !window.localStorage.getItem(STORAGE_KEY)) {
             setLangState(pref);
             window.localStorage.setItem(STORAGE_KEY, pref);
           }

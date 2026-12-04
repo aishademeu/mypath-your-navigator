@@ -1,30 +1,32 @@
 import { Link } from "@tanstack/react-router";
 import { Home, Search, ClipboardList, BookOpen, MessageSquare, User } from "lucide-react";
 import { useSession } from "@/lib/supabase-hooks";
+import { useI18n } from "@/lib/i18n";
 
 export function MobileNav() {
   const { user } = useSession();
+  const { dict } = useI18n();
 
   const authItems = [
-    { to: "/dashboard" as const, label: "Home", Icon: Home },
-    { to: "/opportunities" as const, label: "Opportunities", Icon: Search },
-    { to: "/my-plan" as const, label: "My Plan", Icon: ClipboardList },
-    { to: "/portfolio" as const, label: "Portfolio", Icon: BookOpen },
-    { to: "/mentor" as const, label: "AI Mentor", Icon: MessageSquare },
-    { to: "/profile" as const, label: "Profile", Icon: User },
+    { to: "/dashboard" as const, label: dict.nav.home, Icon: Home },
+    { to: "/opportunities" as const, label: dict.nav.opportunities, Icon: Search },
+    { to: "/my-plan" as const, label: dict.nav.myPlan, Icon: ClipboardList },
+    { to: "/portfolio" as const, label: dict.nav.portfolio, Icon: BookOpen },
+    { to: "/mentor" as const, label: dict.nav.mentor, Icon: MessageSquare },
+    { to: "/profile" as const, label: dict.nav.profile, Icon: User },
   ];
 
   const publicItems = [
-    { to: "/" as const, label: "Home", Icon: Home },
-    { to: "/opportunities" as const, label: "Opportunities", Icon: Search },
-    { to: "/auth" as const, label: "Sign in", Icon: User },
+    { to: "/" as const, label: dict.nav.home, Icon: Home },
+    { to: "/opportunities" as const, label: dict.nav.opportunities, Icon: Search },
+    { to: "/auth" as const, label: dict.nav.login, Icon: User },
   ];
 
   const items = user ? authItems : publicItems;
 
   return (
     <nav
-      aria-label="Primary navigation"
+      aria-label={dict.nav.dashboard}
       className="fixed inset-x-0 bottom-0 z-40 md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >

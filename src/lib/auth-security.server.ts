@@ -51,8 +51,11 @@ export async function verifyTurnstileToken(
 ): Promise<{ success: boolean; error?: string }> {
   const secretKey = process.env.TURNSTILE_SECRET_KEY;
   if (!secretKey) {
-    // If turnstile secret is not set in environment, pass through in development
-    return { success: true };
+    // Local development may run without CAPTCHA, but production must fail closed.
+    if (process.env.NODE_ENV !== "production") {
+      return { success: true };
+    }
+    return { success: false, error: "Turnstile verification is not configured" };
   }
 
   if (!token) {
