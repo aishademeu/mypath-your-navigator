@@ -34,3 +34,12 @@ ALTER TABLE public.opportunities
 -- without a slug while preventing duplicate catalog identifiers.
 CREATE UNIQUE INDEX IF NOT EXISTS opportunities_slug_unique
   ON public.opportunities (slug);
+
+-- Internal seed/test placeholders may be hidden from public discovery.
+-- Keep all existing workflow states while allowing this explicit internal state.
+ALTER TABLE public.opportunities
+  DROP CONSTRAINT IF EXISTS opportunities_status_check;
+
+ALTER TABLE public.opportunities
+  ADD CONSTRAINT opportunities_status_check
+  CHECK (status IN ('approved', 'pending_review', 'rejected', 'expired', 'hidden'));
