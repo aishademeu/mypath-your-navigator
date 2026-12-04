@@ -54,11 +54,11 @@ jobs:
           # strip shell quotes and would otherwise pass literal quotes to SDKs.
           source /tmp/mypath-supabase-e2e.env
           {
-            printf 'SUPABASE_URL=%s\\n' "$SUPABASE_URL"
-            printf 'SUPABASE_PUBLISHABLE_KEY=%s\\n' "$SUPABASE_PUBLISHABLE_KEY"
-            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\\n' "$SUPABASE_SERVICE_ROLE_KEY"
-            printf 'VITE_SUPABASE_URL=%s\\n' "$SUPABASE_URL"
-            printf 'VITE_SUPABASE_PUBLISHABLE_KEY=%s\\n' "$SUPABASE_PUBLISHABLE_KEY"
+            printf 'SUPABASE_URL=%s\n' "$SUPABASE_URL"
+            printf 'SUPABASE_PUBLISHABLE_KEY=%s\n' "$SUPABASE_PUBLISHABLE_KEY"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SUPABASE_SERVICE_ROLE_KEY"
+            printf 'VITE_SUPABASE_URL=%s\n' "$SUPABASE_URL"
+            printf 'VITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$SUPABASE_PUBLISHABLE_KEY"
           } >> "$GITHUB_ENV"
       - name: Create disposable student and parent accounts
         run: node scripts/e2e/setup-test-users.mjs
