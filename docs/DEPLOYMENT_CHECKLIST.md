@@ -24,6 +24,7 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - Email-confirmation redirects and the first subsequent login must both complete the requested account type before sending the user to the student onboarding or parent portal.
 - The read-only preflight checks the account-role trigger and the signup profile/consent trigger.
 
+- The database permits only one active (`pending` or `approved`) parent/student link per pair. Rejected requests do not block a later invite, and student-owned invite placeholders are excluded.
 ## Server-side abuse protection
 
 - All 22 authenticated POST server actions use the database-backed `consume_server_rate_limit` RPC with per-user/action quotas.
