@@ -39,6 +39,14 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - The evidence bucket remains private; uploads are validated server-side before evidence metadata is registered.
 - The detected MIME type must match the server-generated file extension. File object paths are unique, and repeating finalization with identical metadata returns the existing evidence row rather than creating a duplicate.
 
+## Browser E2E coverage
+
+- `playwright.config.js` runs browser tests against the locally built production bundle.
+- `e2e/auth.spec.js` uses synthetic `student.qa@mypath.invalid` and `parent.qa@mypath.invalid` personas. It verifies student age validation, parent-specific signup fields, weak-password validation, and malformed login email handling.
+- These tests intentionally stop before sending credentials to Supabase. They create no Auth users and touch no real user data.
+- GitHub Actions workflow `.github/workflows/e2e.yml` installs pinned Playwright 1.56.1, Chromium, builds with placeholder public Supabase values, runs the browser suite, and stores a short-lived test report.
+- This is browser-level form validation coverage, not authenticated backend E2E. Full authenticated flows require a separate staging Supabase project with disposable student and parent accounts; never use real student accounts for automated tests.
+
 ## Optional integrations
 
 - Configure one AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) to enable the corresponding AI provider path.
@@ -50,10 +58,10 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 
 - [ ] Confirm all five required Supabase variables exist for Production and Preview.
 - [ ] Confirm `SUPABASE_SERVICE_ROLE_KEY` is encrypted and server-only.
-- [ ] Enable leaked-password protection in Supabase Auth.
+- [ ] Upgrade the Supabase organization to a plan that includes leaked-password protection (the current organization is Free), then enable the feature in Authentication → Settings and verify it in Security Advisor.
 - [ ] Run the read-only SQL in `supabase/preflight/production_readiness.sql` and require every check to PASS.
 - [ ] Run CI: dependency audit, migration integrity, storage tests, TypeScript, and production build.
-- [ ] Complete authenticated E2E tests using separate disposable student and parent accounts.
+- [ ] Complete browser E2E tests. Current CI suite uses isolated synthetic student/parent QA personas and verifies signup validation without creating Supabase users; full authenticated integration E2E still requires a dedicated staging Supabase project and disposable Auth accounts.
 - [ ] With an authenticated test account, retry the same evidence finalization request and confirm there is one metadata row and the original private object remains readable.
 - [ ] Verify signup/login with and without email confirmation, student/parent account type assignment, onboarding, parent invite/approval/revocation, portfolio CRUD/PDF, evidence upload/download/quota, opportunity save/filter, application tasks, AI Mentor, and data export.
 - [ ] Verify a fresh Preview deployment and its server-function runtime logs.
@@ -62,16 +70,16 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 ## Current known blockers
 
 - The `SUPABASE_SERVICE_ROLE_KEY` variable has now been created in Vercel for both Preview and Production as a sensitive/secret variable. Vercel's listing confirms both environment targets exist; its API does not expose the secret value for verification. Confirm the value was pasted correctly in the Vercel UI if server-side trusted operations still report a missing-key or authentication error.
-- No AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) is currently configured. AI features can use their deterministic fallbacks, but provider-backed responses are unavailable until a key is configured.
+- No AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) is currently configured. AI features can use their deterministic fallbacks, but provider-backed responses are unavailable until a project owner/guardian configures a key. See `docs/AI_PROVIDER_SETUP.md`.
 - No `STRIPE_SECRET_KEY` is currently configured, so Stripe Checkout is unavailable; the manual payment flow is separate.
-- Supabase Security Advisor reports leaked-password protection disabled (WARN). It also reports `server_rate_limits` as RLS-enabled with no policies (INFO); this is intentional because browser roles must have no access to the rate-limit table. Do not add permissive policies just to silence that informational finding.
+- Supabase organization is on the Free plan. Supabase documentation states leaked-password protection requires Pro or above, so this setting cannot be enabled on the current plan. Security Advisor reports it disabled (WARN). It also reports `server_rate_limits` as RLS-enabled with no policies (INFO); this is intentional because browser roles must have no access to the rate-limit table. Do not add permissive policies just to silence that informational finding.
 - Authenticated end-to-end tests still require disposable test accounts.
 
 
 ## Legacy user data migration gate
 
 - Read `docs/LEGACY_DATA_AUDIT.md` before any Production cutover. The active `MyPath` Supabase project currently has one Auth user/profile and no onboarding, saved opportunities, applications, portfolio items, evidence, Mentor messages, parent links, or active MyPath actions.
-- A separate Supabase project named `supabase-red-ocean` is inactive and could not be inspected without restoring it. Do not restore or migrate it without explicit project-owner approval.
+- The project owner explicitly authorized restoring `supabase-red-ocean` for a read-only audit on 2026-12-04. It was restored, but its status was still `COMING_UP` when the audit was attempted; database inspection must wait until it becomes `ACTIVE_HEALTHY`. Do not run migrations, copy records, or modify/delete user data in that project. Pause it again after the read-only audit if the platform permits.
 - Confirm the legacy app's original Supabase project and the Vercel Production project's actual Supabase URL before treating the current database as the full user base.
 - No user records were created, moved, or deleted during this audit.
 
