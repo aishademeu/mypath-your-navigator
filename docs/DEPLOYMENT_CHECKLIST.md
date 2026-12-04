@@ -62,7 +62,7 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - [ ] Upgrade the Supabase organization to a plan that includes leaked-password protection (the current organization is Free), then enable the feature in Authentication → Settings and verify it in Security Advisor.
 - [ ] Run the read-only SQL in `supabase/preflight/production_readiness.sql` and require every check to PASS.
 - [ ] Run CI: dependency audit, migration integrity, storage tests, TypeScript, and production build.
-- [ ] Complete browser E2E tests. Current CI suite uses isolated synthetic student/parent QA personas and verifies signup validation without creating Supabase users; full authenticated integration E2E still requires a dedicated staging Supabase project and disposable Auth accounts.
+- [ ] Complete the authenticated browser E2E workflow in GitHub Actions. It uses a fresh isolated local Supabase database, disposable student/parent accounts, and a private portfolio fixture; it does not touch hosted Preview or Production. Do not mark complete until the latest workflow run passes.
 - [ ] With an authenticated test account, retry the same evidence finalization request and confirm there is one metadata row and the original private object remains readable.
 - [ ] Verify signup/login with and without email confirmation, student/parent account type assignment, onboarding, parent invite/approval/revocation, portfolio CRUD/PDF, evidence upload/download/quota, opportunity save/filter, application tasks, AI Mentor, and data export.
 - [ ] Verify a fresh Preview deployment and its server-function runtime logs.
@@ -74,13 +74,13 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - No AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) is currently configured. AI features can use their deterministic fallbacks, but provider-backed responses are unavailable until a project owner/guardian configures a key. See `docs/AI_PROVIDER_SETUP.md`.
 - No `STRIPE_SECRET_KEY` is currently configured, so Stripe Checkout is unavailable; the manual payment flow is separate.
 - Supabase organization is on the Free plan. Supabase documentation states leaked-password protection requires Pro or above, so this setting cannot be enabled on the current plan. Security Advisor reports it disabled (WARN). It also reports `server_rate_limits` as RLS-enabled with no policies (INFO); this is intentional because browser roles must have no access to the rate-limit table. Do not add permissive policies just to silence that informational finding.
-- Authenticated end-to-end tests still require disposable test accounts.
+- The authenticated E2E workflow is implemented with disposable accounts in an isolated local Supabase stack. The latest run must still finish successfully before this gate is cleared.
 
 
 ## Legacy user data migration gate
 
 - Read `docs/LEGACY_DATA_AUDIT.md` before any Production cutover. The active `MyPath` Supabase project currently has one Auth user/profile and no onboarding, saved opportunities, applications, portfolio items, evidence, Mentor messages, parent links, or active MyPath actions.
-- The project owner explicitly authorized restoring `supabase-red-ocean` for a read-only audit on 2026-12-04. It was restored, but its status was still `COMING_UP` when the audit was attempted; database inspection must wait until it becomes `ACTIVE_HEALTHY`. Do not run migrations, copy records, or modify/delete user data in that project. Pause it again after the read-only audit if the platform permits.
+- The project owner explicitly authorized restoring `supabase-red-ocean` for a read-only audit on 2026-12-04. The audit completed while it was `ACTIVE_HEALTHY`: it contained zero Auth users, identities, sessions, profiles, portfolio items, opportunities, and storage objects. It was paused again and is now `INACTIVE`. No migrations or data changes were made.
 - Confirm the legacy app's original Supabase project and the Vercel Production project's actual Supabase URL before treating the current database as the full user base.
 - No user records were created, moved, or deleted during this audit.
 
