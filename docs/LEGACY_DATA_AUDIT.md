@@ -29,7 +29,7 @@ This confirms that the active project currently being queried does **not** conta
 
 ## Other Supabase project discovered and audited
 
-A second project named `supabase-red-ocean` (`cpdttjvysgbnfuzlzfqj`) was restored after explicit owner authorization on 2026-12-04, inspected using read-only database queries, and then paused again. Its status was `ACTIVE_HEALTHY` during the inspection and `PAUSING` immediately after the pause request.
+A second project named `supabase-red-ocean` (`cpdttjvysgbnfuzlzfqj`) was restored after explicit owner authorization on 2026-12-04, inspected using read-only database queries, and then paused again. Its status was `ACTIVE_HEALTHY` during the inspection and is now confirmed `INACTIVE` after the pause request.
 
 The project contains only the original initial-schema migration (`20260804194157_mypath_initial_schema`) and three public tables: `profiles`, `portfolio_items`, and `opportunities`. All are RLS-enabled. Read-only aggregate counts:
 
