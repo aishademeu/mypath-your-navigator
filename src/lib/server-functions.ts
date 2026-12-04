@@ -292,7 +292,7 @@ export const mentorChatFn = createServerFn({ method: "POST" })
     }
 
     // Retrieve context for mentor
-    const [profileRes, onboardingRes, hypothesesRes, portfolioRes, recentChatRes] =
+    const [profileRes, onboardingRes, hypothesesRes, portfolioRes, recentChatRes, nextActionRes] =
       await Promise.all([
         (supabaseAdmin as any).from("profiles").select("*").eq("id", userId).maybeSingle(),
         (supabaseAdmin as any).from("onboarding").select("*").eq("user_id", userId).maybeSingle(),
@@ -311,11 +311,19 @@ export const mentorChatFn = createServerFn({ method: "POST" })
           .eq("user_id", userId)
           .order("created_at", { ascending: false })
           .limit(8),
+        (supabaseAdmin as any)
+          .from("my_path_actions")
+          .select("action, why_it_matters, expected_outcome, supporting_recommendation, category")
+          .eq("user_id", userId)
+          .eq("status", "active")
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
       ]);
 
     const contextError =
       profileRes.error || onboardingRes.error || hypothesesRes.error ||
-      portfolioRes.error || recentChatRes.error;
+      portfolioRes.error || recentChatRes.error || nextActionRes.error;
     if (contextError) {
       throw new Error("Your mentor context could not be loaded. Please try again.");
     }
@@ -345,6 +353,15 @@ export const mentorChatFn = createServerFn({ method: "POST" })
     const reply = await generateMentorResponse({
       student: studentCtx,
       hypotheses: hypothesesRes.data || [],
+      nextAction: nextActionRes.data
+        ? {
+            action: nextActionRes.data.action,
+            why_it_matters: nextActionRes.data.why_it_matters,
+            expected_outcome: nextActionRes.data.expected_outcome,
+            supporting_recommendation: nextActionRes.data.supporting_recommendation ?? undefined,
+            category: nextActionRes.data.category ?? undefined,
+          }
+        : null,
       portfolioSummary,
       conversationHistory: history,
       lang: data.lang || profileRes.data?.language || "en",
