@@ -1,4 +1,6 @@
-import { getUserSubscriptionState, type SubscriptionState } from "./billing.server";
+import { getUserSubscriptionState } from "./billing.server";
+
+/** @typedef {import("./billing.server").SubscriptionState} SubscriptionState */
 
 export const PRO_FEATURES = [
   "advanced_opportunity_intelligence",
