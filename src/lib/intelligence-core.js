@@ -2,6 +2,8 @@ const clamp = (n, min = 0, max = 100) => Math.max(min, Math.min(max, Math.round(
 const clean = (value) => typeof value === "string" ? value.trim() : "";
 const asArray = (value) => Array.isArray(value) ? value : [];
 const normalize = (value) => clean(value).toLowerCase().replace(/[^a-z0-9а-яәіңғүұқөһ]/gi, "");
+const countryAliases = { kazakhstan: "kz", қазақстан: "kz", kazakh: "kz", unitedstates: "us", usa: "us", unitedkingdom: "gb", uk: "gb" };
+const normalizeCountry = (value) => countryAliases[normalize(value)] || normalize(value);
 
 export function buildStrategyPlan(input = {}) {
   const profile = input.profile ?? {};
@@ -77,9 +79,9 @@ export function evaluateOpportunityEligibility(input = {}) {
   const opportunity = input.opportunity ?? {};
   const age = Number(profile.age);
   const grade = Number.parseInt(String(profile.grade ?? "").match(/\d+/)?.[0] ?? "", 10);
-  const country = normalize(profile.country_code || profile.country);
-  const allowed = asArray(opportunity.eligibility_countries).map(normalize);
-  const excluded = asArray(opportunity.excluded_countries).map(normalize);
+  const country = normalizeCountry(profile.country_code || profile.country);
+  const allowed = asArray(opportunity.eligibility_countries).map(normalizeCountry);
+  const excluded = asArray(opportunity.excluded_countries).map(normalizeCountry);
   const criteria = [];
   const add = (key, label, status, detail) => criteria.push({ key, label, status, detail });
 
@@ -178,7 +180,7 @@ export function auditPortfolio(input = {}) {
     }
   }
 
-  const possible = 7 + (items.length ? 15 : 0) + (items.length >= 3 ? 10 : 0) +
+  const possible = (items.length ? 15 : 0) + (items.length >= 3 ? 10 : 0) +
     (documented ? 20 : 0) + (detailed ? 20 : 0) + (roleSpecific ? 14 : 0) + (outcomeSpecific ? 14 : 0);
   return {
     score: clamp(possible),
