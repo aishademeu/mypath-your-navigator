@@ -342,6 +342,17 @@ export const getSchoolDashboardFn = createServerFn({ method: "POST" })
     return { workspace: workspaceRes.data, students, memberRole: membership.role };
   });
 
+export const getMySchoolSharesFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await rateLimit(context.userId, "school_shares_read", 20);
+    const { data, error } = await (supabaseAdmin as any).from("school_student_shares")
+      .select("id,workspace_id,scopes,status,expires_at,created_at,workspace:school_workspaces(name)")
+      .eq("student_id", context.userId).order("created_at", { ascending: false }).limit(20);
+    if (error) throw new Error("Your school sharing permissions could not be loaded.");
+    return { shares: data ?? [] };
+  });
+
 export const revokeSchoolShareFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d: { workspaceId: string }) => {
