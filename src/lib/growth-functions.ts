@@ -118,13 +118,13 @@ export const createStrategyPlanFn = createServerFn({ method: "POST" })
       portfolio: ctx.portfolio, evidence: ctx.evidence, savedOpportunities: savedIds,
     });
     const plan = await enrichStrategyWithAI(basePlan, ctx, data.lang ?? "en");
-    const { data, error } = await (supabaseAdmin as any).rpc("replace_active_strategy_plan", {
+    const { data: planRecord, error } = await (supabaseAdmin as any).rpc("replace_active_strategy_plan", {
       p_user_id: userId, p_title: plan.title, p_focus: plan.focus,
       p_plan_30_days: plan.plan_30_days, p_plan_90_days: plan.plan_90_days,
       p_weekly_goals: plan.weekly_goals,
     });
-    if (error || !data) throw new Error("Your strategy plan could not be saved.");
-    return { plan: data, context: plan.context, risks: plan.risks, source: plan.source };
+    if (error || !planRecord) throw new Error("Your strategy plan could not be saved.");
+    return { plan: planRecord, context: plan.context, risks: plan.risks, source: plan.source };
   });
 
 export const getStrategyWorkspaceFn = createServerFn({ method: "POST" })
