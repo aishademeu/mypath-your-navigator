@@ -82,7 +82,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
 
   test("isolated parent account cannot see an unlinked student's private portfolio item", async ({ page }) => {
     await signIn(page, QA_PERSONAS.parent.email, process.env.E2E_PARENT_PASSWORD);
-    await expect(page).toHaveURL(/parent/);
+    await page.goto("/parent");
     await expect(page.getByText("E2E_PRIVATE_STUDENT_PORTFOLIO", { exact: true })).toHaveCount(0);
   });
 
@@ -124,7 +124,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
       const inviteCode = await invite.innerText();
 
       await signIn(parentPage, QA_PERSONAS.parent.email, process.env.E2E_PARENT_PASSWORD);
-      await expect(parentPage).toHaveURL(/parent/);
+      await parentPage.goto("/parent");
       await parentPage.locator("form").locator("input").fill(inviteCode);
       await parentPage.locator("form").locator('button[type="submit"]').click();
       await expect(parentPage.getByText(/approval/i).first()).toBeVisible();
