@@ -166,7 +166,7 @@ CREATE POLICY "School members can read their workspace" ON public.school_workspa
   FOR SELECT TO authenticated USING (
     EXISTS (
       SELECT 1 FROM public.school_memberships m
-      WHERE m.workspace_id = id AND m.user_id = (SELECT auth.uid()) AND m.status = 'active'
+      WHERE m.workspace_id = school_workspaces.id AND m.user_id = (SELECT auth.uid()) AND m.status = 'active'
     )
   );
 DROP POLICY IF EXISTS "Members can read own school memberships" ON public.school_memberships;
