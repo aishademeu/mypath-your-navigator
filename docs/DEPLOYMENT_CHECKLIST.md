@@ -25,8 +25,8 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 
 ## Evidence upload validation scope
 
-- The server checks the declared MIME type against format-specific file headers/container bounds, rejects malformed or truncated headers, enforces the 10 MB per-file limit, and enforces the 100 MB per-user quota.
-- These checks are not a complete PDF/image decoder and are not malware scanning. Do not describe them as antivirus protection or as proof that an uploaded document is harmless.
+- The server checks the declared MIME type against format-specific container framing: PDF header/trailer markers, PNG chunk ordering/bounds/CRCs, JPEG marker and segment framing, and WebP RIFF/chunk bounds. It rejects malformed or truncated structures, enforces the 10 MB per-file limit, and enforces the 100 MB per-user quota.
+- These checks do not fully decode or render PDF/image content and are not malware scanning. A structurally plausible file can still contain harmful or malformed payloads. Do not describe this as antivirus protection or proof that an uploaded document is harmless.
 - The evidence bucket remains private; uploads are validated server-side before evidence metadata is registered.
 - The detected MIME type must match the server-generated file extension. File object paths are unique, and repeating finalization with identical metadata returns the existing evidence row rather than creating a duplicate.
 
@@ -55,5 +55,5 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - The `SUPABASE_SERVICE_ROLE_KEY` variable has now been created in Vercel for both Preview and Production as a sensitive/secret variable. Vercel's listing confirms both environment targets exist; its API does not expose the secret value for verification. Confirm the value was pasted correctly in the Vercel UI if server-side trusted operations still report a missing-key or authentication error.
 - No AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) is currently configured. AI features can use their deterministic fallbacks, but provider-backed responses are unavailable until a key is configured.
 - No `STRIPE_SECRET_KEY` is currently configured, so Stripe Checkout is unavailable; the manual payment flow is separate.
-- The current Supabase Security Advisor warning is leaked-password protection disabled.
+- Supabase Security Advisor reports leaked-password protection disabled (WARN). It also reports `server_rate_limits` as RLS-enabled with no policies (INFO); this is intentional because browser roles must have no access to the rate-limit table. Do not add permissive policies just to silence that informational finding.
 - Authenticated end-to-end tests still require disposable test accounts.
