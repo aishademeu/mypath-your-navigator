@@ -66,8 +66,8 @@ jobs:
           parent_password="$(openssl rand -hex 24)"
           echo "::add-mask::$student_password"
           echo "::add-mask::$parent_password"
-          printf 'E2E_STUDENT_PASSWORD=%s\\n' "$student_password" >> "$GITHUB_ENV"
-          printf 'E2E_PARENT_PASSWORD=%s\\n' "$parent_password" >> "$GITHUB_ENV"
+          printf 'E2E_STUDENT_PASSWORD=%s\n' "$student_password" >> "$GITHUB_ENV"
+          printf 'E2E_PARENT_PASSWORD=%s\n' "$parent_password" >> "$GITHUB_ENV"
       - name: Create disposable student and parent accounts
         run: node scripts/e2e/setup-test-users.mjs
         env:
