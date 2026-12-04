@@ -26,11 +26,11 @@ export async function getUserSubscriptionState(userId: string): Promise<{
 
     if (data.plan === "pro") {
       if (data.status === "active") {
-        if (!data.current_period_end || new Date(data.current_period_end) > new Date()) {
+        const periodEnd = data.current_period_end ? Date.parse(data.current_period_end) : Number.NaN;
+        if (Number.isFinite(periodEnd) && periodEnd > Date.now()) {
           return { state: "PRO_ACTIVE", currentPeriodEnd: data.current_period_end, plan: "pro" };
-        } else {
-          return { state: "PRO_EXPIRED", currentPeriodEnd: data.current_period_end, plan: "pro" };
         }
+        return { state: "PRO_EXPIRED", currentPeriodEnd: data.current_period_end, plan: "pro" };
       }
       if (data.status === "cancelled") {
         return { state: "CANCELLED", currentPeriodEnd: data.current_period_end, plan: "pro" };
