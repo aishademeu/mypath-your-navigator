@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "check:migrations": "node scripts/verify-migrations.mjs",
-    "test:storage": "node --test src/lib/storage-validation.test.js"
+    "test:storage": "node --test src/lib/storage-validation.test.js",
+    "check:server-functions": "node scripts/check-server-functions.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.16",
