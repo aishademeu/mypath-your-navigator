@@ -277,15 +277,33 @@ export const claimSchoolStudentInviteFn = createServerFn({ method: "POST" })
     const { data: invite, error: inviteError } = await (supabaseAdmin as any).from("school_workspace_invites")
       .select("id,workspace_id,expires_at,max_uses,uses_count,revoked_at").eq("code_hash", codeHash).eq("purpose", "student_share").maybeSingle();
     if (inviteError || !invite || invite.revoked_at || new Date(invite.expires_at).getTime() <= Date.now() || invite.uses_count >= invite.max_uses) throw new Error("This school invitation is invalid or expired.");
-    const { data: updatedInvite, error: updateError } = await (supabaseAdmin as any).from("school_workspace_invites")
-      .update({ uses_count: invite.uses_count + 1 }).eq("id", invite.id).lt("uses_count", invite.max_uses).is("revoked_at", null).select("id").maybeSingle();
-    if (updateError || !updatedInvite) throw new Error("This school invitation has reached its limit.");
-    const { data: share, error } = await (supabaseAdmin as any).from("school_student_shares").upsert({
+    const { data: claimedWorkspaceId, error: consumeError } = await (supabaseAdmin as any).rpc("consume_school_workspace_invite", { p_code_hash: codeHash });
+    if (consumeError || claimedWorkspaceId !== invite.workspace_id) throw new Error("This school invitation has already been used or expired.");
+    const sharePayload = {
       workspace_id: invite.workspace_id, student_id: context.userId, granted_by: context.userId,
       scopes: data.scopes, status: "approved", expires_at: new Date(Date.now() + 90 * 86400000).toISOString(), revoked_at: null,
-    }, { onConflict: "workspace_id,student_id" }).select("*").single();
+    };
+    const { data: existingShare, error: existingShareError } = await (supabaseAdmin as any).from("school_student_shares")
+      .select("id").eq("workspace_id", invite.workspace_id).eq("student_id", context.userId)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (existingShareError) throw new Error("Existing school permissions could not be checked.");
+    const shareQuery = existingShare
+      ? (supabaseAdmin as any).from("school_student_shares").update(sharePayload).eq("id", existingShare.id)
+      : (supabaseAdmin as any).from("school_student_shares").insert(sharePayload);
+    const { data: share, error } = await shareQuery.select("*").single();
     if (error || !share) throw new Error("Your school sharing consent could not be saved.");
     return { share };
+  });
+
+export const getMySchoolWorkspacesFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await rateLimit(context.userId, "school_workspaces_read", 20);
+    const { data, error } = await (supabaseAdmin as any).from("school_memberships")
+      .select("role,workspace:school_workspaces(id,name,status)")
+      .eq("user_id", context.userId).eq("status", "active");
+    if (error) throw new Error("School workspaces could not be loaded.");
+    return { workspaces: (data ?? []).map((row: any) => ({ ...row.workspace, role: row.role })).filter((w: any) => w?.status === "active") };
   });
 
 export const getSchoolDashboardFn = createServerFn({ method: "POST" })
@@ -296,7 +314,6 @@ export const getSchoolDashboardFn = createServerFn({ method: "POST" })
   })
   .handler(async ({ context, data }) => {
     await rateLimit(context.userId, "school_dashboard", 20);
-    await requireProFeature(context.userId, "parent_school_collaboration");
     const { data: membership, error: memberError } = await (supabaseAdmin as any).from("school_memberships")
       .select("id,role").eq("workspace_id", data.workspaceId).eq("user_id", context.userId).eq("status", "active").maybeSingle();
     if (memberError || !membership) throw new Error("You do not have access to this school workspace.");
