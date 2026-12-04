@@ -13,6 +13,7 @@ import {
   type Opportunity,
 } from "@/lib/opportunities";
 import { rankOpportunities } from "@/lib/matching";
+import { countryMatches } from "@/lib/country-normalization";
 import {
   useSession,
   useProfile,
@@ -252,13 +253,7 @@ function OpportunitiesPage() {
       .filter((r) => cat === "All" || r.opp.category === cat)
       .filter((r) => !eligibleOnly || r.eligible)
       .filter((r) => g == null || ((r.opp.minGrade ?? 6) <= g && (r.opp.maxGrade ?? 12) >= g))
-      .filter(
-        (r) =>
-          !country ||
-          !r.opp.countries ||
-          r.opp.countries === "worldwide" ||
-          (r.opp.countries as string[]).includes(country),
-      )
+      .filter((r) => countryMatches(country || null, r.opp.countries))
       .filter((r) => !format || r.opp.format === format)
       .filter((r) => !cost || r.opp.cost === cost)
       .filter(
