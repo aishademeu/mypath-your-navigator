@@ -144,20 +144,14 @@ function PricingPage() {
                   ) : (
                     <>
                       <button
-                        onClick={() => {
-                          if (!user) {
-                            window.location.href = "/auth?mode=signup";
-                            return;
-                          }
-                          setManualOpen(true);
-                        }}
-                        className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-gradient-to-r from-gold to-lavender px-6 py-3 text-sm font-bold text-navy shadow-lg transition hover:opacity-95"
+                        type="button"
+                        disabled
+                        className="inline-flex min-h-[48px] w-full cursor-not-allowed items-center justify-center rounded-full bg-white/15 px-6 py-3 text-sm font-bold text-ivory/70"
                       >
-                        {dict.pro.upgradeButton}{" "}
-                        →
+                        {dict.pro.proComingSoon}
                       </button>
-                      <p className="text-center text-[11px] text-ivory/60">
-                        {dict.pro.kaspiSupport}
+                      <p className="text-center text-xs leading-relaxed text-ivory/70">
+                        {dict.pro.proAvailabilityNote}
                       </p>
                     </>
                   )}
