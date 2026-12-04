@@ -33,6 +33,20 @@ async function getAccountRole(userId: string): Promise<string | null> {
   if (error) throw error;
   return data?.role ?? null;
 }
+
+const PRO_ONLY_MENTOR_TERMS = [
+  "essay", "эссе", "cv review", "resume", "резюме", "резуме",
+  "admission chance", "admission probability", "college chances",
+  "шанс поступ", "вероятность поступ", "ықтималдықпен түсу",
+  "roadmap", "дорожная карта", "жол картасы",
+  "deep profile analysis", "deep analysis", "глубокий анализ",
+  "терең талдау", "portfolio analysis", "анализ портфолио", "портфолио талдау",
+];
+
+function isProOnlyMentorRequest(message: string): boolean {
+  const normalized = message.toLocaleLowerCase().replace(/\\s+/g, " ").trim();
+  return PRO_ONLY_MENTOR_TERMS.some((term) => normalized.includes(term));
+}
 import {
   runAdaptiveDiscoveryTurn,
   generateCareerHypotheses,
@@ -48,6 +62,7 @@ import {
 } from "./telegram.server";
 import {
   createStripeCheckoutSession,
+  getUserSubscriptionState,
   submitManualPayment,
   verifyManualPayment,
 } from "./billing.server";
@@ -280,6 +295,15 @@ export const mentorChatFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const userId = context.userId;
     await enforceServerRateLimit(userId, "mentor_chat", 20, 600);
+
+    // Premium mentor prompts must be authorized on the server as well as hidden
+    // in the UI. Client-side keyword gates are UX only and can be bypassed.
+    if (isProOnlyMentorRequest(data.message)) {
+      const subscription = await getUserSubscriptionState(userId);
+      if (subscription.state !== "PRO_ACTIVE") {
+        throw new Error("This mentor request requires an active MyPath Pro subscription.");
+      }
+    }
 
     // Persist the user's message before generating a response.
     const { error: userMessageError } = await (supabaseAdmin as any).from("chat_messages").insert({
