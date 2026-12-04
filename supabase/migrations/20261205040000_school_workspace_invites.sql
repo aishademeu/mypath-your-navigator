@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS public.school_workspace_invites (
   workspace_id uuid NOT NULL REFERENCES public.school_workspaces(id) ON DELETE CASCADE,
   code_hash text NOT NULL UNIQUE,
   purpose text NOT NULL DEFAULT 'student_share' CHECK (purpose = 'student_share'),
-  created_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  created_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   expires_at timestamptz NOT NULL,
   max_uses integer NOT NULL DEFAULT 100 CHECK (max_uses BETWEEN 1 AND 500),
   uses_count integer NOT NULL DEFAULT 0 CHECK (uses_count >= 0),
