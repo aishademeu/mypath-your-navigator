@@ -76,7 +76,7 @@ CREATE INDEX IF NOT EXISTS readiness_snapshots_user_created_idx
 CREATE TABLE IF NOT EXISTS public.school_workspaces (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL CHECK (length(trim(name)) BETWEEN 2 AND 120),
-  created_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  created_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   invite_code_hash text UNIQUE,
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended')),
   created_at timestamptz NOT NULL DEFAULT now()
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS public.school_student_shares (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   workspace_id uuid NOT NULL REFERENCES public.school_workspaces(id) ON DELETE CASCADE,
   student_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  granted_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  granted_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   scopes text[] NOT NULL DEFAULT ARRAY['readiness_summary','portfolio_summary']::text[],
   status text NOT NULL DEFAULT 'approved' CHECK (status IN ('approved','revoked','expired')),
   expires_at timestamptz NOT NULL DEFAULT (now() + interval '90 days'),
