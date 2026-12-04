@@ -109,6 +109,21 @@ Known gaps / not yet proven:
 - Calendar export and advanced reports need end-to-end validation.
 - E2E currently covers only a subset of signup/login and parent/student privacy. It does not yet prove the complete paid product.
 
+## 4.1 Engineering status — 5 December 2026
+
+Implemented in the current rebuild branch:
+- Portfolio AI polishing checks the authenticated user's subscription on the server and rejects any state other than `PRO_ACTIVE`.
+- Both the application-side subscription evaluator and the database `is_pro()` function fail closed: missing, invalid, or expired period ends do not grant Pro.
+- Subscription state evaluation has automated tests for active, expired, missing/invalid expiry, exact-boundary expiry, cancelled, payment-failed, and free states. The quality workflow passed these tests.
+- Browser E2E coverage now includes application status/task updates and the student-controlled parent invite → approval → overview → revocation flow, in addition to signup/login validation and unlinked-parent privacy checks.
+- The browser workflow uses the TanStack Vite dev server for the integration tests because this repository's Nitro output targets Cloudflare Workers while the current TanStack preview plugin expects a Node server bundle. The production build is checked separately in Quality CI.
+
+Still not proven / incomplete:
+- The expanded browser E2E run has not yet completed successfully; do not call the new scenarios passed until the GitHub Actions run reports success.
+- The only currently enforced Pro server feature is portfolio AI polishing. The other planned Pro modules do not yet have complete UI, entitlements, usage limits, and server-side enforcement.
+- The new SQL expiry migration is committed to the rebuild branch but has not been applied to the active hosted Supabase project.
+- Pro payment activation, recurring billing, refunds, cancellation and reconciliation are not production-ready.
+
 ## 5. Acceptance criteria before charging 5,000 ₸
 
 1. A user can see a precise Free/Pro comparison before payment.
