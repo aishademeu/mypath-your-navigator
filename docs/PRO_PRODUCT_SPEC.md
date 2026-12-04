@@ -111,20 +111,29 @@ Known gaps / not yet proven:
 
 ## 4.1 Engineering status — 5 December 2026
 
-Implemented in the current rebuild branch:
-- Portfolio AI polishing checks the authenticated user's subscription on the server and rejects any state other than `PRO_ACTIVE`.
-- A central server-side Pro entitlement registry now defines ten planned feature keys; portfolio AI polishing is the only paid server operation currently wired to it. The registry is not evidence that all ten modules are built or gated.
-- Both the application-side subscription evaluator and the database `is_pro()` function fail closed: missing, invalid, or expired period ends do not grant Pro.
-- Subscription state evaluation and the new transparent Readiness score have automated tests. The quality workflow passed TypeScript and the production build after the Readiness dashboard integration.
-- Browser E2E coverage includes signup/login validation, private portfolio ownership, application/task flow (including a due date), and the student-controlled parent invite → approval → overview → revocation flow. The local test setup now creates its own deterministic opportunity fixture and ephemeral masked QA passwords.
-- The browser workflow uses the TanStack Vite dev server for the integration tests because this repository's Nitro output targets Cloudflare Workers while the current TanStack preview plugin expects a Node server bundle. The production build is checked separately in Quality CI.
+Implemented in the current rebuild branch (not yet deployed):
+- Central Pro entitlement registry defines ten feature keys. Server-side checks are wired for Personal Strategy Studio, Advanced Opportunity Intelligence, Portfolio Intelligence, specialist AI Mentor modes, Readiness history, and student-approved School Collaboration; portfolio AI polishing retains its existing server check.
+- Personal Strategy Studio creates versioned 30/90-day plans, weekly goals, and saved weekly reviews. It uses the configured server AI provider when a key exists and a deterministic personalized fallback otherwise.
+- Opportunity Intelligence checks recorded age, grade, country, deadline, and requirement data. Unknown fields remain unknown; the result explicitly is not an admissions decision.
+- Portfolio Intelligence stores a completeness/evidence/role/outcome audit and optional target-opportunity alignment gaps.
+- AI Mentor has general, career, academic, applications, startup, research, and portfolio modes. Specialist modes are server-gated.
+- Readiness Pro stores historical snapshots with evidence coverage and next steps. It measures recorded activity, not talent or admission chances.
+- School Collaboration supports educator workspaces, time-limited student invitations, scoped student consent, anonymized educator summaries, and student revocation.
+- Added private Storage owner-policy SQL for the evidence bucket. It has not been executed because the automation role does not own `storage.objects`; only the authorized database owner can apply it.
+- Added draft Privacy Notice and Terms pages in EN/RU/KK, an in-app support request page, a production runbook, a billing provider contract, and a bounded staging smoke-load script.
+- Checkout is now fail-closed unless an approved provider and required webhook configuration are present. The database has an idempotent provider-event RPC, but no live payment provider, webhook endpoint, cancellation API, or refund flow is connected.
+- New Growth Studio, School, Privacy, Terms, and Support copy is available in EN/RU/KK. This is not a complete localization audit of every legacy screen.
 
 Still not proven / incomplete:
-- The latest expanded browser E2E run is still being validated after making the local fixtures deterministic; do not call the scenarios passed until the GitHub Actions run reports success.
-- The only currently enforced Pro server feature is portfolio AI polishing. The other planned Pro modules do not yet have complete UI, entitlements, usage limits, and server-side enforcement.
-- The dashboard Readiness snapshot is a transparent product-activity measure, not an admissions-readiness prediction. It is not yet the full evidence-backed Pro Readiness & Progress module.
-- The new SQL expiry migration is committed to the rebuild branch but has not been applied to the active hosted Supabase project.
-- Pro payment activation, recurring billing, refunds, cancellation and reconciliation are not production-ready.
+- Quality CI and browser E2E must pass on the same latest commit. Recent browser runs were interrupted by subsequent pushes; do not call the expanded suite passed until a complete run succeeds.
+- No AI provider secret is configured in Vercel. AI-powered features use a clearly identified deterministic fallback until an authorized project owner configures a provider secret and reviews its data-processing terms.
+- New SQL migrations are committed to the rebuild branch but have not been applied to the active hosted Supabase project.
+- Storage owner policies are prepared but not applied.
+- Stripe does not onboard businesses registered in Kazakhstan according to its official supported-country list. A legally eligible adult-authorized operator must select and contract with a provider that supports the actual business location. No workaround or borrowed account should be used.
+- Subscription event recording exists, but real recurring payments, cancellation, retries, invoices, refunds, disputes, and reconciliation remain unimplemented until a provider is selected and its signed webhook/API is integrated.
+- Privacy and Terms pages are drafts and require review by the responsible adult/legal entity and local counsel before public launch.
+- Analytics are not enabled; the smoke-load script is prepared but has not been run against a staging Preview.
+- PR #3 remains OPEN + DRAFT. No Production deployment or merge has been made.
 
 ## 5. Acceptance criteria before charging 5,000 ₸
 
