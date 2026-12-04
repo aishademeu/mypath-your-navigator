@@ -66,80 +66,26 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await expect(page.locator('input[name="email"]').locator("xpath=..").locator(".text-destructive")).toBeVisible();
     expect(authRequests).toBe(0);
   });
-  test("student QA persona sends validated student metadata to the mocked Auth endpoint", async ({ page }) => {
-    let signupPayload;
-    await page.route("**/auth/v1/signup", async (route) => {
-      signupPayload = route.request().postDataJSON();
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          id: "11111111-1111-4111-8111-111111111111",
-          aud: "authenticated",
-          role: "authenticated",
-          email: QA_PERSONAS.student.email,
-          app_metadata: { provider: "email", providers: ["email"] },
-          user_metadata: signupPayload.data,
-          identities: [],
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        }),
-      });
-    });
 
-    await page.goto("/auth?mode=signup");
-    await page.locator('input[name="name"]').fill(QA_PERSONAS.student.name);
+  test("isolated student account can sign in and read its own portfolio item", async ({ page }) => {
+    await page.goto("/auth");
     await page.locator('input[name="email"]').fill(QA_PERSONAS.student.email);
-    await page.locator('input[name="password"]').fill("ValidPass123");
-    await page.locator('input[name="age"]').fill("14");
-    await page.locator('input[name="grade"]').fill("8");
-    await page.locator('input[name="country"]').fill("Kazakhstan");
+    await page.locator('input[name="password"]').fill(process.env.E2E_STUDENT_PASSWORD);
     await page.locator('form').locator('button[type="submit"]').click();
 
-    await expect(page.locator("body")).toContainText(/email/i);
-    expect(signupPayload.data).toMatchObject({
-      requested_account_type: "student",
-      age: "14",
-      grade: "8",
-      country: "Kazakhstan",
-    });
+    await expect(page).toHaveURL(/dashboard|onboarding/);
+    await page.goto("/portfolio");
+    await expect(page.getByText("E2E_PRIVATE_STUDENT_PORTFOLIO", { exact: true })).toBeVisible();
   });
 
-  test("parent QA persona sends parent registration metadata to the mocked Auth endpoint", async ({ page }) => {
-    let signupPayload;
-    await page.route("**/auth/v1/signup", async (route) => {
-      signupPayload = route.request().postDataJSON();
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          id: "22222222-2222-4222-8222-222222222222",
-          aud: "authenticated",
-          role: "authenticated",
-          email: QA_PERSONAS.parent.email,
-          app_metadata: { provider: "email", providers: ["email"] },
-          user_metadata: signupPayload.data,
-          identities: [],
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        }),
-      });
-    });
-
-    await page.goto("/auth?mode=signup");
-    await page.locator("button").filter({ hasText: /parent/i }).first().click();
-    await page.locator('input[name="name"]').fill(QA_PERSONAS.parent.name);
+  test("isolated parent account cannot see an unlinked student's private portfolio item", async ({ page }) => {
+    await page.goto("/auth");
     await page.locator('input[name="email"]').fill(QA_PERSONAS.parent.email);
-    await page.locator('input[name="password"]').fill("ParentPass123");
-    await page.locator('input[name="country"]').fill("Kazakhstan");
+    await page.locator('input[name="password"]').fill(process.env.E2E_PARENT_PASSWORD);
     await page.locator('form').locator('button[type="submit"]').click();
 
-    await expect(page.locator("body")).toContainText(/email/i);
-    expect(signupPayload.data).toMatchObject({
-      requested_account_type: "parent",
-      country: "Kazakhstan",
-    });
-    expect(signupPayload.data).not.toHaveProperty("age");
+    await expect(page).toHaveURL(/parent/);
+    await expect(page.getByText("E2E_PRIVATE_STUDENT_PORTFOLIO", { exact: true })).toHaveCount(0);
   });
 
 });
