@@ -16,6 +16,14 @@ The service-role key must be stored as an encrypted/sensitive environment variab
 
 The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is missing. Authenticated server functions, private evidence uploads/downloads, parent access operations, and other trusted database actions will not work without it.
 
+## Signup and account roles
+
+- The `auth.users` signup trigger creates the profile and consent-log row in the same database transaction. It validates the self-reported student age range before storing age, birth year, grade, country, and phone, so the profile is complete even when email confirmation delays the first authenticated session.
+- Student and parent are self-selected account types. Authenticated users may change only between these two account types; the database trigger still blocks self-assignment of `admin`.
+- A parent role is not a grant to student data. Parent overview requests still require an approved `parent_student_links` row, and the server returns only the explicit allowlisted summary.
+- Email-confirmation redirects and the first subsequent login must both complete the requested account type before sending the user to the student onboarding or parent portal.
+- The read-only preflight checks the account-role trigger and the signup profile/consent trigger.
+
 ## Server-side abuse protection
 
 - All 22 authenticated POST server actions use the database-backed `consume_server_rate_limit` RPC with per-user/action quotas.
@@ -46,7 +54,7 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - [ ] Run CI: dependency audit, migration integrity, storage tests, TypeScript, and production build.
 - [ ] Complete authenticated E2E tests using separate disposable student and parent accounts.
 - [ ] With an authenticated test account, retry the same evidence finalization request and confirm there is one metadata row and the original private object remains readable.
-- [ ] Verify signup/login, onboarding, parent invite/approval/revocation, portfolio CRUD/PDF, evidence upload/download/quota, opportunity save/filter, application tasks, AI Mentor, and data export.
+- [ ] Verify signup/login with and without email confirmation, student/parent account type assignment, onboarding, parent invite/approval/revocation, portfolio CRUD/PDF, evidence upload/download/quota, opportunity save/filter, application tasks, AI Mentor, and data export.
 - [ ] Verify a fresh Preview deployment and its server-function runtime logs.
 - [ ] Only then review and merge the pull request and schedule Production deployment.
 
