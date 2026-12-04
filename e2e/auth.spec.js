@@ -100,7 +100,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.getByRole("button", { name: /add task/i }).click();
     await expect(page.getByText("E2E_TASK_PREPARE_RESEARCH_ESSAY", { exact: true })).toBeVisible();
 
-    await page.getByRole("button", { name: "Planning", exact: true }).click();
+    await page.getByRole("button", { name: "Planning", exact: true }).last().click();
     await expect(page.getByText("Planning", { exact: true }).first()).toBeVisible();
   });
 
@@ -135,7 +135,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
       await expect(parentPage.getByText("E2E_PRIVATE_STUDENT_PORTFOLIO", { exact: true })).toBeVisible();
 
       studentPage.once("dialog", (dialog) => dialog.accept());
-      await studentPage.getByRole("button", { name: /revoke parent access/i }).click();
+      await studentPage.getByRole("button", { name: /revoke access/i }).click();
       await expect(studentPage.getByRole("status")).toContainText(/revoked/i);
 
       await parentPage.reload();
