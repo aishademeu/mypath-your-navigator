@@ -56,10 +56,10 @@ function gradeOk(opp: Opportunity, grade?: number | null): boolean {
   return true;
 }
 
+import { countryMatches } from "./country-normalization";
+
 function countryOk(opp: Opportunity, country?: string | null): boolean {
-  if (!country) return true;
-  if (!opp.countries || opp.countries === "worldwide") return true;
-  return opp.countries.some((c) => c.toLowerCase() === country.toLowerCase());
+  return countryMatches(country, opp.countries);
 }
 
 export function matchOpportunity(opp: Opportunity, ctx: ProfileContext): MatchResult {
