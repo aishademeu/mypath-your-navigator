@@ -144,10 +144,11 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     const popupPromise = page.waitForEvent("popup");
     await evidenceButton.click();
     const evidencePopup = await popupPromise;
-    await evidencePopup.waitForURL(/\/storage\/v1\/object\/sign\/evidence\//, {
-      timeout: 15000,
-    });
-    const signedUrl = evidencePopup.url();
+    // Storage serves evidence as an attachment. Chromium emits a download
+    // event and aborts the popup document navigation, so wait for the download
+    // instead of page.waitForURL("load"), which reports ERR_ABORTED.
+    const download = await evidencePopup.waitForEvent("download", { timeout: 15000 });
+    const signedUrl = download.url();
     expect(signedUrl).toContain("/storage/v1/object/sign/evidence/");
     const downloadResponse = await page.request.get(signedUrl);
     expect(downloadResponse.ok()).toBeTruthy();
