@@ -76,7 +76,8 @@ function SchoolPage() {
   };
 
   const createInvite = async () => {
-    if (!isPro) { openUpgrade(copy.locked); return; }
+    // Educators issue invitations for their workspace; the student's Pro entitlement
+    // is checked separately when the student claims the invitation.
     const result = await run("invite", () => (createSchoolStudentInviteFn as any)({ data: { workspaceId } }));
     if (result?.code) setNewInvite(result.code);
   };
