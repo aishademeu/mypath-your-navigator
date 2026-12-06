@@ -76,6 +76,10 @@ jobs:
         env:
           E2E_STUDENT_EMAIL: student.qa@example.com
           E2E_PARENT_EMAIL: parent.qa@example.com
+      - name: Verify evidence quota and idempotent finalization RPC
+        run: node scripts/e2e/test-evidence-quota.mjs
+        env:
+          E2E_STUDENT_EMAIL: student.qa@example.com
       - name: Run browser E2E tests
         run: npx playwright test
         env:
