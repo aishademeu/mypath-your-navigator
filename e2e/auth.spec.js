@@ -143,7 +143,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.getByRole("button", { name: /run portfolio audit/i }).click();
     await expect(page.getByText(/audit reviews portfolio completeness/i)).toBeVisible();
 
-    await page.locator("select").first().selectOption({ label: /ISSAI High School AI Research Fellowship/i });
+    await page.locator("main select").first().selectOption({ label: "ISSAI High School AI Research Fellowship" });
     await page.getByRole("button", { name: /check eligibility/i }).click();
     await expect(page.getByText("not eligible", { exact: true })).toBeVisible();
 
@@ -159,7 +159,8 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     try {
       await signIn(educatorPage, QA_PERSONAS.parent.email, process.env.E2E_PARENT_PASSWORD);
       await educatorPage.goto("/school");
-      await educatorPage.locator("select").selectOption({ label: "E2E Test School Workspace" });
+      await expect(educatorPage.locator("main select option", { hasText: "E2E Test School Workspace" })).toHaveCount(1);
+      await educatorPage.locator("main select").first().selectOption({ label: "E2E Test School Workspace" });
       await educatorPage.getByRole("button", { name: /create student invite/i }).click();
       const invite = educatorPage.getByText(/^MP-SCHOOL-[A-HJ-NP-Z2-9]{32}$/);
       await expect(invite).toBeVisible();
