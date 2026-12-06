@@ -63,11 +63,18 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - [ ] Upgrade the Supabase organization to a plan that includes leaked-password protection (the current organization is Free), then enable the feature in Authentication → Settings and verify it in Security Advisor.
 - [ ] Run the read-only SQL in `supabase/preflight/production_readiness.sql` and require every check to PASS.
 - [ ] Run CI: dependency audit, migration integrity, storage tests, TypeScript, and production build.
-- [ ] Complete the authenticated browser E2E workflow in GitHub Actions. It uses a fresh isolated local Supabase database, disposable student/parent accounts, and a private portfolio fixture; it does not touch hosted Preview or Production. Do not mark complete until the latest workflow run passes.
+- [x] Complete the authenticated browser E2E workflow in GitHub Actions. Latest successful run: [47682885764](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47682885764), on the current documentation commit. It uses a fresh isolated local Supabase database and disposable student/parent accounts; it does not touch hosted Preview or Production. Evidence upload/download, quota rejection, and orphan-object cleanup remain separate manual/integration gates below.
 - [ ] With an authenticated test account, retry the same evidence finalization request and confirm there is one metadata row and the original private object remains readable.
 - [ ] Verify signup/login with and without email confirmation, student/parent account type assignment, onboarding, parent invite/approval/revocation, portfolio CRUD/PDF, evidence upload/download/quota, opportunity save/filter, application tasks, AI Mentor, and data export.
 - [ ] Verify a fresh Preview deployment and its server-function runtime logs.
 - [ ] Only then review and merge the pull request and schedule Production deployment.
+
+## Latest verification update (2026-12-06)
+
+- Browser E2E rerun [47682885764](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47682885764) passed on commit `653d311129dc7273df4c016f6efbca746f62f168`. All setup, migration, account creation, browser tests, test-account cleanup, local Supabase shutdown, and report-upload steps completed successfully.
+- Preview deployment for the preceding application-code head remains READY. The exact documentation-only commit does not change the deployed application bundle.
+- A recent 30-minute Preview runtime-log query returned no error/fatal entries; this is only an absence of matching log events in that short window, not proof of full runtime correctness.
+- Authenticated E2E currently does not exercise the private evidence upload/download path. Add that coverage before calling evidence storage launch-ready. Also ensure E2E cleanup removes Storage objects as well as Auth/database fixtures.
 
 ## Current known blockers
 
