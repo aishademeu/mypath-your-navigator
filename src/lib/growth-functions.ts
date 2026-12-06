@@ -326,7 +326,7 @@ export const createSchoolStudentInviteFn = createServerFn({ method: "POST" })
 export const claimSchoolStudentInviteFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d: { code: string; scopes: string[] }) => {
-    if (!d || typeof d.code !== "string" || !/^MP-SCHOOL-[A-HJ-NP-Z2-9]{32}$/.test(d.code)) throw new Error("Invalid school invitation code");
+    if (!d || typeof d.code !== "string" || !/^MP-SCHOOL-[A-HJ-NP-Z2-9]{24}$/.test(d.code)) throw new Error("Invalid school invitation code");
     if (!Array.isArray(d.scopes) || d.scopes.length < 1 || d.scopes.length > 3 || d.scopes.some((s) => !SCHOOL_SCOPES.includes(s))) throw new Error("Choose valid sharing permissions");
     return { code: d.code, scopes: [...new Set(d.scopes)] };
   })
