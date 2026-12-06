@@ -174,7 +174,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
 
       await educatorPage.reload();
       await educatorPage.goto("/school");
-      await educatorPage.locator("select").selectOption({ label: "E2E Test School Workspace" });
+      await educatorPage.locator("main select").first().selectOption({ label: "E2E Test School Workspace" });
       await expect(educatorPage.getByText(/Student #1/i)).toBeVisible();
 
       await studentPage.reload();
@@ -182,7 +182,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
       await expect(studentPage.getByRole("status")).toContainText(/access revoked|доступ отозван|қолжетімділік қайтарылды/i);
       await educatorPage.reload();
       await educatorPage.goto("/school");
-      await educatorPage.locator("select").selectOption({ label: "E2E Test School Workspace" });
+      await educatorPage.locator("main select").first().selectOption({ label: "E2E Test School Workspace" });
       await expect(educatorPage.getByText(/Student #1/i)).toHaveCount(0);
     } finally {
       await studentContext.close();
