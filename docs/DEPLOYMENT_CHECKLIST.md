@@ -28,6 +28,7 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 ## Server-side abuse protection
 
 - All 22 authenticated POST server actions use the database-backed `consume_server_rate_limit` RPC with per-user/action quotas.
+- Global request middleware includes TanStack Start's same-origin CSRF protection for server-function RPCs.
 - The rate-limit table is RLS-enabled, has no browser policies, and is writable only by the trusted server role. The RPC is SECURITY INVOKER and executable only by `service_role`.
 - If the database rate-limit check fails, the server action fails closed instead of silently bypassing the limit.
 - The quotas cover Discovery, AI Mentor, portfolio polish, parent linking and consent, evidence uploads/downloads, reports, payment submissions, data export/deletion, and admin operations.
@@ -43,9 +44,9 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 
 - `playwright.config.js` runs browser tests against the locally built production bundle.
 - GitHub Actions starts an isolated local Supabase stack, applies all 35 migrations to a fresh local database, and creates disposable student and parent Auth accounts using `scripts/e2e/setup-test-users.mjs`.
-- `e2e/auth.spec.js` verifies student age validation, parent-specific signup fields, weak-password validation, malformed login email handling, successful student login and own-portfolio visibility, and that a parent without an approved link cannot see a student's private portfolio item.
+- `e2e/auth.spec.js` verifies student age validation, parent-specific signup fields, weak-password validation, malformed login email handling, student login and own-portfolio visibility, parent isolation, application-task creation/status updates, Pro Growth Studio strategy/portfolio/eligibility/readiness flows, school invitation + student-consent + revocation, and parent consent/revocation.
 - The QA accounts and portfolio fixture exist only in the local CI database. `scripts/e2e/cleanup-test-users.mjs` deletes both accounts and their cascading data; the local Supabase stack is stopped after the run.
-- The workflow uses pinned Playwright 1.56.1 and Supabase CLI 2.84.2 on Ubuntu 24.04 and stores a short-lived Playwright report.
+- The workflow uses pinned Playwright 1.56.1 and Supabase CLI 2.84.2 on Ubuntu 24.04 and stores a short-lived Playwright report. The QA student receives a Pro subscription fixture; the educator invitation flow itself does not require the educator to hold Pro.
 - This is isolated authenticated E2E coverage; it does not create accounts or touch the hosted Production or Preview databases.
 
 ## Optional integrations
