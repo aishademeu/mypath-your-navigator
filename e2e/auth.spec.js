@@ -6,7 +6,13 @@ const QA_PERSONAS = {
   parent: { email: "parent.qa@mypath.invalid", name: "Parent QA" },
 };
 
+test.beforeEach(async ({ page }) => {
+  // Bypass the first-visit language chooser so each test starts at its target route.
+  await page.addInitScript(() => window.localStorage.setItem("mypath.lang", "en"));
+});
+
 async function signIn(page, email, password) {
+  await page.addInitScript(() => window.localStorage.setItem("mypath.lang", "en"));
   await page.goto("/auth");
   const emailInput = page.locator('input[name="email"]');
   const passwordInput = page.locator('input[name="password"]');
@@ -84,7 +90,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.locator('input[name="password"]').fill("any-password");
     await page.locator("form").locator('button[type="submit"]').click();
 
-    await expect(page.locator('input[name="email"]').locator("xpath=..").locator("span.text-destructive")).toBeVisible();
+    await expect(page.locator('label:has(input[name="email"]) span.text-destructive')).toBeVisible();
     expect(authRequests).toBe(0);
   });
 
