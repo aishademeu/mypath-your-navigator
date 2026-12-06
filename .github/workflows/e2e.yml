@@ -71,19 +71,19 @@ jobs:
       - name: Create disposable student and parent accounts
         run: node scripts/e2e/setup-test-users.mjs
         env:
-          E2E_STUDENT_EMAIL: student.qa@mypath.invalid
-          E2E_PARENT_EMAIL: parent.qa@mypath.invalid
+          E2E_STUDENT_EMAIL: student.qa@example.com
+          E2E_PARENT_EMAIL: parent.qa@example.com
       - name: Run browser E2E tests
         run: npx playwright test
         env:
-          E2E_STUDENT_EMAIL: student.qa@mypath.invalid
-          E2E_PARENT_EMAIL: parent.qa@mypath.invalid
+          E2E_STUDENT_EMAIL: student.qa@example.com
+          E2E_PARENT_EMAIL: parent.qa@example.com
       - name: Clean up disposable test accounts
         if: always()
         run: node scripts/e2e/cleanup-test-users.mjs
         env:
-          E2E_STUDENT_EMAIL: student.qa@mypath.invalid
-          E2E_PARENT_EMAIL: parent.qa@mypath.invalid
+          E2E_STUDENT_EMAIL: student.qa@example.com
+          E2E_PARENT_EMAIL: parent.qa@example.com
       - name: Stop isolated Supabase stack
         if: always() && steps.setup-supabase-cli.outcome == 'success'
         run: supabase stop --no-backup
