@@ -162,7 +162,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
       await expect(educatorPage.locator("main select option", { hasText: "E2E Test School Workspace" })).toHaveCount(1);
       await educatorPage.locator("main select").first().selectOption({ label: "E2E Test School Workspace" });
       await educatorPage.getByRole("button", { name: /create student invite/i }).click();
-      const invite = educatorPage.getByText(/^MP-SCHOOL-[A-HJ-NP-Z2-9]{32}$/);
+      const invite = educatorPage.getByText(/^MP-SCHOOL-[A-HJ-NP-Z2-9]{24}$/);
       await expect(invite).toBeVisible();
       const code = await invite.innerText();
 
