@@ -986,7 +986,8 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
   })
   .handler(async ({ context, data }) => {
     await enforceServerRateLimit(context.userId, "evidence_upload_complete", 20, 3600);
-    const { validateFileUpload, generateSignedEvidenceUrl, isFileExtensionMatchingMimeType } = await import("./storage.server");
+    const { generateSignedEvidenceUrl, isFileExtensionMatchingMimeType } = await import("./storage.server");
+    const { validateFileSignatureAndSize } = await import("./storage-validation.js");
     const segments = data.storagePath.split("/");
     const filenamePattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(pdf|png|jpg|webp)$/i;
     if (
@@ -1010,13 +1011,27 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
       .download(data.storagePath);
     if (downloadError || !file) throw new Error("Uploaded file could not be verified");
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const validation = await validateFileUpload(context.userId, bytes, data.mimeType);
+
+    // Content/size validation is intentionally separate from quota accounting.
+    // The database RPC is the single atomic quota authority and checks for an
+    // identical prior finalization before charging quota again. A preflight
+    // quota check here would incorrectly reject safe network retries at 100 MB.
+    const validation = validateFileSignatureAndSize(bytes, data.mimeType);
     if (
       !validation.valid ||
       !validation.mimeType ||
       !isFileExtensionMatchingMimeType(data.storagePath, validation.mimeType)
     ) {
-      await supabaseAdmin.storage.from("evidence").remove([data.storagePath]);
+      // Do not remove a path that may already back a registered evidence row.
+      const { data: existing } = await (supabaseAdmin as any)
+        .from("evidence")
+        .select("id")
+        .eq("user_id", context.userId)
+        .eq("storage_path_or_url", data.storagePath)
+        .maybeSingle();
+      if (!existing) {
+        await supabaseAdmin.storage.from("evidence").remove([data.storagePath]);
+      }
       throw new Error(validation.error || "Uploaded file type does not match its storage extension");
     }
 
@@ -1042,7 +1057,7 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
         throw new Error("Storage quota exceeded. Remove an older evidence file before uploading another.");
       }
       if (insertError?.code === "23505") {
-        throw new Error("This evidence upload has already been finalized. Refresh your portfolio.");
+        throw new Error("This evidence upload has already been finalized with different metadata.");
       }
       throw new Error("Evidence record could not be saved");
     }
