@@ -141,17 +141,21 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     });
     await expect(evidenceButton).toBeVisible({ timeout: 20000 });
 
-    const popupPromise = page.waitForEvent("popup");
+    const signedUrlResponsePromise = page.waitForResponse((response) =>
+      response.url().includes("/storage/v1/object/sign/evidence/") &&
+      response.request().method() === "POST",
+    );
     await evidenceButton.click();
-    const popup = await popupPromise;
-    try {
-      await expect.poll(() => popup.url()).toContain("/storage/v1/object/sign/evidence/");
-      const downloadResponse = await page.request.get(popup.url());
-      expect(downloadResponse.ok()).toBeTruthy();
-      expect(await downloadResponse.body()).toEqual(validPdf);
-    } finally {
-      await popup.close();
-    }
+    const signedUrlResponse = await signedUrlResponsePromise;
+    expect(signedUrlResponse.ok()).toBeTruthy();
+    const signedUrlPayload = await signedUrlResponse.json();
+    const signedPath = signedUrlPayload.signedURL ?? signedUrlPayload.signedUrl;
+    expect(signedPath).toBeTruthy();
+    const signedUrl = new URL(signedPath, process.env.SUPABASE_URL).toString();
+    expect(signedUrl).toContain("/storage/v1/object/sign/evidence/");
+    const downloadResponse = await page.request.get(signedUrl);
+    expect(downloadResponse.ok()).toBeTruthy();
+    expect(await downloadResponse.body()).toEqual(validPdf);
   });
 
   test("isolated parent account cannot see an unlinked student's private portfolio item", async ({ page }) => {
