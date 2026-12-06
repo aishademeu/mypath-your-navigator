@@ -105,6 +105,55 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await expect(page.getByText("E2E_PRIVATE_STUDENT_PORTFOLIO", { exact: true })).toBeVisible();
   });
 
+  test("student can upload private evidence, download it with a signed URL, and reject malformed files", async ({ page }) => {
+    await signIn(page, QA_PERSONAS.student.email, process.env.E2E_STUDENT_PASSWORD);
+    await page.goto("/portfolio");
+
+    const portfolioItem = page.locator("li").filter({
+      hasText: "E2E_PRIVATE_STUDENT_PORTFOLIO",
+    }).first();
+    await expect(portfolioItem).toBeVisible();
+    const fileInput = portfolioItem.locator('input[type="file"]');
+
+    await fileInput.setInputFiles({
+      name: "E2E_INVALID_EVIDENCE.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("This is not a PDF document"),
+    });
+    await expect(page.getByRole("status")).toContainText(
+      /Upload failed|Не удалось загрузить файл|Файлды жүктеу сәтсіз/i,
+    );
+    await expect(
+      portfolioItem.getByRole("button", { name: /E2E_INVALID_EVIDENCE\.pdf/ }),
+    ).toHaveCount(0);
+
+    const validPdf = Buffer.from(
+      "%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\nstartxref\n0\n%%EOF\n",
+    );
+    await fileInput.setInputFiles({
+      name: "E2E_VALID_EVIDENCE.pdf",
+      mimeType: "application/pdf",
+      buffer: validPdf,
+    });
+
+    const evidenceButton = portfolioItem.getByRole("button", {
+      name: /E2E_VALID_EVIDENCE\.pdf.*Private file/i,
+    });
+    await expect(evidenceButton).toBeVisible({ timeout: 20000 });
+
+    const popupPromise = page.waitForEvent("popup");
+    await evidenceButton.click();
+    const popup = await popupPromise;
+    try {
+      await expect.poll(() => popup.url()).toContain("/storage/v1/object/sign/evidence/");
+      const downloadResponse = await page.request.get(popup.url());
+      expect(downloadResponse.ok()).toBeTruthy();
+      expect(await downloadResponse.body()).toEqual(validPdf);
+    } finally {
+      await popup.close();
+    }
+  });
+
   test("isolated parent account cannot see an unlinked student's private portfolio item", async ({ page }) => {
     await signIn(page, QA_PERSONAS.parent.email, process.env.E2E_PARENT_PASSWORD);
     await page.goto("/parent");
