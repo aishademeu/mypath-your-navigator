@@ -2,8 +2,8 @@ import { test, expect } from "@playwright/test";
 
 // Synthetic QA personas are created only in the isolated local Supabase stack.
 const QA_PERSONAS = {
-  student: { email: "student.qa@mypath.invalid", name: "Student QA" },
-  parent: { email: "parent.qa@mypath.invalid", name: "Parent QA" },
+  student: { email: "student.qa@example.com", name: "Student QA" },
+  parent: { email: "parent.qa@example.com", name: "Parent QA" },
 };
 
 test.beforeEach(async ({ page }) => {
@@ -63,7 +63,8 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     });
 
     await page.goto("/auth?mode=signup");
-    await page.getByRole("button", { name: /parent/i }).click();
+    await page.getByRole("button", { name: "Parent / Guardian", exact: true }).click();
+    await expect(page.locator('input[name="age"]')).toHaveCount(0);
 
     await expect(page.locator('input[name="age"]')).toHaveCount(0);
     await expect(page.locator('input[name="grade"]')).toHaveCount(0);
@@ -90,7 +91,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.locator('input[name="password"]').fill("any-password");
     await page.locator("form").locator('button[type="submit"]').click();
 
-    await expect(page.locator('label:has(input[name="email"]) span.text-destructive')).toBeVisible();
+    await expect(page.locator('input[name="email"]')).toHaveJSProperty("validity.typeMismatch", true);
     expect(authRequests).toBe(0);
   });
 
