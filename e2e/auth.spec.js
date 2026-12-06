@@ -14,6 +14,7 @@ test.beforeEach(async ({ page }) => {
 async function signIn(page, email, password) {
   await page.addInitScript(() => window.localStorage.setItem("mypath.lang", "en"));
   await page.goto("/auth");
+  await page.waitForLoadState("networkidle");
   const emailInput = page.locator('input[name="email"]');
   const passwordInput = page.locator('input[name="password"]');
   await expect(emailInput).toBeVisible();
@@ -40,6 +41,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     });
 
     await page.goto("/auth?mode=signup");
+    await page.waitForLoadState("networkidle");
     await expect(page.locator('input[name="age"]')).toBeVisible();
 
     await page.locator('input[name="name"]').fill(QA_PERSONAS.student.name);
@@ -63,9 +65,9 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     });
 
     await page.goto("/auth?mode=signup");
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator('input[name="age"]')).toBeVisible();
     await page.getByRole("button", { name: "Parent / Guardian", exact: true }).click();
-    await expect(page.locator('input[name="age"]')).toHaveCount(0);
-
     await expect(page.locator('input[name="age"]')).toHaveCount(0);
     await expect(page.locator('input[name="grade"]')).toHaveCount(0);
     await expect(page.locator('input[name="country"]')).toBeVisible();
@@ -87,6 +89,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     });
 
     await page.goto("/auth");
+    await page.waitForLoadState("networkidle");
     await page.locator('input[name="email"]').fill("not-an-email");
     await page.locator('input[name="password"]').fill("any-password");
     await page.locator("form").locator('button[type="submit"]').click();
