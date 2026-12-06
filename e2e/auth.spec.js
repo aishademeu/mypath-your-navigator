@@ -8,9 +8,22 @@ const QA_PERSONAS = {
 
 async function signIn(page, email, password) {
   await page.goto("/auth");
-  await page.locator('input[name="email"]').fill(email);
-  await page.locator('input[name="password"]').fill(password);
+  const emailInput = page.locator('input[name="email"]');
+  const passwordInput = page.locator('input[name="password"]');
+  await expect(emailInput).toBeVisible();
+  await expect(passwordInput).toBeVisible();
+  await emailInput.fill(email);
+  await passwordInput.fill(password);
+
+  const authResponse = page.waitForResponse(
+    (response) =>
+      response.url().includes("/auth/v1/token") &&
+      response.request().method() === "POST",
+    { timeout: 20000 },
+  );
   await page.locator("form").locator('button[type="submit"]').click();
+  await authResponse;
+  await expect(page).not.toHaveURL(/\/auth(?:\?|$)/, { timeout: 15000 });
 }
 
 test.describe("MyPath authentication — isolated QA personas", () => {
@@ -28,10 +41,12 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.locator('input[name="password"]').fill("ValidPass123");
     await page.locator('input[name="age"]').fill("12");
     await page.locator('input[name="grade"]').fill("8");
-    await page.locator('input[name="country"]').fill("Kazakhstan");
+    const countryInput = page.locator('input[name="country"]');
+    await expect(countryInput).toBeVisible();
+    await countryInput.fill("Kazakhstan");
     await page.locator("form").locator('button[type="submit"]').click();
 
-    await expect(page.locator('input[name="age"]').locator("xpath=..").locator("span.text-destructive")).toBeVisible();
+    await expect(page.locator('label:has(input[name="age"]) span.text-destructive')).toBeVisible();
     expect(signupRequests).toBe(0);
   });
 
@@ -42,7 +57,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     });
 
     await page.goto("/auth?mode=signup");
-    await page.locator("button").filter({ hasText: /parent/i }).first().click();
+    await page.getByRole("button", { name: /parent/i }).click();
 
     await expect(page.locator('input[name="age"]')).toHaveCount(0);
     await expect(page.locator('input[name="grade"]')).toHaveCount(0);
@@ -54,7 +69,7 @@ test.describe("MyPath authentication — isolated QA personas", () => {
     await page.locator('input[name="country"]').fill("Kazakhstan");
     await page.locator("form").locator('button[type="submit"]').click();
 
-    await expect(page.locator('input[name="password"]').locator("xpath=..").locator("span.text-destructive")).toBeVisible();
+    await expect(page.locator('label:has(input[name="password"]) span.text-destructive')).toBeVisible();
     expect(signupRequests).toBe(0);
   });
 
