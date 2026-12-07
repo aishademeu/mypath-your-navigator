@@ -45,7 +45,7 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 ## Browser E2E coverage
 
 - `playwright.config.js` runs browser integration tests against the TanStack/Vite development server in the isolated CI environment; the separate Quality CI workflow independently verifies the production build.
-- GitHub Actions starts an isolated local Supabase stack, applies all 35 migrations to a fresh local database, and creates disposable student and parent Auth accounts using `scripts/e2e/setup-test-users.mjs`.
+- GitHub Actions starts an isolated local Supabase stack, applies all 41 migrations to a fresh local database, and creates disposable student and parent Auth accounts using `scripts/e2e/setup-test-users.mjs`.
 - `e2e/auth.spec.js` verifies student age validation, parent-specific signup fields, weak-password validation, malformed login email handling, student login and own-portfolio visibility, private evidence upload/download with exact PDF-byte comparison and malformed-file rejection, parent isolation, application-task creation/status updates, Pro Growth Studio strategy/portfolio/eligibility/readiness flows, school invitation + student-consent + revocation, and parent consent/revocation.
 - The QA accounts and portfolio fixture exist only in the local CI database. `scripts/e2e/cleanup-test-users.mjs` deletes both accounts and their cascading data; the local Supabase stack is stopped after the run.
 - The workflow uses pinned Playwright 1.56.1 and Supabase CLI 2.84.2 on Ubuntu 24.04 and stores a short-lived Playwright report. The QA student receives a Pro subscription fixture; the educator invitation flow itself does not require the educator to hold Pro.
@@ -98,3 +98,12 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - Confirm the legacy app's original Supabase project and the Vercel Production project's actual Supabase URL before treating the current database as the full user base.
 - No user records were created, moved, or deleted during this audit.
 
+
+
+## Latest branch-head follow-up (2026-12-07, head `6b278e2747ae070823c76b4f8f659d26a22ba981`)
+
+- The latest Preview deployment for this exact branch head is READY: https://mypath-your-navigator-3l1z3e7fx-aishademeu2405-5717s-projects.vercel.app. The landing route returned HTTP 200; the 30-minute error/fatal runtime-log query returned no matching entries. This is a public-route smoke check, not authenticated Preview verification.
+- Quality CI push and pull-request runs on this head reported `startup_failure` with no jobs created. These are workflow-startup failures, not failing test assertions. A rerun request was rejected by GitHub because the run is not retryable.
+- The PR-triggered Browser E2E run completed all migrations, quota/idempotency integration, browser tests, disposable-account cleanup, and local Supabase shutdown successfully; its final Playwright report-upload step was still running at the last check. Do not treat the workflow as fully completed until GitHub reports a final conclusion.
+- On the preceding code head `32c35e52548d70e8e36f846833eb60d7447e4a58`, Quality CI and Browser E2E both completed successfully. The E2E workflow passed its browser tests and quota/idempotency integration, then cleaned up disposable accounts and stopped its isolated local Supabase stack.
+- The repository contains 41 SQL migration files at this head. No hosted migrations, Production data mutations, PR merge, or Production deployment were performed.

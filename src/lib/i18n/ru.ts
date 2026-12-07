@@ -52,7 +52,7 @@ export const ru: Dict = {
     bullet3: "Портфолио, которое замечают",
     yourDirection: "Твоё направление",
     directionExample: "Социальное предпринимательство + Лидерство",
-    completeness: "72% профиля заполнено",
+    completeness: "Пример прогресса портфолио",
     whyKicker: "Зачем создан MyPath",
     whyTitle: "Слишком многие талантливые ученики так и не узнают, на что они способны.",
     whySub:

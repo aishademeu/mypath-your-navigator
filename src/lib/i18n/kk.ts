@@ -52,7 +52,7 @@ export const kk: Dict = {
     bullet3: "Байқалатын портфолио",
     yourDirection: "Сенің бағытың",
     directionExample: "Әлеуметтік кәсіпкерлік + Көшбасшылық",
-    completeness: "Профильдің 72% толтырылған",
+    completeness: "Портфолио прогресінің үлгісі",
     whyKicker: "MyPath не үшін бар",
     whyTitle: "Талантты оқушылардың көбі өз мүмкіндігін толық ашпай қалады.",
     whySub:

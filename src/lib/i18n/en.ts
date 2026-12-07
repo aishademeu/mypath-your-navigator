@@ -50,7 +50,7 @@ export const en = {
     bullet3: "Portfolio builder with PDF export",
     yourDirection: "Applications in progress",
     directionExample: "3 active applications",
-    completeness: "Portfolio: 78% complete",
+    completeness: "Example portfolio progress",
     whyKicker: "What MyPath does",
     whyTitle: "One place for your opportunities, applications, and portfolio.",
     whySub:
@@ -83,7 +83,7 @@ export const en = {
     finalCta2: "Browse opportunities",
     sampleOpportunities: "Featured opportunities",
     featuredVisualLabel: "Featured opportunity cards",
-    portfolioPreview: "Portfolio preview",
+    portfolioPreview: "Example portfolio",
     portfolioFeatureTitle: "A portfolio that's actually yours",
     portfolioFeatureSub: "Add achievements, projects, research, leadership, volunteering, certificates, and skills. See your progress and export a professional PDF.",
     portfolioFeaturePoints: ["Add, edit, delete, and reorder items","See what is missing from your portfolio","Export a professional PDF for applications"],
