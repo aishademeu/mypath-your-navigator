@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireProFeature } from "./pro-entitlements.server";
+import { isValidEvidenceStoragePath } from "./evidence-path-validation.js";
 
 async function enforceServerRateLimit(
   userId: string,
@@ -988,14 +989,9 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
     await enforceServerRateLimit(context.userId, "evidence_upload_complete", 20, 3600);
     const { generateSignedEvidenceUrl, isFileExtensionMatchingMimeType } = await import("./storage.server");
     const { validateFileSignatureAndSize } = await import("./storage-validation.js");
-    const segments = data.storagePath.split("/");
-    const filenamePattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(pdf|png|jpg|webp)$/i;
-    if (
-      segments.length !== 3 ||
-      segments[0] !== context.userId ||
-      segments[1] !== data.itemId ||
-      !filenamePattern.test(segments[2])
-    ) throw new Error("Unauthorized evidence path");
+    if (!isValidEvidenceStoragePath(context.userId, data.storagePath, data.itemId)) {
+      throw new Error("Unauthorized evidence path");
+    }
 
     const { data: item, error: itemError } = await (supabaseAdmin as any)
       .from("portfolio_items")

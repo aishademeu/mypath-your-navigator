@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { isValidEvidenceStoragePath } from "./evidence-path-validation.js";
 
 import {
   MAX_FILE_SIZE_BYTES,
@@ -106,12 +107,7 @@ export async function generateSignedEvidenceUrl(
     return { signedUrl: null, error: "Invalid user identifier" };
   }
 
-  const pathSegments = storagePath.split("/");
-  if (
-    pathSegments.length < 2 ||
-    pathSegments[0] !== userId ||
-    pathSegments.some((segment) => !segment || segment === "." || segment === ".." || segment.includes("\\"))
-  ) {
+  if (!isValidEvidenceStoragePath(userId, storagePath)) {
     return { signedUrl: null, error: "Unauthorized access to evidence path" };
   }
 

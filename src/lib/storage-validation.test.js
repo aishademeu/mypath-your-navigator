@@ -158,3 +158,21 @@ test("rejects files larger than the configured per-file limit", () => {
   assert.equal(result.valid, false);
   assert.match(result.error, /exceeds maximum allowed size/);
 });
+
+test("accepts only the exact owner/item/UUID-filename evidence path layout", async () => {
+  const { isValidEvidenceStoragePath } = await import("./evidence-path-validation.js");
+  const owner = "11111111-1111-4111-8111-111111111111";
+  const item = "22222222-2222-4222-8222-222222222222";
+  const filename = "33333333-3333-4333-8333-333333333333.pdf";
+
+  assert.equal(isValidEvidenceStoragePath(owner, `${owner}/${item}/${filename}`), true);
+  assert.equal(isValidEvidenceStoragePath(owner, `${owner}/${item}/${filename}`, item), true);
+  assert.equal(isValidEvidenceStoragePath(owner, `${owner}/${item}/33333333-3333-4333-8333-333333333333.webp`), true);
+  assert.equal(isValidEvidenceStoragePath(owner, `44444444-4444-4444-8444-444444444444/${item}/${filename}`), false);
+  assert.equal(isValidEvidenceStoragePath(owner, `${owner}/${item}/${filename}`, "55555555-5555-4555-8555-555555555555"), false);
+  assert.equal(isValidEvidenceStoragePath(owner, `${owner}/${item}/../${filename}`), false);
+  assert.equal(isValidEvidenceStoragePath(owner, `${owner}/${item}/nested/${filename}`), false);
+  assert.equal(isValidEvidenceStoragePath(owner, `${owner}/${item}/not-a-uuid.pdf`), false);
+  assert.equal(isValidEvidenceStoragePath(owner, `${owner}/${item}/33333333-3333-4333-8333-333333333333.exe`), false);
+  assert.equal(isValidEvidenceStoragePath("not-a-user-id", `${owner}/${item}/${filename}`), false);
+});
