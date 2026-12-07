@@ -1,41 +1,28 @@
--- RUN ONLY from the Supabase SQL Editor as the project database owner.
--- The ordinary migration role used by the current automation does not own storage.objects.
--- This policy set keeps the evidence bucket private and confines object access to each
--- authenticated user's own first-level folder: <auth.uid()>/<portfolio-item>/<random-file>.
--- The application continues to use server-issued signed upload/download URLs.
+-- READ-ONLY AUDIT ONLY. Do not add direct authenticated Storage CRUD policies
+-- for the current MyPath evidence-upload architecture.
+--
+-- Evidence uploads use server-issued signed upload tokens. The server validates
+-- the uploaded bytes and registers metadata through a trusted server-side RPC.
+-- Evidence downloads use server-issued signed URLs. These service-role operations
+-- do not require authenticated browser policies on storage.objects.
+--
+-- Adding browser SELECT/INSERT/UPDATE/DELETE policies here would create a second
+-- access path and could bypass server-side validation, metadata registration,
+-- and quota enforcement. Do not run CREATE POLICY or DROP POLICY statements
+-- for the current architecture.
+--
+-- If direct browser Storage access is introduced in a future design, it requires
+-- a separate security review covering ownership, portfolio-item membership,
+-- MIME/size validation, quota enforcement, and lifecycle cleanup.
 
-DROP POLICY IF EXISTS "Evidence owner can read own objects" ON storage.objects;
-CREATE POLICY "Evidence owner can read own objects"
-ON storage.objects FOR SELECT TO authenticated
-USING (
-  bucket_id = 'evidence'
-  AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
-);
-
-DROP POLICY IF EXISTS "Evidence owner can upload own objects" ON storage.objects;
-CREATE POLICY "Evidence owner can upload own objects"
-ON storage.objects FOR INSERT TO authenticated
-WITH CHECK (
-  bucket_id = 'evidence'
-  AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
-);
-
-DROP POLICY IF EXISTS "Evidence owner can update own objects" ON storage.objects;
-CREATE POLICY "Evidence owner can update own objects"
-ON storage.objects FOR UPDATE TO authenticated
-USING (
-  bucket_id = 'evidence'
-  AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
-)
-WITH CHECK (
-  bucket_id = 'evidence'
-  AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
-);
-
-DROP POLICY IF EXISTS "Evidence owner can delete own objects" ON storage.objects;
-CREATE POLICY "Evidence owner can delete own objects"
-ON storage.objects FOR DELETE TO authenticated
-USING (
-  bucket_id = 'evidence'
-  AND (storage.foldername(name))[1] = (SELECT auth.uid())::text
-);
+SELECT
+  policyname,
+  permissive,
+  roles,
+  cmd,
+  qual,
+  with_check
+FROM pg_policies
+WHERE schemaname = 'storage'
+  AND tablename = 'objects'
+ORDER BY policyname;
