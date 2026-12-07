@@ -176,3 +176,19 @@ test("accepts only the exact owner/item/UUID-filename evidence path layout", asy
   assert.equal(isValidEvidenceStoragePath(owner, `${owner}/${item}/33333333-3333-4333-8333-333333333333.exe`), false);
   assert.equal(isValidEvidenceStoragePath("not-a-user-id", `${owner}/${item}/${filename}`), false);
 });
+
+test("evidence cleanup requires a confirmed missing row", async () => {
+  const { shouldRemoveEvidenceObjectAfterLookup } = await import("./evidence-cleanup-policy.js");
+  assert.equal(shouldRemoveEvidenceObjectAfterLookup(true, false), true);
+  assert.equal(shouldRemoveEvidenceObjectAfterLookup(true, true), false);
+  assert.equal(shouldRemoveEvidenceObjectAfterLookup(false, false), false);
+  assert.equal(shouldRemoveEvidenceObjectAfterLookup(false, true), false);
+});
+
+test("evidence cleanup after RPC failure is limited to definitive quota rollback", async () => {
+  const { shouldRemoveEvidenceObjectAfterRpcError } = await import("./evidence-cleanup-policy.js");
+  assert.equal(shouldRemoveEvidenceObjectAfterRpcError("23514"), true);
+  assert.equal(shouldRemoveEvidenceObjectAfterRpcError("23505"), false);
+  assert.equal(shouldRemoveEvidenceObjectAfterRpcError("08006"), false);
+  assert.equal(shouldRemoveEvidenceObjectAfterRpcError(undefined), false);
+});

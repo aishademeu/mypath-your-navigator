@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireProFeature } from "./pro-entitlements.server";
 import { isValidEvidenceStoragePath } from "./evidence-path-validation.js";
+import { shouldRemoveEvidenceObjectAfterLookup, shouldRemoveEvidenceObjectAfterRpcError } from "./evidence-cleanup-policy.js";
 
 async function enforceServerRateLimit(
   userId: string,
@@ -1019,13 +1020,15 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
       !isFileExtensionMatchingMimeType(data.storagePath, validation.mimeType)
     ) {
       // Do not remove a path that may already back a registered evidence row.
-      const { data: existing } = await (supabaseAdmin as any)
+      const { data: existing, error: evidenceLookupError } = await (supabaseAdmin as any)
         .from("evidence")
         .select("id")
         .eq("user_id", context.userId)
         .eq("storage_path_or_url", data.storagePath)
         .maybeSingle();
-      if (!existing) {
+      // Delete only when the lookup succeeded and positively confirmed that
+      // no evidence row references this object. A DB/network error is uncertain.
+      if (shouldRemoveEvidenceObjectAfterLookup(!evidenceLookupError, Boolean(existing))) {
         await supabaseAdmin.storage.from("evidence").remove([data.storagePath]);
       }
       throw new Error(validation.error || "Uploaded file type does not match its storage extension");
@@ -1044,9 +1047,11 @@ export const completeEvidenceUploadFn = createServerFn({ method: "POST" })
     );
 
     if (insertError || !evidenceId) {
-      // A 23505 means this storage path is already registered. Never delete
-      // the object in that case: it may be the file backing an existing row.
-      if (insertError?.code !== "23505") {
+      // A quota constraint violation (23514) is a definitive transaction
+      // rollback, so the newly uploaded object is safe to remove. Preserve it
+      // for duplicate or unknown/network failures: the RPC may have committed
+      // before the response was lost.
+      if (shouldRemoveEvidenceObjectAfterRpcError(insertError?.code)) {
         await supabaseAdmin.storage.from("evidence").remove([data.storagePath]);
       }
       if (insertError?.code === "23514") {
