@@ -38,6 +38,8 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - The server checks the declared MIME type against format-specific container framing: PDF header/trailer markers, PNG chunk ordering/bounds/CRCs, JPEG marker and segment framing, and WebP RIFF/chunk bounds. It rejects malformed or truncated structures, enforces the 10 MB per-file limit, and enforces the 100 MB per-user quota.
 - These checks do not fully decode or render PDF/image content and are not malware scanning. A structurally plausible file can still contain harmful or malformed payloads. Do not describe this as antivirus protection or proof that an uploaded document is harmless.
 - The evidence bucket remains private; uploads are validated server-side before evidence metadata is registered.
+- The current evidence flow uses server-issued signed upload tokens and signed download URLs. It does not require direct authenticated browser CRUD policies on `storage.objects`; trusted server operations use the service-role client.
+- Do not apply the legacy `supabase/manual/OWNER_STORAGE_POLICIES.sql` as a policy-creation script. It is now a read-only audit query. Broad authenticated Storage policies could bypass server-side validation, evidence registration, and quota enforcement.
 - The detected MIME type must match the server-generated file extension. File object paths are unique, and repeating finalization with identical metadata returns the existing evidence row rather than creating a duplicate.
 
 ## Browser E2E coverage
@@ -69,8 +71,10 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - [ ] Verify a fresh Preview deployment and its server-function runtime logs.
 - [ ] Only then review and merge the pull request and schedule Production deployment.
 
-## Latest verification update (2026-12-06)
+## Latest verification update (2026-12-07)
 
+- Browser E2E run [47892471109](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47892471109) and push-triggered run [47892460927](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47892460927) both passed on the evidence-path-validation change. Both runs applied the full migration set to fresh isolated local Supabase databases, completed the evidence quota/idempotency integration, ran browser E2E, cleaned disposable student/parent accounts, stopped the local Supabase stack, and uploaded Playwright reports. These are isolated CI results, not hosted Preview or Production tests.
+- Quality CI run [47892471170](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47892471170) passed on the same current branch revision, including TypeScript and production build.
 - Browser E2E run [47688182222](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47688182222) passed on commit `002874338f18d95ba2d42e1dbeffc1d2e781e70a`: **10/10 tests passed**. The evidence scenario uploads a valid synthetic PDF, rejects a malformed PDF, downloads the private file through its signed URL, and compares the downloaded bytes with the original. The companion database integration passed exact 100 MiB quota enforcement, idempotent retry at quota, conflicting metadata rejection, and overflow rejection. Test cleanup deleted disposable accounts and the evidence Storage object; the isolated local Supabase stack was stopped and the Playwright report uploaded.
 - Quality CI run [47688182169](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47688182169) passed on commit `002874338f18d95ba2d42e1dbeffc1d2e781e70a`, including dependency/security gates, migration integrity, storage validation, recommendation matching, subscription expiry, readiness, growth intelligence, server-function security contract, TypeScript, and production build.
 - The E2E workflow uses only a fresh isolated local Supabase database; it does not touch hosted Preview or Production. This does not establish hosted Preview behavior.
