@@ -9,7 +9,7 @@
 - [ ] Quality CI green on the exact release commit.
 - [ ] Browser E2E green on the exact release commit, including student consent, parent revocation, school sharing, strategy creation, eligibility review, and evidence privacy.
 - [ ] All additive Supabase migrations reviewed, applied to staging, smoke-tested, then applied to production by an authorized project owner.
-- [ ] Private Storage policies reviewed and applied by the database owner from `supabase/manual/OWNER_STORAGE_POLICIES.sql`.
+- [ ] Confirm the evidence bucket is private and Storage RLS is enabled. The current signed-upload-token/signed-download-URL architecture does **not** require direct authenticated browser CRUD policies on `storage.objects`; `supabase/manual/OWNER_STORAGE_POLICIES.sql` is a read-only audit query, not a policy-creation script. Any future direct-browser Storage design requires a separate security review.
 - [ ] AI provider selected, server secret stored, data-processing terms reviewed, rate/cost limits set, and a live provider health check completed.
 - [ ] Billing provider legally available to the operating business; recurring charges, cancellation, failed payments, refunds, and webhook replay tested end to end.
 - [ ] Privacy notice and terms reviewed by the responsible adult/legal entity and local counsel.
