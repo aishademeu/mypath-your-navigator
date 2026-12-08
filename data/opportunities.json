@@ -1875,11 +1875,11 @@
     "id": "bebras-computational-thinking-2027",
     "slug": "bebras-computational-thinking-2027",
     "title": {
-      "ru": "Международный конкурс по информатике и логике «Бобер» (Bebras)",
-      "kk": "Информатика және алгоритмдік ойлаудан халықаралық «Құндыз» (Bebras) байқауы",
-      "en": "Bebras International Challenge on Informatics and Computational Thinking"
+      "ru": "Республиканская игра-конкурс по информатике «Бобер» (Bebras), Казахстан",
+      "kk": "«Құндыз» (Bebras) информатика ойыны, Қазақстан",
+      "en": "Bebras Computational Thinking Challenge — Kazakhstan 2026"
     },
-    "organization": "International Bebras Community",
+    "organization": "РНПЦ «Дарын» / International Bebras Community",
     "category": "competition",
     "directions": [
       "computer_science",
@@ -1887,34 +1887,37 @@
       "stem"
     ],
     "description": {
-      "ru": "Всемирный интерактивный конкурс по алгоритмическому и вычислительному мышлению для школьников с 1 по 11 классы. Задачи не требуют предварительных знаний языков программирования и проверяют фундаментальную логику, понимание структур данных и алгоритмов.",
-      "kk": "1–11 сынып оқушыларына арналған алгоритмдік және логикалық ойлаудан халықаралық интерактивті байқау. Бағдарламалау тілін білуді талап етпейді, таза логика мен алгоритмдік есептерден тұрады.",
-      "en": "Global challenge on computational thinking and problem solving for school students. Accessible without prior coding experience, featuring interactive puzzles that explore discrete mathematics, algorithms, and informatics concepts."
+      "ru": "В Казахстане конкурс 2026–2027 учебного года проводится для учащихся 3–11 классов. Проверяет логику, алгоритмизацию и вычислительное мышление. Регистрация и подтверждение участия проходят в личном кабинете games.daryn.kz с 7 по 17 декабря 2026 года; сам конкурс проводится 18–21 декабря.",
+      "kk": "Қазақстанда 2026–2027 оқу жылындағы конкурс 3–11 сынып оқушыларына арналған. Логика, алгоритмдеу және есептеу ойлауын тексереді. games.daryn.kz жүйесінде тіркелу және қатысуды растау 2026 жылғы 7–17 желтоқсанда, ал конкурс 18–21 желтоқсанда өтеді.",
+      "en": "In Kazakhstan, the 2026–2027 Bebras challenge is open to students in grades 3–11. It tests logic, algorithmic reasoning and computational thinking. Registration and participation confirmation in the games.daryn.kz account run from 7–17 December 2026; the challenge itself takes place from 18–21 December."
     },
     "summary": {
-      "ru": "Интерактивный мировой конкурс по алгоритмической логике и информатике без необходимости знания кода.",
-      "kk": "Бағдарламалау тілін білуді қажет етпейтін логика мен информатикадан халықаралық интерактивті конкурс.",
-      "en": "Global problem-solving and computational thinking challenge accessible without prior coding background."
+      "ru": "Для школьников Казахстана: подтвердить участие до 17 декабря, пройти онлайн-конкурс 18–21 декабря 2026 года.",
+      "kk": "Қазақстан оқушылары үшін: 17 желтоқсанға дейін қатысуды растау, 18–21 желтоқсанда онлайн конкурсқа қатысу.",
+      "en": "For students in Kazakhstan: confirm participation by 17 December and take the online challenge on 18–21 December 2026."
     },
     "requirements_checklist": {
       "ru": [
-        "Ученик 7–11 класса (категории Cadet, Junior, Senior)",
-        "Участие через школу или национального координатора",
-        "Прохождение 45-минутного онлайн-тура"
+        "Ученик 3–11 класса школы Казахстана",
+        "Проверить аккаунт и данные на games.daryn.kz",
+        "Зарегистрироваться или подтвердить участие с 7 по 17 декабря 2026 года до 20:00",
+        "Пройти конкурс онлайн 18–21 декабря 2026 года"
       ],
       "kk": [
-        "7–11 сынып оқушысы",
-        "Мектеп немесе ұлттық үйлестіруші арқылы қатысу",
-        "45 минуттық онлайн тесттен өту"
+        "Қазақстан мектебінің 3–11 сынып оқушысы",
+        "games.daryn.kz сайтындағы аккаунт пен деректерді тексеру",
+        "2026 жылғы 7–17 желтоқсан аралығында сағат 20:00-ге дейін тіркелу немесе қатысуды растау",
+        "2026 жылғы 18–21 желтоқсанда онлайн конкурсқа қатысу"
       ],
       "en": [
-        "Grades 7–11 student",
-        "Registration via school coordinator or national hub",
-        "45-minute online interactive challenge"
+        "Student in grades 3–11 at a school in Kazakhstan",
+        "Check the account and participant details on games.daryn.kz",
+        "Register or confirm participation between 7 and 17 December 2026 by 20:00",
+        "Complete the online challenge from 18–21 December 2026"
       ]
     },
-    "official_url": "https://www.bebras.org",
-    "source_url": "https://www.bebras.org",
+    "official_url": "https://daryn.kz/ru/bebras-ru/",
+    "source_url": "https://daryn.kz/ru/bebras-ru/",
     "cost_type": "free",
     "cost_amount": null,
     "cost_currency": null,
@@ -1924,7 +1927,9 @@
     "max_grade": 11,
     "min_age": 13,
     "max_age": 18,
-    "eligibility_countries": [],
+    "eligibility_countries": [
+      "KZ"
+    ],
     "excluded_countries": [],
     "citizenship_rule": "open",
     "citizenship_note": "Проводится в более чем 60 странах мира.",
@@ -1934,13 +1939,13 @@
       "kk"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-11-20",
+    "deadline_date": "2026-12-17",
     "cycle_year": 2027,
     "status": "active",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по bebras.org. Основная неделя Bebras проходит в ноябре."
+    "verified_at": "2026-12-08T00:00:00Z",
+    "verified_by": "MyPath catalog review",
+    "verification_note": "Rechecked against the official Daryn page on 2026-12-08. Registration and confirmation: 7–17 December 2026, 20:00; contest: 18–21 December 2026. Kazakhstan grades 3–11."
   },
   {
     "id": "international-olympiad-informatics-2027",
@@ -3249,11 +3254,11 @@
     "deadline_type": "fixed",
     "deadline_date": "2026-11-29",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "expired",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по veritasai.com. Зимняя когорта 2026/2027."
+    "verified_at": "2026-12-08T00:00:00Z",
+    "verified_by": "MyPath catalog review",
+    "verification_note": "Official Veritas AI website states that Winter applications close on 29 November 2026. The 2027 winter application deadline has passed as of 2026-12-08."
   },
   {
     "id": "lumiere-research-scholar-2027",
@@ -5545,13 +5550,13 @@
       "en"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-12-05",
+    "deadline_date": null,
     "cycle_year": 2027,
-    "status": "active",
+    "status": "hidden",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по tellurideassociation.org. 100% бесплатная престижнейшая программа."
+    "verified_at": "2026-12-08T00:00:00Z",
+    "verified_by": "MyPath catalog review",
+    "verification_note": "Hidden: the Telluride Association's official announcement dated 21 September 2026 states that it will not offer TASS summer sessions in 2027. Do not advertise a 2027 cohort."
   },
   {
     "id": "genius-olympiad-environmental-2027",
