@@ -11,6 +11,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "check:migrations": "node scripts/verify-migrations.mjs",
+    "check:opportunity-catalog": "node scripts/check-opportunity-catalog.mjs",
+    "test:opportunity-catalog": "node --test scripts/check-opportunity-catalog.test.mjs",
     "test:storage": "node --test src/lib/storage-validation.test.js",
     "check:server-functions": "node scripts/check-server-functions.mjs",
     "test:matching": "node --test src/lib/country-normalization.test.js src/lib/opportunity-matching.test.js src/lib/eligibility.test.js",
