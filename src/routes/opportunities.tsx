@@ -57,7 +57,6 @@ const COSTS = ["free", "paid", "stipend"] as const;
 type CardProps = {
   opp: Opportunity;
   qualitativeBadge: string;
-  eligible: boolean;
   eligibilityStatus: "eligible" | "ineligible" | "unknown";
   reason: string | null;
   days: number | null;
@@ -70,7 +69,6 @@ type CardProps = {
 const OpportunityCard = memo(function OpportunityCard({
   opp: o,
   qualitativeBadge,
-  eligible,
   eligibilityStatus,
   reason,
   days,
@@ -488,12 +486,11 @@ function OpportunitiesPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.map(({ opp: o, qualitativeBadge, eligible, eligibilityStatus, reasons }) => (
+              {filtered.map(({ opp: o, qualitativeBadge, eligibilityStatus, reasons }) => (
                 <OpportunityCard
                   key={o.id}
                   opp={o}
                   qualitativeBadge={qualitativeBadge}
-                  eligible={eligible}
                   eligibilityStatus={eligibilityStatus}
                   reason={reasons[0] ?? null}
                   days={daysLeft(o.deadline)}
