@@ -45,12 +45,30 @@ const STATUS_COLORS: Record<string, string> = {
 function Dashboard() {
   const { lang, dict } = useI18n();
   const { user } = useSession();
-  const { data: profile } = useProfile(user);
-  const { data: onboarding } = useOnboarding(user);
-  const { data: portfolio } = usePortfolio(user);
-  const { data: applications } = useApplications(user);
-  const { data: allTasks } = useApplicationTasks(user?.id);
-  const { data: rawOpps } = useOpportunities(lang);
+  const profileQuery = useProfile(user);
+  const onboardingQuery = useOnboarding(user);
+  const portfolioQuery = usePortfolio(user);
+  const applicationsQuery = useApplications(user);
+  const tasksQuery = useApplicationTasks(user?.id);
+  const opportunitiesQuery = useOpportunities(lang);
+
+  const { data: profile } = profileQuery;
+  const { data: onboarding } = onboardingQuery;
+  const { data: portfolio } = portfolioQuery;
+  const { data: applications } = applicationsQuery;
+  const { data: allTasks } = tasksQuery;
+  const { data: rawOpps } = opportunitiesQuery;
+
+  const dashboardQueries = [
+    profileQuery,
+    onboardingQuery,
+    portfolioQuery,
+    applicationsQuery,
+    tasksQuery,
+    opportunitiesQuery,
+  ];
+  const hasDashboardError = dashboardQueries.some((query) => query.isError);
+  const isDashboardLoading = dashboardQueries.some((query) => query.isPending);
 
   const firstName = (profile?.name ?? user?.email?.split("@")[0] ?? "there").split(" ")[0];
   const done = !!onboarding?.completed_at;
@@ -182,6 +200,30 @@ function Dashboard() {
             </Link>
           )}
         </div>
+
+        {hasDashboardError && (
+          <div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            <span>
+              {lang === "ru"
+                ? "Не все данные панели загрузились. Часть показателей может быть неполной."
+                : lang === "kk"
+                  ? "Панельдің барлық деректері жүктелмеді. Кейбір көрсеткіштер толық болмауы мүмкін."
+                  : "Some dashboard data could not be loaded. A few figures may be incomplete."}
+            </span>
+            <button
+              type="button"
+              onClick={() => void Promise.all(dashboardQueries.map((query) => query.refetch()))}
+              className="rounded-lg border border-current/25 px-3 py-1.5 text-xs font-semibold hover:bg-white/60"
+            >
+              {lang === "ru" ? "Повторить" : lang === "kk" ? "Қайталау" : "Try again"}
+            </button>
+          </div>
+        )}
+        {isDashboardLoading && !hasDashboardError && (
+          <p role="status" className="mt-4 text-xs text-navy/45">
+            {lang === "ru" ? "Загружаем данные панели…" : lang === "kk" ? "Панель деректері жүктелуде…" : "Loading your dashboard data…"}
+          </p>
+        )}
 
         {/* TOP GRID: Next Steps + Upcoming Deadlines */}
         <div className="mt-8 grid gap-5 lg:grid-cols-3">
