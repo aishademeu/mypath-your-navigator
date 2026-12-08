@@ -58,6 +58,7 @@ type CardProps = {
   opp: Opportunity;
   qualitativeBadge: string;
   eligible: boolean;
+  eligibilityStatus: "eligible" | "ineligible" | "unknown";
   reason: string | null;
   days: number | null;
   saved: boolean;
@@ -70,6 +71,7 @@ const OpportunityCard = memo(function OpportunityCard({
   opp: o,
   qualitativeBadge,
   eligible,
+  eligibilityStatus,
   reason,
   days,
   saved,
@@ -100,9 +102,11 @@ const OpportunityCard = memo(function OpportunityCard({
             {dict.categories[o.category as Category] ?? o.category}
           </span>
           <div className="flex items-center gap-1.5">
-            {!eligible && (
-              <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-medium text-destructive">
-                {dict.opportunities.checkFit}
+            {eligibilityStatus !== "eligible" && (
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${eligibilityStatus === "unknown" ? "bg-amber-100 text-amber-800" : "bg-destructive/10 text-destructive"}`}>
+                {eligibilityStatus === "unknown"
+                  ? dict.opportunities.eligibilityUnknown
+                  : dict.opportunities.eligibilityIneligible}
               </span>
             )}
             <span className="rounded-full bg-gradient-to-r from-growth/20 to-lavender/30 px-3 py-1 text-[11px] font-bold text-navy">
@@ -245,6 +249,7 @@ function OpportunitiesPage() {
   );
 
   const savedIds = useMemo(() => new Set((saved ?? []).map((s) => s.opportunity_id)), [saved]);
+  const activeMatch = active ? rankOpportunities([active], ctx)[0] : null;
 
   const filtered = useMemo(() => {
     const ranked = rankOpportunities(openList, ctx);
@@ -483,12 +488,13 @@ function OpportunitiesPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.map(({ opp: o, qualitativeBadge, eligible, reasons }) => (
+              {filtered.map(({ opp: o, qualitativeBadge, eligible, eligibilityStatus, reasons }) => (
                 <OpportunityCard
                   key={o.id}
                   opp={o}
                   qualitativeBadge={qualitativeBadge}
                   eligible={eligible}
+                  eligibilityStatus={eligibilityStatus}
                   reason={reasons[0] ?? null}
                   days={daysLeft(o.deadline)}
                   saved={savedIds.has(o.id)}
@@ -545,6 +551,21 @@ function OpportunitiesPage() {
             </div>
 
             <p className="mt-4 text-base leading-relaxed text-navy/80">{active.description}</p>
+
+            {activeMatch && activeMatch.eligibilityStatus !== "eligible" && (
+              <div role="status" className={`mt-4 rounded-2xl p-4 text-sm ${activeMatch.eligibilityStatus === "unknown" ? "border border-amber-200 bg-amber-50 text-amber-950" : "border border-destructive/20 bg-destructive/5 text-navy"}`}>
+                <div className="font-semibold">
+                  {activeMatch.eligibilityStatus === "unknown"
+                    ? dict.opportunities.eligibilityUnknown
+                    : dict.opportunities.eligibilityIneligible}
+                </div>
+                <p className="mt-1 leading-relaxed">
+                  {activeMatch.eligibilityStatus === "unknown"
+                    ? dict.opportunities.eligibilityUnknownHint
+                    : dict.opportunities.eligibilityIneligibleHint}
+                </p>
+              </div>
+            )}
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl bg-ivory p-4">
