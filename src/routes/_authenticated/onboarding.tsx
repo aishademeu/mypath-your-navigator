@@ -38,6 +38,7 @@ function Onboarding() {
   const save = useSaveOnboarding(user?.id);
 
   const [step, setStep] = useState(0);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [state, setState] = useState<Record<string, string[]>>({
     interests: [],
     opportunityTypes: [],
@@ -60,16 +61,27 @@ function Onboarding() {
   };
 
   const finish = async () => {
-    await save.mutateAsync({
-      interests: [...new Set([...state.interests, ...state.opportunityTypes])],
-      problems: [],
-      strengths: [],
-      goals: state.goals,
-      dream: null,
-      experience_level: null,
-      completed_at: new Date().toISOString(),
-    });
-    navigate({ to: "/dashboard" });
+    setSaveError(null);
+    try {
+      await save.mutateAsync({
+        interests: [...new Set([...state.interests, ...state.opportunityTypes])],
+        problems: [],
+        strengths: [],
+        goals: state.goals,
+        dream: null,
+        experience_level: null,
+        completed_at: new Date().toISOString(),
+      });
+      navigate({ to: "/dashboard" });
+    } catch {
+      setSaveError(
+        lang === "ru"
+          ? "Не удалось сохранить ответы. Проверь подключение и попробуй ещё раз."
+          : lang === "kk"
+            ? "Жауаптарды сақтау мүмкін болмады. Байланысты тексеріп, қайталап көр."
+            : "We couldn't save your answers. Check your connection and try again.",
+      );
+    }
   };
 
   const canContinue = true; // all steps optional — students can skip
@@ -134,6 +146,12 @@ function Onboarding() {
               );
             })}
           </div>
+
+          {saveError && (
+            <p role="alert" className="mt-5 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+              {saveError}
+            </p>
+          )}
 
           <div className="mt-8 flex items-center justify-between gap-3">
             <button
