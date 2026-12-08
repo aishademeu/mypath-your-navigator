@@ -2437,9 +2437,9 @@
       "stem"
     ],
     "description": {
-      "ru": "Двухгодичная программа международного бакалавриата (IB Diploma) в 18 международных колледжах UWC по всему миру (Великобритания, Канада, Италия, Сингапур, Армения и др.). Национальный комитет UWC в Казахстане ежегодно отбирает школьников 16–18 лет и распределяет полные и частичные стипендии на обучение и проживание.",
-      "kk": "Әлемнің 18 еліндегі UWC колледждерінде 2 жылдық IB дипломы бойынша оқу бағдарламасы. Қазақстандағы UWC ұлттық комитеті 16–18 жастағы оқушыларды іріктеп, оқу мен жатақханаға толық және ішінара гранттар бөледі.",
-      "en": "Two-year pre-university International Baccalaureate (IB) diploma program across 18 UWC colleges globally (UK, Canada, Italy, Singapore, Armenia, etc.). The UWC Kazakhstan National Committee awards need-based full and partial scholarships."
+      "ru": "Двухгодичная программа IB Diploma в колледжах UWC. Для подачи через национальный комитет Казахстана кандидат должен быть гражданином Казахстана, учиться в 10–11 классе и быть 16 или 17 лет на 1 сентября 2027 года. Стипендия зависит от финансовой потребности семьи и доступного финансирования.",
+      "kk": "UWC колледждеріндегі екі жылдық IB Diploma бағдарламасы. Қазақстан ұлттық комитеті арқылы өтініш беру үшін үміткер Қазақстан азаматы, 10–11 сынып оқушысы және 2027 жылғы 1 қыркүйекте 16 немесе 17 жаста болуы керек. Стипендия отбасының қаржылық қажеттілігі мен қолжетімді қаржыландыруға байланысты.",
+      "en": "Two-year IB Diploma at a UWC college. Applicants through UWC Kazakhstan must be Kazakh citizens, enrolled in grades 10–11, and aged 16 or 17 on 1 September 2027. Scholarship support is need-based and depends on available funding."
     },
     "summary": {
       "ru": "Полные и частичные стипендии на 2-летнее обучение по программе IB в международных колледжах UWC.",
@@ -2448,23 +2448,26 @@
     },
     "requirements_checklist": {
       "ru": [
-        "Возраст 16–18 лет на момент начала обучения",
-        "Гражданство Казахстана или статус резидента",
-        "Академическая успеваемость, общественная активность и прохождение интервью"
+        "Гражданство Казахстана",
+        "Ученик 10-го или 11-го класса на момент подачи",
+        "16 или 17 лет на 1 сентября 2027 года",
+        "Онлайн-заявка и документы, включая подписанное согласие родителя или опекуна"
       ],
       "kk": [
-        "Оқу басталатын уақытта 16–18 жаста болу",
-        "Қазақстан азаматы немесе резиденті болу",
-        "Жақсы оқу үлгерімі, қоғамдық белсенділік және сұхбат кезеңінен өту"
+        "Қазақстан азаматтығы",
+        "Өтініш беру кезінде 10 немесе 11 сыныпта оқу",
+        "2027 жылғы 1 қыркүйекте 16 немесе 17 жаста болу",
+        "Онлайн өтініш және ата-ана/қамқоршы қол қойған келісімді қоса алғанда қажетті құжаттар"
       ],
       "en": [
-        "Ages 16–18 at entry",
-        "Citizen or permanent resident of Kazakhstan",
-        "Demonstrated community engagement and panel interview"
+        "Kazakhstani citizenship",
+        "Enrolled in grade 10 or 11 at application time",
+        "Aged 16 or 17 on 1 September 2027",
+        "Online application and required documents, including signed parental/guardian consent"
       ]
     },
-    "official_url": "https://www.uwc.org",
-    "source_url": "https://kz.uwc.org",
+    "official_url": "https://apply.uwc.org/prog/nc_kazakhstan/",
+    "source_url": "https://apply.uwc.org/prog/nc_kazakhstan/",
     "cost_type": "fully_funded",
     "cost_amount": null,
     "cost_currency": null,
@@ -2473,7 +2476,7 @@
     "min_grade": 10,
     "max_grade": 11,
     "min_age": 16,
-    "max_age": 18,
+    "max_age": 17,
     "eligibility_countries": [
       "KZ"
     ],
@@ -2484,13 +2487,13 @@
       "en"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-11-15",
+    "deadline_date": "2026-12-20",
     "cycle_year": 2027,
     "status": "active",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному порталу kz.uwc.org. Дедлайн приема анкет в ноябре."
+    "verified_at": "2026-12-08T00:00:00Z",
+    "verified_by": "MyPath catalog review",
+    "verification_note": "Rechecked against the official UWC Kazakhstan application portal on 2026-12-08. Deadline: 20 December 2026, 23:59 CET. Age: 16–17 on 1 September 2027; grades 10–11; Kazakhstan citizenship. Scholarship is need-based and subject to available funding."
   },
   {
     "id": "the-diana-award-2027",
@@ -4629,13 +4632,13 @@
       "en"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-11-15",
+    "deadline_date": "2026-11-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "expired",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по harvardmun.org. Конференция проходит в январе 2027 в Бостоне."
+    "verified_at": "2026-12-08T00:00:00Z",
+    "verified_by": "MyPath catalog review",
+    "verification_note": "Official HMUN 2027 application page lists the late registration deadline as 1 November 2026. Registration is closed as of 2026-12-08. Conference dates: 28–31 January 2027."
   },
   {
     "id": "bow-seat-ocean-awareness-2027",
@@ -6015,13 +6018,13 @@
         "Solutions to 4 proof-based questions in 4 hours"
       ]
     },
-    "official_url": "https://emc.mnm.hr",
-    "source_url": "https://emc.mnm.hr",
+    "official_url": "https://emc.mnm.hr/local-organisers/this-year/",
+    "source_url": "https://emc.mnm.hr/local-organisers/this-year/",
     "cost_type": "free",
     "cost_amount": null,
     "cost_currency": null,
     "format": "offline",
-    "location": "National Partner Centers Worldwide",
+    "location": "Local organiser in Kazakhstan (Almaty & Astana)",
     "min_grade": 8,
     "max_grade": 11,
     "min_age": 13,
@@ -6029,18 +6032,18 @@
     "eligibility_countries": [],
     "excluded_countries": [],
     "citizenship_rule": "open",
-    "citizenship_note": "Открыто для школьников стран-участниц.",
+    "citizenship_note": "Participation is through a local organiser. The official 2026 organiser list includes Kazakhstan (Almaty & Astana); contact the organiser directly for local registration details.",
     "language_requirements": [
       "en"
     ],
-    "deadline_type": "fixed",
-    "deadline_date": "2026-12-05",
+    "deadline_type": "rolling",
+    "deadline_date": null,
     "cycle_year": 2027,
     "status": "active",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по emc.mnm.hr. Тур проводится в декабре."
+    "verified_at": "2026-12-08T00:00:00Z",
+    "verified_by": "MyPath catalog review",
+    "verification_note": "Official EMC 2026 event runs 12–20 December 2026. Participants register through a local organiser; the official organiser list includes Kazakhstan (Almaty & Astana). 5 December was not a participant application deadline and has been removed."
   },
   {
     "id": "middle-european-math-olympiad-2027",
@@ -7576,11 +7579,11 @@
     "deadline_type": "fixed",
     "deadline_date": "2026-11-05",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "hidden",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по chevening.org."
+    "verified_at": "2026-12-08T00:00:00Z",
+    "verified_by": "MyPath catalog review",
+    "verification_note": "Hidden pending verification: no official Chevening source was found supporting this named high-school youth leadership/ambassador programme. Do not publish as an active opportunity without a primary-source programme page."
   },
   {
     "id": "mit-primes-usa-2027",
@@ -7624,8 +7627,8 @@
         "Math teacher recommendation and statement of interest"
       ]
     },
-    "official_url": "https://math.mit.edu/research/highschool/primes/",
-    "source_url": "https://math.mit.edu/research/highschool/primes/usa/",
+    "official_url": "https://math.mit.edu/research/highschool/primes/usa/apply-usa.html",
+    "source_url": "https://math.mit.edu/research/highschool/primes/usa/apply-usa.html",
     "cost_type": "free",
     "cost_amount": null,
     "cost_currency": null,
@@ -7635,21 +7638,23 @@
     "max_grade": 11,
     "min_age": 15,
     "max_age": 18,
-    "eligibility_countries": [],
+    "eligibility_countries": [
+      "US"
+    ],
     "excluded_countries": [],
     "citizenship_rule": "open",
-    "citizenship_note": "PRIMES-USA открыт для школьников, проживающих в США, международные школьники могут участвовать в партнерских секциях.",
+    "citizenship_note": "PRIMES-USA is for high-school students living in the United States outside Greater Boston. This is a residency requirement, not a citizenship requirement; students outside the U.S. should not be shown as eligible for this listing.",
     "language_requirements": [
       "en"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-11-30",
+    "deadline_date": "2026-11-02",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "expired",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по math.mit.edu/primes. Бесплатное обучение."
+    "verified_at": "2026-12-08T00:00:00Z",
+    "verified_by": "MyPath catalog review",
+    "verification_note": "Official PRIMES-USA application page lists 2 November 2026 as the application deadline and specifies U.S.-based students outside Greater Boston. Marked expired for the 2027 cycle."
   },
   {
     "id": "stanford-simr-biomedical-2027",
@@ -7725,9 +7730,9 @@
     "id": "nus-iris-internship-2027",
     "slug": "nus-iris-internship-2027",
     "title": {
-      "ru": "Научно-исследовательская стажировка NUS IRIS в Сингапуре",
-      "kk": "Сингапурдағы NUS IRIS ғылыми-зерттеу тағылымдамасы",
-      "en": "NUS IRIS International Research Internship (Singapore)"
+      "ru": "NUS IRIS — исследовательская программа для студентов университетов",
+      "kk": "NUS IRIS — университет студенттеріне арналған зерттеу бағдарламасы",
+      "en": "NUS IRIS Research Immersion for University Students"
     },
     "organization": "National University of Singapore (NUS)",
     "category": "internship",
@@ -7738,34 +7743,31 @@
       "research"
     ],
     "description": {
-      "ru": "Полностью финансируемая научная стажировка в Национальном университете Сингапура (NUS — топ-10 университетов мира). Предоставляются авиаперелет в Сингапур, проживание в резиденции кампуса и ежемесячная стипендия.",
-      "kk": "Сингапур Ұлттық университетіндегі (NUS — әлемнің үздік 10 университеті) толық қаржыландырылатын ғылыми тағылымдама. Ұшу билеттері, кампуста тұру және ай сайынғы шәкіртақы қамтамасыз етіледі.",
-      "en": "Fully funded research internship at the National University of Singapore (NUS, top 10 globally). Finalists receive round-trip international airfare, campus accommodation, and a monthly research stipend."
+      "ru": "Программа Internship and Research Immersion in Singapore (IRIS) организована NUS Graduate School для студентов бакалавриата и магистратуры. Это не школьная стажировка: участник должен быть зачислен на программу бакалавриата или магистратуры и соответствовать требованиям к успеваемости.",
+      "kk": "NUS Graduate School ұйымдастыратын Internship and Research Immersion in Singapore (IRIS) бағдарламасы бакалавриат және магистратура студенттеріне арналған. Бұл мектеп оқушыларына арналған тағылымдама емес: қатысушы университеттің бакалавриат немесе магистратура бағдарламасында оқуы керек.",
+      "en": "The Internship and Research Immersion in Singapore (IRIS) programme is organised by NUS Graduate School for enrolled undergraduate and master's students. It is not a high-school internship; applicants must be enrolled in a degree-granting university programme and meet the academic criteria."
     },
     "summary": {
-      "ru": "Полностью оплачиваемая исследовательская стажировка в Сингапуре в NUS с перелетом и стипендией.",
-      "kk": "Сингапурдағы NUS университетінде ұшу билеті мен шәкіртақысы бар толық тегін тағылымдама.",
-      "en": "Fully funded research internship at the National University of Singapore with airfare and stipend."
+      "ru": "Исследовательская программа NUS для студентов бакалавриата и магистратуры; не предназначена для школьников.",
+      "kk": "NUS бакалавриат және магистратура студенттеріне арналған зерттеу бағдарламасы; мектеп оқушыларына арналмаған.",
+      "en": "NUS research immersion for enrolled undergraduate and master's students; not a high-school opportunity."
     },
     "requirements_checklist": {
       "ru": [
-        "Возраст от 16 лет",
-        "Высокая академическая успеваемость в STEM-дисциплинах",
-        "Резюме (CV), транскрипт и мотивационное письмо на английском языке"
+        "Быть зачисленным на очную программу бакалавриата или магистратуры",
+        "Соответствовать требованиям к академической успеваемости"
       ],
       "kk": [
-        "16 жастан асқан болу",
-        "STEM пәндері бойынша жоғары оқу үлгерімі",
-        "Түйіндеме (CV), бағалар табелі және ағылшын тіліндегі мотивациялық хат"
+        "Күндізгі бакалавриат немесе магистратура бағдарламасында оқуға түскен болу",
+        "Оқу үлгеріміне қойылатын талаптарға сай болу"
       ],
       "en": [
-        "Ages 16 and older",
-        "Demonstrated STEM research excellence",
-        "Curriculum Vitae, transcript, and research statement"
+        "Be enrolled full-time in an undergraduate or master's degree programme",
+        "Meet the programme's academic requirements"
       ]
     },
-    "official_url": "https://nus.edu.sg",
-    "source_url": "https://opportunitiescorners.com/nus-iris-internship-2027/",
+    "official_url": "https://nusgs.nus.edu.sg/page/irisnus/",
+    "source_url": "https://nusgs.nus.edu.sg/page/irisnus/",
     "cost_type": "fully_funded",
     "cost_amount": null,
     "cost_currency": null,
@@ -7785,11 +7787,11 @@
     "deadline_type": "fixed",
     "deadline_date": "2026-11-30",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "hidden",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному порталу NUS."
+    "verified_at": "2026-12-08T00:00:00Z",
+    "verified_by": "MyPath catalog review",
+    "verification_note": "Official NUS Graduate School page states eligibility is limited to enrolled undergraduate and master's students. Hidden from the school-student catalogue to prevent misleading high-school applicants."
   },
   {
     "id": "un-youth-delegate-program-2027",
