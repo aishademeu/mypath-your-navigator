@@ -1,0 +1,144 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+const DEFAULT_MAX_VERIFICATION_AGE_DAYS = 30;
+
+export function auditOpportunityCatalog(
+  records,
+  { now = new Date(), maxVerificationAgeDays = DEFAULT_MAX_VERIFICATION_AGE_DAYS } = {},
+) {
+  const errors = [];
+  const warnings = [];
+  const ids = new Set();
+  const slugs = new Set();
+  const referenceDate = new Date(now);
+  referenceDate.setUTCHours(0, 0, 0, 0);
+
+  if (!Array.isArray(records)) {
+    return { errors: ["Catalog must be a JSON array."], warnings: [], summary: {} };
+  }
+
+  for (const [index, item] of records.entries()) {
+    const label = item?.id || `record #${index + 1}`;
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      errors.push(`${label}: record must be an object.`);
+      continue;
+    }
+
+    if (!item.id || typeof item.id !== "string") errors.push(`${label}: missing string id.`);
+    else if (ids.has(item.id)) errors.push(`${label}: duplicate id "${item.id}".`);
+    else ids.add(item.id);
+
+    if (!item.slug || typeof item.slug !== "string") errors.push(`${label}: missing string slug.`);
+    else if (slugs.has(item.slug)) errors.push(`${label}: duplicate slug "${item.slug}".`);
+    else slugs.add(item.slug);
+
+    if (typeof item.official_url !== "string" ||
+        !/^https?:\/\/[^\s/$.?#][^\s]*$/i.test(item.official_url)) {
+      errors.push(`${label}: official_url must be an absolute HTTP(S) URL.`);
+    }
+
+    if (item.min_age != null && item.max_age != null && item.min_age > item.max_age) {
+      errors.push(`${label}: min_age exceeds max_age.`);
+    }
+    if (item.min_grade != null && item.max_grade != null && item.min_grade > item.max_grade) {
+      errors.push(`${label}: min_grade exceeds max_grade.`);
+    }
+
+    if (item.deadline_date != null) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(item.deadline_date) ||
+          Number.isNaN(Date.parse(`${item.deadline_date}T00:00:00Z`))) {
+        errors.push(`${label}: deadline_date must use YYYY-MM-DD.`);
+      } else {
+        const deadline = new Date(`${item.deadline_date}T00:00:00Z`);
+        if (item.status === "active" && item.deadline_type === "fixed" && deadline < referenceDate) {
+          warnings.push({
+            code: "active_fixed_deadline_passed",
+            id: item.id,
+            deadline: item.deadline_date,
+            message: "Active record has a fixed deadline in the past; confirm whether the cycle is closed or extended.",
+          });
+        }
+        if (item.status === "expired" && deadline >= referenceDate) {
+          warnings.push({
+            code: "expired_deadline_not_passed",
+            id: item.id,
+            deadline: item.deadline_date,
+            message: "Record is marked expired although its deadline is today or in the future; review the status.",
+          });
+        }
+      }
+    }
+
+    if (item.verified_at) {
+      const verifiedAt = new Date(item.verified_at);
+      if (Number.isNaN(verifiedAt.getTime())) {
+        errors.push(`${label}: verified_at is not a valid date.`);
+      } else {
+        const ageDays = Math.floor((referenceDate - new Date(Date.UTC(
+          verifiedAt.getUTCFullYear(), verifiedAt.getUTCMonth(), verifiedAt.getUTCDate(),
+        ))) / 86_400_000);
+        if (ageDays > maxVerificationAgeDays) {
+          warnings.push({
+            code: "verification_stale",
+            id: item.id,
+            verified_at: item.verified_at,
+            age_days: ageDays,
+            message: `Last verification is ${ageDays} days old (threshold: ${maxVerificationAgeDays}).`,
+          });
+        }
+      }
+    } else {
+      warnings.push({
+        code: "verification_missing",
+        id: item.id,
+        message: "No verified_at timestamp is recorded.",
+      });
+    }
+  }
+
+  const countByStatus = records.reduce((counts, item) => {
+    const status = item?.status ?? "missing";
+    counts[status] = (counts[status] ?? 0) + 1;
+    return counts;
+  }, {});
+
+  return {
+    errors,
+    warnings,
+    summary: {
+      total: records.length,
+      countByStatus,
+      passedFixedDeadlines: warnings.filter((item) => item.code === "active_fixed_deadline_passed").length,
+      staleVerifications: warnings.filter((item) => item.code === "verification_stale").length,
+      missingVerifications: warnings.filter((item) => item.code === "verification_missing").length,
+    },
+  };
+}
+
+async function main() {
+  const file = path.join(process.cwd(), "data", "opportunities.json");
+  const records = JSON.parse(await readFile(file, "utf8"));
+  const report = auditOpportunityCatalog(records);
+
+  console.log("Opportunity catalog audit (local metadata only; no live website checks)");
+  console.log(JSON.stringify(report.summary, null, 2));
+
+  if (report.warnings.length) {
+    console.warn(`\nWarnings (${report.warnings.length}):`);
+    for (const warning of report.warnings) {
+      console.warn(`- [${warning.code}] ${warning.id}: ${warning.message}`);
+    }
+  }
+  if (report.errors.length) {
+    console.error(`\nErrors (${report.errors.length}):`);
+    for (const error of report.errors) console.error(`- ${error}`);
+    process.exitCode = 1;
+  } else {
+    console.log("\nStructural checks passed. Review warnings before publishing catalog updates.");
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+  await main();
+}
