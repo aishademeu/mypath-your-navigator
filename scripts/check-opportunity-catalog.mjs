@@ -39,6 +39,19 @@ export function auditOpportunityCatalog(
       errors.push(`${label}: official_url must be an absolute HTTP(S) URL.`);
     }
 
+    if (!["active", "expired", "hidden"].includes(item.status)) {
+      errors.push(`${label}: status must be active, expired, or hidden.`);
+    }
+    if (!["fixed", "rolling", "annual_estimate"].includes(item.deadline_type)) {
+      errors.push(`${label}: deadline_type must be fixed, rolling, or annual_estimate.`);
+    }
+    if (!["open", "us_only", "other"].includes(item.citizenship_rule)) {
+      errors.push(`${label}: citizenship_rule must be open, us_only, or other.`);
+    }
+    if (item.status === "active" && item.deadline_type === "fixed" && item.deadline_date == null) {
+      errors.push(`${label}: active fixed-deadline record must include deadline_date.`);
+    }
+
     if (item.min_age != null && item.max_age != null && item.min_age > item.max_age) {
       errors.push(`${label}: min_age exceeds max_age.`);
     }
