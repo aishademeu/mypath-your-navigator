@@ -40,6 +40,12 @@ jobs:
       - name: Database migration integrity
         run: npm run check:migrations
 
+      - name: Opportunity catalog structural audit
+        run: npm run check:opportunity-catalog
+
+      - name: Opportunity catalog audit tests
+        run: npm run test:opportunity-catalog
+
       - name: Evidence storage validation tests
         run: npm run test:storage
 
