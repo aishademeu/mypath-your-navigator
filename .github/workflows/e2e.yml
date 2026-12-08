@@ -13,7 +13,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: mypath-e2e-${{ github.ref }}
+  # Use the PR head branch so push and pull_request events share one concurrency group.
+  group: mypath-e2e-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
