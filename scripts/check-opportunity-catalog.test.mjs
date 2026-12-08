@@ -13,6 +13,7 @@ const base = {
   deadline_type: "fixed",
   deadline_date: "2027-01-01",
   status: "active",
+  citizenship_rule: "open",
   verified_at: "2026-12-01T00:00:00Z",
 };
 
