@@ -28,45 +28,6 @@ export const Route = createFileRoute("/")({
   }),
 } as any);
 
-const STEPS = [
-  {
-    number: "01",
-    title: "Find opportunities",
-    body: "Browse scholarships, competitions, research programs, internships, and more. Filter by grade, location, deadline, and cost.",
-    accent: "bg-sage",
-  },
-  {
-    number: "02",
-    title: "Track applications",
-    body: "Move opportunities from Saved → In Progress → Submitted → Accepted. Add tasks, deadlines, and notes per application.",
-    accent: "bg-sand",
-  },
-  {
-    number: "03",
-    title: "Build your portfolio",
-    body: "Document achievements, projects, leadership, research, and certificates. Export a clean, professional PDF anytime.",
-    accent: "bg-lavender/40",
-  },
-  {
-    number: "04",
-    title: "Plan your next step",
-    body: "Use AI Mentor to find relevant opportunities, prepare for applications, and identify what's missing from your profile.",
-    accent: "bg-growth/30",
-  },
-];
-
-const CATEGORIES = [
-  "Scholarships",
-  "Competitions",
-  "Research",
-  "Internships",
-  "Summer Programs",
-  "Volunteering",
-  "Hackathons",
-  "Leadership",
-  "Courses",
-];
-
 function Landing() {
   const { dict, lang } = useI18n();
   const { data: opportunities } = useOpportunities(lang);
