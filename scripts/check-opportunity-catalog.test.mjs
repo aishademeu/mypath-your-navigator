@@ -55,3 +55,11 @@ test("warns when expired status conflicts with a future deadline", () => {
   );
   assert.ok(report.warnings.some((item) => item.code === "expired_deadline_not_passed"));
 });
+
+test("rejects impossible calendar dates instead of normalizing them", () => {
+  const report = auditOpportunityCatalog(
+    [{ ...base, deadline_date: "2026-02-31" }],
+    { now: new Date("2026-12-08T00:00:00Z") },
+  );
+  assert.ok(report.errors.some((item) => item.includes("real calendar date")));
+});
