@@ -13,7 +13,7 @@
     "check:migrations": "node scripts/verify-migrations.mjs",
     "test:storage": "node --test src/lib/storage-validation.test.js",
     "check:server-functions": "node scripts/check-server-functions.mjs",
-    "test:matching": "node --test src/lib/country-normalization.test.js src/lib/opportunity-matching.test.js",
+    "test:matching": "node --test src/lib/country-normalization.test.js src/lib/opportunity-matching.test.js src/lib/eligibility.test.js",
     "test:billing": "node --test src/lib/subscription-state.test.js",
     "test:readiness": "node --test src/lib/readiness.test.js",
     "test:intelligence": "node --test src/lib/intelligence-core.test.js",
