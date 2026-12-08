@@ -48,7 +48,7 @@ export function auditOpportunityCatalog(
 
     if (item.deadline_date != null) {
       const dateParts = typeof item.deadline_date === "string"
-        ? item.deadline_date.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/)
+        ? item.deadline_date.match(/^(\d{4})-(\d{2})-(\d{2})$/)
         : null;
       const parsedDeadline = dateParts
         ? new Date(Date.UTC(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3])))
