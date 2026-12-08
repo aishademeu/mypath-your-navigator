@@ -45,26 +45,38 @@ function AuthPage() {
     if (isSignup || !initialRole) return;
     let active = true;
 
-    void supabase.auth.getSession().then(async ({ data, error }) => {
-      if (!active || error || !data.session) return;
-      if (initialRole === "parent") {
-        const { data: updatedProfile, error: roleError } = await (supabase as any)
-          .from("profiles")
-          .update({ role: "parent" })
-          .eq("id", data.session.user.id)
-          .select("id")
-          .maybeSingle();
-
+    void (async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession();
         if (!active) return;
-        if (roleError || !updatedProfile) {
+        if (error) {
           setBanner({ type: "error", text: dict.auth.somethingWrong });
           return;
         }
-        navigate({ to: "/parent" as any });
-      } else {
-        navigate({ to: "/onboarding" });
+        // No session is normal when the user opens the sign-in page directly.
+        if (!data.session) return;
+
+        if (initialRole === "parent") {
+          const { data: updatedProfile, error: roleError } = await (supabase as any)
+            .from("profiles")
+            .update({ role: "parent" })
+            .eq("id", data.session.user.id)
+            .select("id")
+            .maybeSingle();
+
+          if (!active) return;
+          if (roleError || !updatedProfile) {
+            setBanner({ type: "error", text: dict.auth.somethingWrong });
+            return;
+          }
+          navigate({ to: "/parent" as any });
+        } else {
+          navigate({ to: "/onboarding" });
+        }
+      } catch {
+        if (active) setBanner({ type: "error", text: dict.auth.somethingWrong });
       }
-    });
+    })();
 
     return () => {
       active = false;
