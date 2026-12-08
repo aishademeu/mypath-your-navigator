@@ -107,3 +107,10 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - The PR-triggered Browser E2E run completed all migrations, quota/idempotency integration, browser tests, disposable-account cleanup, and local Supabase shutdown successfully; its final Playwright report-upload step was still running at the last check. Do not treat the workflow as fully completed until GitHub reports a final conclusion.
 - On the preceding code head `32c35e52548d70e8e36f846833eb60d7447e4a58`, Quality CI and Browser E2E both completed successfully. The E2E workflow passed its browser tests and quota/idempotency integration, then cleaned up disposable accounts and stopped its isolated local Supabase stack.
 - The repository contains 41 SQL migration files at this head. No hosted migrations, Production data mutations, PR merge, or Production deployment were performed.
+
+
+## Latest engineering follow-up (2026-12-08, branch head before this commit: `4ff7b86cdcc1a0e74af8e28da0ce1b4c3d5abdd9`)
+
+- The 2026-12-07 Storage-policy guidance that said to configure owner-scoped policies before direct Storage CRUD is superseded. The current signed-upload-token and signed-download-URL architecture does not require direct authenticated browser Storage CRUD. Do not create broad authenticated Storage policies for the current design; retain private bucket access through trusted server functions and signed URLs. Any future direct browser Storage access requires a separate security review of ownership, validation, quota, and cleanup.
+- The latest GitHub Actions runs on `4ff7b86` reported `startup_failure` before jobs were created. This is a GitHub workflow startup failure, not a failing test assertion. The earlier code head `32c35e5` had both Quality CI and Browser E2E passing, and the PR-triggered E2E on `6b278e2` passed its test and cleanup steps. No successful CI result is claimed for `4ff7b86`.
+- Added a manual `workflow_dispatch` trigger to Quality CI so an owner can rerun the full verification from the Actions UI if automatic workflow startup remains unavailable. No workflow has been dispatched and no hosted environment was changed.
