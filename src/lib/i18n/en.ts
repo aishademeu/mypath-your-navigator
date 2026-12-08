@@ -303,7 +303,7 @@ export const en = {
       "Apply to a saved opportunity this week",
       "Chat with your AI Mentor for guidance",
     ],
-    recommendationSub: "Based on your grade, location, and interests.",
+    recommendationSub: "Uses the details you have added. Complete missing profile fields for more reliable eligibility checks.",
     recommended: "Recommended opportunities",
     browseAll: "Browse all →",
     match: "{n}% match",
