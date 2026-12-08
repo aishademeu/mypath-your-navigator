@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const DEFAULT_MAX_VERIFICATION_AGE_DAYS = 30;
 
@@ -46,11 +47,20 @@ export function auditOpportunityCatalog(
     }
 
     if (item.deadline_date != null) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(item.deadline_date) ||
-          Number.isNaN(Date.parse(`${item.deadline_date}T00:00:00Z`))) {
-        errors.push(`${label}: deadline_date must use YYYY-MM-DD.`);
+      const dateParts = typeof item.deadline_date === "string"
+        ? item.deadline_date.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/)
+        : null;
+      const parsedDeadline = dateParts
+        ? new Date(Date.UTC(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3])))
+        : null;
+      const validDeadline = Boolean(dateParts) &&
+        parsedDeadline.getUTCFullYear() === Number(dateParts[1]) &&
+        parsedDeadline.getUTCMonth() === Number(dateParts[2]) - 1 &&
+        parsedDeadline.getUTCDate() === Number(dateParts[3]);
+      if (!validDeadline) {
+        errors.push(`${label}: deadline_date must be a real calendar date in YYYY-MM-DD format.`);
       } else {
-        const deadline = new Date(`${item.deadline_date}T00:00:00Z`);
+        const deadline = parsedDeadline;
         if (item.status === "active" && item.deadline_type === "fixed" && deadline < referenceDate) {
           warnings.push({
             code: "active_fixed_deadline_passed",
@@ -139,6 +149,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   await main();
 }
