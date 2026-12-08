@@ -63,3 +63,18 @@ test("rejects impossible calendar dates instead of normalizing them", () => {
   );
   assert.ok(report.errors.some((item) => item.includes("real calendar date")));
 });
+
+test("rejects unknown status and deadline metadata enums", () => {
+  const report = auditOpportunityCatalog([
+    { ...base, status: "maybe", deadline_type: "sometimes" },
+  ]);
+  assert.ok(report.errors.some((item) => item.includes("status must be")));
+  assert.ok(report.errors.some((item) => item.includes("deadline_type must be")));
+});
+
+test("requires a date for active fixed-deadline opportunities", () => {
+  const report = auditOpportunityCatalog([
+    { ...base, deadline_date: null },
+  ]);
+  assert.ok(report.errors.some((item) => item.includes("must include deadline_date")));
+});
