@@ -1358,8 +1358,8 @@
         "Innovation brief and pitch video in English"
       ]
     },
-    "official_url": "https://www.conradchallenge.org",
-    "source_url": "https://www.conradchallenge.org",
+    "official_url": "https://conrad.spacecenter.org/",
+    "source_url": "https://conrad.spacecenter.org/",
     "cost_type": "paid",
     "cost_amount": 50,
     "cost_currency": "USD",
@@ -1377,13 +1377,13 @@
       "en"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-11-06",
+    "deadline_date": "2026-10-29",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "expired",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-08T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по conradchallenge.org. Регистрация первого раунда завершается в ноябре."
+    "verification_note": "Официальный сайт Conrad Foundation указывает, что Activation Stage сезона 2026–2027 завершился 29 октября 2026 года. Innovation Stage открыт только командам, прошедшим Activation Stage; для новых заявителей этот цикл закрыт."
   },
   {
     "id": "technovation-girls-global-2027",
