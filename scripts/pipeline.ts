@@ -3,7 +3,7 @@ import * as path from 'path';
 import { ALL_RAW_OPPORTUNITIES } from './data';
 import { OpportunityContract } from './data/types';
 
-const NOW = '2026-11-01';
+
 
 interface ValidationResult {
   valid: OpportunityContract[];
@@ -37,7 +37,8 @@ function normalizeUrl(u: string): string {
   }
 }
 
-export function runPipeline(): ValidationResult {
+export function runPipeline({ now = new Date() }: { now?: Date | string } = {}): ValidationResult {
+  const referenceDate = new Date(now).toISOString().slice(0, 10);
   console.log(`Starting MyPath Opportunity Pipeline with ${ALL_RAW_OPPORTUNITIES.length} raw records...`);
 
   const errors: string[] = [];
@@ -109,7 +110,7 @@ export function runPipeline(): ValidationResult {
     // 6. Status calculation relative to NOW ('2026-11-01')
     if (item.status !== 'hidden' && item.status !== 'needs_review') {
       if (item.deadline_type === 'fixed' && item.deadline_date) {
-        if (item.deadline_date < NOW) {
+        if (item.deadline_date < referenceDate) {
           item.status = 'expired';
         } else {
           item.status = 'active';
