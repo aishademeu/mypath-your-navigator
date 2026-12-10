@@ -127,3 +127,11 @@ test("accepts valid source URLs and country metadata", () => {
   }]);
   assert.deepEqual(report.errors, []);
 });
+
+
+test("accepts needs_review as a non-publication review state", () => {
+  const report = auditOpportunityCatalog([
+    { ...base, status: "needs_review", deadline_type: "rolling", deadline_date: null },
+  ]);
+  assert.deepEqual(report.errors, []);
+});
