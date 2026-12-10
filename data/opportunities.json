@@ -164,37 +164,40 @@
       "stem"
     ],
     "description": {
-      "ru": "Престижная международная олимпиада для школьных команд по математике, физике и информатике, ежегодно собирающая сильнейшие команды из более чем 20 стран мира в Алматы. Проводится на базе Республиканской физико-математической школы (РФМШ) при поддержке Министерства просвещения РК.",
-      "kk": "Алматы қаласында жыл сайын әлемнің 20-дан астам елінің ең мықты мектеп командаларын жинайтын математика, физика және информатика пәндері бойынша беделді халықаралық олимпиада. РФМШ және ҚР Оқу-ағарту министрлігінің қолдауымен өткізіледі.",
-      "en": "Prestigious annual international team olympiad in Mathematics, Physics, and Computer Science held in Almaty, Kazakhstan, gathering top secondary school teams from over 20 nations."
+      "ru": "Международная олимпиада школьников по математике, физике и информатике в Алматы (10–15 января 2027 года). Основной формат — командный: состав участников определяется по результатам национальных предметных олимпиад. Организаторы также могут допустить отдельных участников с существенными достижениями по решению оргкомитета. Для казахстанских школьников это не открытая индивидуальная регистрация: нужно уточнять отбор и оформление через школу/РНПЦ «Дарын».",
+      "kk": "Математика, физика және информатика пәндері бойынша 2027 жылғы 10–15 қаңтарда Алматыда өтетін халықаралық мектеп олимпиадасы. Негізгі форматы — командалық; қатысушылар құрамы ұлттық пәндік олимпиадалардың нәтижелері бойынша анықталады. Ұйымдастыру комитеті елеулі жетістіктері бар жекелеген қатысушыларды да жіберуі мүмкін. Қазақстан оқушылары үшін бұл ашық жеке тіркелу емес: іріктеу мен тіркелу тәртібін мектептен немесе «Дарын» орталығынан нақтылау қажет.",
+      "en": "An international school olympiad in mathematics, physics and computer science, held in Almaty on 10–15 January 2027. The main format is team-based, with team composition determined through national subject olympiads. The organising committee may also admit individual students with significant achievements at its discretion. For students in Kazakhstan this is not an open individual application; selection and registration must be confirmed through the school or the Daryn centre."
     },
     "summary": {
-      "ru": "Международная командная олимпиада по математике, физике и информатике в Алматы для сборных школ.",
-      "kk": "Мектеп командаларына арналған Алматыдағы математика, физика және информатика бойынша халықаралық олимпиада.",
-      "en": "Prestigious international team olympiad in Math, Physics, and CS held annually in Almaty, Kazakhstan."
+      "ru": "Командная международная олимпиада в Алматы; отдельные участники допускаются только по решению оргкомитета. Полная регистрация — до 13 декабря 2026 года.",
+      "kk": "Алматыдағы халықаралық командалық олимпиада; жеке қатысушыларды тек ұйымдастыру комитеті шешімімен қабылдайды. Толық тіркеу — 2026 жылғы 13 желтоқсанға дейін.",
+      "en": "International team olympiad in Almaty; individual entrants are admitted only at the organisers' discretion. Full registration deadline: 13 December 2026."
     },
     "requirements_checklist": {
       "ru": [
-        "Учащиеся 9–11 классов в составе официальной сборной школы",
-        "Рекомендация или квалификация от школы/региона",
-        "Регистрация через оргкомитет РФМШ"
+        "Школьник по математике, физике или информатике",
+        "Для командного участия — отбор и включение в официальную команду",
+        "Индивидуальное участие возможно только по решению оргкомитета для кандидатов с существенными олимпиадными достижениями",
+        "Уточнить оформление у школы/РНПЦ «Дарын»: предварительная регистрация завершилась 22 ноября, полная регистрация — до 13 декабря 2026 года"
       ],
       "kk": [
-        "Мектептің ресми құрамасы сапындағы 9–11 сынып оқушылары",
-        "Мектептен немесе өңірден жолдама",
-        "РФМШ ұйымдастыру комитеті арқылы тіркелу"
+        "Математика, физика немесе информатика пәндері бойынша мектеп оқушысы болу",
+        "Команда құрамында қатысу үшін іріктеуден өтіп, ресми командаға кіру",
+        "Жеке қатысуға тек елеулі олимпиадалық жетістіктері бар үміткерлерді ұйымдастыру комитетінің шешімімен жіберуі мүмкін",
+        "Тіркелу тәртібін мектептен/«Дарын» орталығынан нақтылау: алдын ала тіркеу 22 қарашада аяқталды, толық тіркеу — 2026 жылғы 13 желтоқсанға дейін"
       ],
       "en": [
-        "Secondary school students (grades 9–11) representing an official school team",
-        "School/regional qualification",
-        "Registration via RFMSH committee"
+        "Be a school student competing in mathematics, physics or computer science",
+        "For team participation, qualify and be selected for an official team",
+        "Individual participation is possible only at the organising committee's discretion for students with significant olympiad achievements",
+        "Confirm registration through your school/Daryn: pre-registration closed on 22 November; full registration is due by 13 December 2026"
       ]
     },
     "official_url": "https://izho.kz",
     "source_url": "https://izho.kz",
     "cost_type": "paid",
-    "cost_amount": 50000,
-    "cost_currency": "KZT",
+    "cost_amount": null,
+    "cost_currency": null,
     "format": "offline",
     "location": "Almaty, Kazakhstan",
     "min_grade": 9,
@@ -210,13 +213,13 @@
       "ru"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-12-10",
+    "deadline_date": "2026-12-13",
     "cycle_year": 2027,
     "status": "active",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному регламенту izho.kz. Проводится в январе 2027 года."
+    "verification_note": "Rechecked against the official IZhO 2027 press release on 10 Dec 2026. Competition dates: 10–15 Jan 2027. Pre-registration deadline: 22 Nov 2026; full team registration deadline: 13 Dec 2026. The official release says teams are selected via national subject olympiads and the organising committee may admit up to five individual participants with significant achievements. Fees of USD 2,500 per foreign team / USD 500 per foreign individual are explicitly for foreign participants; no general KZT 50,000 fee for Kazakhstan students is established by this source, so the previous amount was removed. Local selection and any domestic costs must be confirmed with school/Daryn."
   },
   {
     "id": "indrive-beginit-2027",
@@ -2932,30 +2935,33 @@
       "social_sciences"
     ],
     "description": {
-      "ru": "Международная академическая программа долгосрочного (один учебный год) и краткосрочного культурного обмена для школьников 15–19 лет. Участники проживают в принимающих семьях за рубежом, учатся в местной школе и представляют культуру своей страны.",
-      "kk": "15–19 жастағы оқушыларға арналған бір жылдық немесе қысқа мерзімді халықаралық мәдени алмасу бағдарламасы. Қатысушылар шетелдік отбасыларда тұрып, жергілікті мектепте білім алады.",
-      "en": "Global cultural and academic exchange program for secondary school students ages 15–19. Offers long-term (academic year) and short-term exchanges where students live with host families, attend local high schools, and build cross-cultural diplomacy."
+      "ru": "Программа Rotary Youth Exchange для школьников 15–19 лет: долгосрочный обмен обычно длится учебный год, краткосрочный — от нескольких дней до трёх месяцев. Принимающая сторона обеспечивает проживание и школьное обучение; участники обычно самостоятельно оплачивают перелёт, страховку, документы и личные расходы. Возможность участия, сроки и отбор зависят от местного Rotary-клуба — единого международного дедлайна нет.",
+      "kk": "15–19 жастағы мектеп оқушыларына арналған Rotary Youth Exchange бағдарламасы: ұзақ мерзімді алмасу әдетте бір оқу жылына, қысқа мерзімдісі бірнеше күннен үш айға дейін созылады. Қабылдаушы тарап тұру мен мектептегі оқуды қамтамасыз етеді; қатысушылар әдетте әуе билетін, сақтандыруды, құжаттарды және жеке шығындарды өздері төлейді. Қатысу мүмкіндігі, мерзімдер мен іріктеу жергілікті Rotary клубына байланысты — бірыңғай халықаралық дедлайн жоқ.",
+      "en": "Rotary Youth Exchange serves students ages 15–19. Long-term exchanges usually last an academic year; short-term exchanges range from several days to three months. Room and board and school fees are provided, while students are usually responsible for airfare, insurance, travel documents and personal spending. Availability, selection and deadlines are set by local Rotary clubs; there is no single global application deadline."
     },
     "summary": {
-      "ru": "Годичная учеба и проживание в семье в более чем 100 странах мира через клубы Rotary.",
-      "kk": "Rotary клубтары арқылы әлемнің 100-ден астам еліндегі мектептерде 1 жыл тегін оқу бағдарламасы.",
-      "en": "Academic year exchange program living with host families in 100+ countries sponsored by Rotary clubs."
+      "ru": "Школьный обмен для 15–19 лет; наличие мест и сроки подачи нужно уточнять в местном Rotary-клубе.",
+      "kk": "15–19 жас аралығындағы оқушыларға арналған алмасу; орындар мен өтінім мерзімін жергілікті Rotary клубынан нақтылау қажет.",
+      "en": "School exchange for ages 15–19; check local Rotary clubs for availability and application dates."
     },
     "requirements_checklist": {
       "ru": [
         "Возраст 15–19 лет",
-        "Хорошая успеваемость и лидерский потенциал",
-        "Спонсорство местного Ротари-клуба и собеседование"
+        "Связаться с местным Rotary-клубом и уточнить, доступен ли обмен для школьников из Казахстана",
+        "Пройти отбор и собеседование по процедуре клуба",
+        "Заранее учесть расходы на перелёт, страховку, документы и личные деньги"
       ],
       "kk": [
-        "15 пен 19 жас аралығы",
-        "Жақсы оқу үлгерімі және көшбасшылық қабілет",
-        "Жергілікті Ротари-клубтың қолдауы және сұхбаттан өту"
+        "15–19 жас аралығында болу",
+        "Қазақстан оқушылары үшін алмасу бар-жоғын жергілікті Rotary клубынан нақтылау",
+        "Клуб белгілеген іріктеу мен сұхбаттан өту",
+        "Әуе билеті, сақтандыру, құжаттар және жеке шығындарды алдын ала ескеру"
       ],
       "en": [
-        "Ages 15–19",
-        "Demonstrated leadership and academic record",
-        "Sponsorship by local Rotary Club and family interview"
+        "Be 15–19 years old",
+        "Contact a local Rotary club to confirm whether an exchange is available to students in Kazakhstan",
+        "Complete the club's selection and interview process",
+        "Budget for airfare, insurance, travel documents and personal spending"
       ]
     },
     "official_url": "https://www.rotary.org/en/our-programs/youth-exchanges",
@@ -2976,14 +2982,14 @@
     "language_requirements": [
       "en"
     ],
-    "deadline_type": "annual_estimate",
-    "deadline_date": "2026-12-15",
+    "deadline_type": "rolling",
+    "deadline_date": null,
     "cycle_year": 2027,
     "status": "active",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по rotary.org. Обучение и жилье предоставляются бесплатно, оплачивается страховка и перелет."
+    "verification_note": "Checked Rotary International's official Youth Exchange page on 10 Dec 2026. It confirms ages 15–19, short- and long-term formats, room/board and school fees, common participant-paid expenses, and instructs candidates to contact local clubs for opportunities and application process. No universal 15 Dec deadline is published; replaced the unsupported fixed estimate with rolling/local-club scheduling."
   },
   {
     "id": "yygs-financial-aid-scholarship-2027",
@@ -6898,30 +6904,30 @@
       "humanities"
     ],
     "description": {
-      "ru": "Старейшая и престижнейшая в США и мире программа признания творческих способностей подростков 7–12 классов, основанная в 1923 году. Школьники за пределами США подают работы через международный регион (Region-at-Large) в номинациях: живопись, фотография, анимация, эссе, поэзия, драматургия и журналистика.",
-      "kk": "1923 жылдан бері 7–12 сынып оқушыларының шығармашылық жетістіктерін бағалайтын әлемдегі ең көне және беделді сыйлық. Шетелдік оқушылар Region-at-Large арқылы сурет, фото, поэзия және эссе бағыттарында қатысады.",
-      "en": "The nation's longest-running and most prestigious recognition program for creative teens in grades 7–12. International students outside the US submit via Region-at-Large across 28 categories including Painting, Photography, Poetry, and Journalism."
+      "ru": "Scholastic Art & Writing Awards — конкурс для подростков 7–12 классов, проводимый через региональных партнёров в США и ограниченных территориях. Официальный Region-at-Large охватывает отдельные территории США, военные базы и Канаду (кроме Квебека), но не является глобальной категорией для всех стран. Учащиеся из Казахстана не могут подавать работы через этот регион.",
+      "kk": "Scholastic Art & Writing Awards — АҚШ-тағы аймақтық серіктестер арқылы өткізілетін 7–12 сынып оқушыларына арналған байқау. Ресми Region-at-Large АҚШ-тың кейбір аумақтарын, әскери базаларды және Канаданы (Квебектен басқа) қамтиды, бірақ барлық елдерге ашық жаһандық санат емес. Қазақстан оқушылары бұл аймақ арқылы жұмыс жібере алмайды.",
+      "en": "The Scholastic Art & Writing Awards is a competition for students in grades 7–12 administered through regional partners in the United States and limited territories. The official Region-at-Large covers specified US territories, military bases and Canada (excluding Quebec); it is not a worldwide category. Students in Kazakhstan are not eligible to submit through this region."
     },
     "summary": {
-      "ru": "Престижнейший международный конкурс творчества для 7–12 классов: литература, живопись, фото и кино.",
-      "kk": "7–12 сыныптарға арналған әлемдегі басты шығармашылық байқау: әдебиет, сурет, фото және қысқа фильм.",
-      "en": "The most prestigious creative recognition program for grades 7–12 across 28 visual art and writing categories."
+      "ru": "Скрыто: официальный Region-at-Large не включает Казахстан и не является глобальным международным регионом.",
+      "kk": "Жасырылды: ресми Region-at-Large Қазақстанды қамтымайды және жаһандық халықаралық аймақ емес.",
+      "en": "Hidden: the official Region-at-Large does not include Kazakhstan and is not a global international region."
     },
     "requirements_checklist": {
       "ru": [
-        "Ученик 7–12 классов (возраст от 13 лет)",
-        "Оригинальное художественное произведение или литературный текст",
-        "Подача через онлайн-портал со взносом (или оформление Fee Waiver)"
+        "Region-at-Large доступен только участникам из перечисленных территорий США, военных баз и Канады (кроме Квебека)",
+        "Казахстан не входит в список допустимых регионов",
+        "Не подавать заявку через эту запись, если учитесь в Казахстане"
       ],
       "kk": [
-        "7–12 сынып оқушысы (13 жастан асқан)",
-        "Төл шығармашылық туынды немесе әдеби мәтін",
-        "Онлайн портал арқылы тіркеу"
+        "Region-at-Large тек АҚШ-тың көрсетілген аумақтарынан, әскери базалардан және Канададан (Квебектен басқа) қатысушыларға қолжетімді",
+        "Қазақстан рұқсат етілген аймақтар тізіміне кірмейді",
+        "Қазақстанда оқысаңыз, осы жазба арқылы өтінім бермеңіз"
       ],
       "en": [
-        "Grades 7–12 student (ages 13+)",
-        "Original artwork or written work",
-        "Submission via portal with fee or fee waiver"
+        "Region-at-Large is limited to specified US territories, military bases and Canada (excluding Quebec)",
+        "Kazakhstan is not among the eligible regions",
+        "Do not apply through this listing if you attend school in Kazakhstan"
       ]
     },
     "official_url": "https://www.artandwriting.org",
@@ -6938,18 +6944,18 @@
     "eligibility_countries": [],
     "excluded_countries": [],
     "citizenship_rule": "open",
-    "citizenship_note": "Открыто для школьников по всему миру через категорию Region-at-Large.",
+    "citizenship_note": "The official Region-at-Large region finder lists eligible US territories, military bases and Canada (excluding Quebec); Kazakhstan is not included.",
     "language_requirements": [
       "en"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-12-15",
+    "deadline_date": null,
     "cycle_year": 2027,
-    "status": "active",
+    "status": "hidden",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по artandwriting.org. Дедлайн международного региона в декабре."
+    "verification_note": "Checked the official Scholastic Awards Region-at-Large page on 10 Dec 2026. It states the region serves specified US states/territories, US military bases and Canada excluding Quebec; it does not accept entries worldwide. The prior claim that students outside the US, including Kazakhstan, could submit through Region-at-Large was incorrect. Hidden for Kazakhstan-based users; removed unsupported 15 Dec deadline."
   },
   {
     "id": "translators-without-borders-youth-2027",
@@ -7471,35 +7477,38 @@
       "research"
     ],
     "description": {
-      "ru": "Международная онлайн-олимпиада для выпускников школ и студентов, дающая право на 100% бесплатное высшее образование, ежемесячную государственную стипендию и проживание в общежитии ведущих исследовательских университетов.",
-      "kk": "Мектеп бітірушілері мен студенттерге жетекші зерттеу университеттерінде 100% тегін жоғары білім, ай сайынғы мемлекеттік шәкіртақы және жатақхана беретін халықаралық онлайн олимпиада.",
-      "en": "International online academic competition offering 100% full-tuition scholarships, monthly living stipends, and priority dorm accommodation at leading research universities."
+      "ru": "Бесплатная международная онлайн-олимпиада для иностранных граждан, претендующих на обучение в российских университетах. Бакалаврский трек предназначен для тех, кто уже получил или завершает общее среднее образование в год проведения олимпиады; это не программа для учащихся младших классов. Победители и призёры могут получить право на обучение на условиях проекта; конкретные льготы и поступление зависят от трека, результатов и правил университетов. Участие в олимпиаде не означает автоматическую выплату стипендии и предоставление общежития каждому участнику.",
+      "kk": "Ресей университеттерінде оқуға үміткер шетел азаматтарына арналған тегін халықаралық онлайн олимпиада. Бакалавриат бағыты олимпиада өтетін жылы жалпы орта білімді аяқтаған немесе аяқтайтын талапкерлерге арналған; бұл төменгі сынып оқушыларына арналған бағдарлама емес. Жеңімпаздар мен жүлдегерлер жоба ережелеріне сәйкес оқу мүмкіндігін ала алады; нақты жеңілдіктер мен қабылдау бағытына, нәтижелерге және университет ережелеріне байланысты. Олимпиадаға қатысу әр қатысушыға автоматты түрде шәкіртақы мен жатақхана берілетінін білдірмейді.",
+      "en": "A free international online olympiad for foreign citizens seeking admission to Russian universities. The bachelor's track is intended for applicants who have completed, or will complete, general secondary education in the year of the competition; it is not intended for younger school students. Winners and prize-winners may qualify for study benefits under the project rules; exact benefits and admission depend on the track, results and university rules. Participation does not automatically guarantee a stipend or dormitory place to every entrant."
     },
     "summary": {
-      "ru": "Международная олимпиада со 100% грантом на высшее образование и ежемесячной стипендией.",
-      "kk": "Жоғары білімге 100% мемлекеттік грант пен шәкіртақы беретін халықаралық олимпиада.",
-      "en": "International olympiad awarding 100% full tuition scholarships and monthly stipends."
+      "ru": "Бесплатная олимпиада для выпускников школ и студентов; регистрация на цикл 2026/27 закрылась 1 ноября 2026 года.",
+      "kk": "Мектеп бітірушілер мен студенттерге арналған тегін олимпиада; 2026/27 кезеңіне тіркелу 2026 жылғы 1 қарашада жабылды.",
+      "en": "Free olympiad for school-leavers and university applicants; registration for the 2026/27 cycle closed on 1 November 2026."
     },
     "requirements_checklist": {
       "ru": [
-        "Выпускник школы (11–12 класс) или студент",
-        "Заполнение онлайн-портфолио академических достижений",
-        "Прохождение онлайн-тестирования по выбранному предмету"
+        "Иностранное гражданство или статус лица без гражданства",
+        "Для бакалаврского трека — завершённое или завершаемое в 2026 году общее среднее образование",
+        "Подача портфолио, входного теста и мотивационного письма",
+        "Регистрация на цикл 2026/27 закрылась 1 ноября 2026 года; второй этап доступен только уже зарегистрированным и прошедшим отбор участникам"
       ],
       "kk": [
-        "Мектеп бітірушісі (11–12 сынып) немесе студент",
-        "Академиялық жетістіктер портфолиосын толтыру",
-        "Таңдалған пән бойынша онлайн тестілеуден өту"
+        "Шетел азаматы немесе азаматтығы жоқ тұлға болу",
+        "Бакалавриат бағыты үшін — 2026 жылы аяқталған немесе аяқталатын жалпы орта білім",
+        "Портфолио, кіріспе тест және мотивациялық хат тапсыру",
+        "2026/27 кезеңіне тіркелу 2026 жылғы 1 қарашада жабылды; екінші кезеңге тек тіркеліп, іріктеуден өткен қатысушылар қатыса алады"
       ],
       "en": [
-        "Graduating senior or pre-university student",
-        "Portfolio of academic achievements",
-        "Online proctored subject examinations"
+        "Be a foreign citizen or stateless person",
+        "For the bachelor's track, have completed or be completing general secondary education in 2026",
+        "Submit a portfolio, entry test and motivation letter",
+        "Registration for 2026/27 closed on 1 November 2026; the second stage is only for applicants already registered and selected"
       ]
     },
     "official_url": "https://od.globaluni.ru/en/",
     "source_url": "https://od.globaluni.ru/en/",
-    "cost_type": "fully_funded",
+    "cost_type": "free",
     "cost_amount": null,
     "cost_currency": null,
     "format": "online",
@@ -7517,13 +7526,13 @@
       "ru"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-12-10",
+    "deadline_date": "2026-11-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "expired",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по od.globaluni.ru."
+    "verification_note": "Checked official Open Doors 2026/27 schedule, rules and 3 Nov 2026 registration-closure announcement. Registration ran 20 Aug–1 Nov 2026; second stage runs through 21 Dec but is available only to applicants who registered and advanced. The bachelor's track requires completed or current-year completion of general secondary education. Removed the incorrect 10 Dec application deadline and unsupported blanket claims of stipend/dorm guarantees. Marked expired for new applicants."
   },
   {
     "id": "chevening-youth-leaders-2027",
