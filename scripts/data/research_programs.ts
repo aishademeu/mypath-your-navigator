@@ -30,7 +30,7 @@ export const RESEARCH_PROGRAMS: OpportunityContract[] = [
     official_url: "https://pioneeracademics.com",
     source_url: "https://pioneeracademics.com",
     cost_type: "paid",
-    cost_amount: 6450,
+    cost_amount: 7465,
     cost_currency: "USD",
     format: "online",
     location: "Global / Online",
@@ -44,13 +44,13 @@ export const RESEARCH_PROGRAMS: OpportunityContract[] = [
     citizenship_note: "Открыто для школьников со всего мира. Предоставляется финансовая помощь (need-based scholarships).",
     language_requirements: ["en"],
     deadline_type: "fixed",
-    deadline_date: "2026-12-18",
+    deadline_date: "2026-12-13",
     cycle_year: 2027,
-    status: "active",
+    status: "needs_review",
     translation_source: "human",
-    verified_at: "2026-11-01T10:00:00Z",
+    verified_at: "2026-12-10T00:00:00Z",
     verified_by: "MyPath Verification Team",
-    verification_note: "Верифицировано по pioneeracademics.com. Доступна полная финансовая помощь."
+    verification_note: "Official Pioneer page lists tuition at $7,465 and limited conditional need-based aid. The page has inconsistent 2027/2026 term labels around the Dec 13, 2026 deadline; verify the current cohort and Kazakhstan aid eligibility with Admissions before publication."
   },
   {
     id: "polygence-research-mentorship-2027",
@@ -299,13 +299,13 @@ export const RESEARCH_PROGRAMS: OpportunityContract[] = [
     citizenship_note: "Открыто для американских и международных школьников (международные квоты распределяются через партнерские комитеты).",
     language_requirements: ["en"],
     deadline_type: "fixed",
-    deadline_date: "2027-01-15",
+    deadline_date: "2026-12-11",
     cycle_year: 2027,
-    status: "active",
+    status: "needs_review",
     translation_source: "human",
-    verified_at: "2026-11-01T10:00:00Z",
+    verified_at: "2026-12-10T00:00:00Z",
     verified_by: "MyPath Verification Team",
-    verification_note: "Верифицировано по cee.org. 100% бесплатно для всех зачисленных участников."
+    verification_note: "CEE official 2027 notice lists the US application deadline as Dec 11, 2026 at 11:59 p.m. ET. International applicants must confirm their country selection route with CEE; Kazakhstan participation is not confirmed. Attendance is funded; application fee is separate. Keep needs_review until Kazakhstan route is confirmed."
   },
   {
     id: "concord-review-history-journal-2027",
