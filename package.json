@@ -19,7 +19,8 @@
     "test:billing": "node --test src/lib/subscription-state.test.js",
     "test:readiness": "node --test src/lib/readiness.test.js",
     "test:intelligence": "node --test src/lib/intelligence-core.test.js",
-    "test:load": "node scripts/load/smoke.mjs"
+    "test:load": "node scripts/load/smoke.mjs",
+    "report:opportunity-quality": "node scripts/report-opportunity-quality.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.16",
