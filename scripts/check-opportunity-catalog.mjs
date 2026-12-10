@@ -47,8 +47,8 @@ export function auditOpportunityCatalog(
       if (!valid) errors.push(`${label}: ${field} must be an absolute HTTP(S) URL.`);
     }
 
-    if (!["active", "expired", "hidden"].includes(item.status)) {
-      errors.push(`${label}: status must be active, expired, or hidden.`);
+    if (!["active", "expired", "hidden", "needs_review"].includes(item.status)) {
+      errors.push(`${label}: status must be active, expired, hidden, or needs_review.`);
     }
     if (!["fixed", "rolling", "annual_estimate"].includes(item.deadline_type)) {
       errors.push(`${label}: deadline_type must be fixed, rolling, or annual_estimate.`);
