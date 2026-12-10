@@ -2379,30 +2379,30 @@
       "entrepreneurship"
     ],
     "description": {
-      "ru": "Масштабная всемирная инициатива, находящая многообещающих подростков (15–17 лет) и поддерживающая их на протяжении всей жизни. Финалисты получают пожизненную поддержку: финансирование обучения в университете, менторство, участие в глобальном саммите, гранты на социальные и научные проекты.",
-      "kk": "15–17 жастағы дарынды жастарды өмір бойы қолдайтын жаһандық бастама. Жеңімпаздар университетте тегін оқу, жеке тәлімгерлік, әлемдік саммитке қатысу және ғылыми/әлеуметтік жобаларына қаржылық гранттар алады.",
-      "en": "Global talent program by Schmidt Futures and Rhodes Trust that finds brilliant young people (ages 15–17) and supports them for life. Finalists receive lifelong benefits including university scholarships, mentorship, tech packages, and project funding."
+      "ru": "Глобальная инициатива Rise поддерживает перспективных молодых людей, которые хотят работать над общественно значимыми задачами. Возможности для участников и финалистов могут включать наставничество, профессиональные связи, финансирование проектов на конкурсной основе и, в зависимости от потребности и доступных средств, стипендии на высшее образование. Эти преимущества не гарантированы каждому участнику. На текущей официальной странице не опубликованы подтверждённые сроки следующего набора.",
+      "kk": "Rise жаһандық бастамасы қоғам үшін маңызды мәселелермен жұмыс істегісі келетін дарынды жастарды қолдайды. Қатысушылар мен финалистерге тәлімгерлік, кәсіби байланыстар, конкурстық негізде жоба қаржыландыру және қажеттілік пен қолжетімді қаражатқа қарай жоғары білімге стипендия ұсынылуы мүмкін. Бұл мүмкіндіктер әр қатысушыға кепілдендірілмейді. Қазіргі ресми бетте келесі қабылдаудың расталған мерзімдері жарияланбаған.",
+      "en": "Rise is a global initiative supporting promising young people who want to work on meaningful challenges. Opportunities for Fellows and Finalists may include mentorship, networking, competitively awarded project funding and, depending on need and available funding, higher-education scholarships. These benefits are not guaranteed to every participant. The current official page does not publish confirmed dates for the next application cycle."
     },
     "summary": {
-      "ru": "Пожизненная поддержка для подростков 15–17 лет: университетские гранты, менторство и саммит за рубежом.",
-      "kk": "15–17 жастағы жастарға өмір бойғы қолдау: ЖОО гранттары, тәлімгерлік және халықаралық саммит.",
-      "en": "Lifelong opportunity program for ages 15–17 offering university scholarships, mentorship, and funding."
+      "ru": "Глобальная инициатива для молодых лидеров; сроки следующего набора и возрастные критерии требуют повторной проверки.",
+      "kk": "Жас көшбасшыларға арналған жаһандық бастама; келесі қабылдау мерзімі мен жас талаптарын қайта тексеру қажет.",
+      "en": "Global initiative for young leaders; next-cycle dates and age criteria require further verification."
     },
     "requirements_checklist": {
       "ru": [
-        "Возраст строго 15–17 лет на дату отбора",
-        "Создание индивидуального проекта (Rise Individual Project) для решения реальной проблемы",
-        "Прохождение заданий и видео-интервью в приложении"
+        "Проверить открытие следующего набора на официальном сайте",
+        "Проверить возрастные и проектные критерии именно для нового цикла",
+        "Учитывать, что стипендии и финансирование проектов предоставляются по потребности и на конкурсной основе, а не автоматически"
       ],
       "kk": [
-        "Іріктеу күніне сәйкес жасы қатаң 15–17 аралығында болу",
-        "Өзекті мәселені шешуге бағытталған жеке жоба (Rise Individual Project) жасау",
-        "Қосымшадағы тапсырмалар мен бейнесұхбатты орындау"
+        "Келесі қабылдаудың ашылуын ресми сайттан тексеру",
+        "Жаңа кезеңнің жас және жоба талаптарын нақтылау",
+        "Стипендиялар мен жоба қаржыландыру қажеттілікке және конкурстық іріктеуге байланысты екенін ескеру"
       ],
       "en": [
-        "Ages 15–17 as of cycle criteria",
-        "Completion of an individual project addressing a real community need",
-        "Peer evaluations and video submissions via app"
+        "Check the official website for the next application cycle",
+        "Confirm the age and project criteria for that specific cycle",
+        "Note that scholarships and project funding are need-based or competitive, not automatic"
       ]
     },
     "official_url": "https://www.risefortheworld.org",
@@ -2412,10 +2412,10 @@
     "cost_currency": null,
     "format": "hybrid",
     "location": "Global / Residential Summit",
-    "min_grade": 9,
-    "max_grade": 11,
+    "min_grade": null,
+    "max_grade": null,
     "min_age": 15,
-    "max_age": 17,
+    "max_age": null,
     "eligibility_countries": [],
     "excluded_countries": [],
     "citizenship_rule": "open",
@@ -2423,14 +2423,14 @@
     "language_requirements": [
       "en"
     ],
-    "deadline_type": "fixed",
-    "deadline_date": "2027-01-15",
+    "deadline_type": "rolling",
+    "deadline_date": null,
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по risefortheworld.org. Прием открывается осенью."
+    "verification_note": "Checked Rise official homepage and privacy notice on 10 Dec 2026. Current homepage describes benefits as possibilities that may include need-based higher-education scholarships, mentorship, networking and competitively awarded project funding. Privacy notice says applicants must be at least 15, but the current homepage does not publish a maximum age or an open 2027 application deadline. Removed unsupported 15 Jan 2027 deadline, removed unverified upper age limit, and marked needs_review until a new cycle's official eligibility and dates are posted."
   },
   {
     "id": "uwc-international-scholarships-2027",
@@ -2660,30 +2660,33 @@
       "leadership"
     ],
     "description": {
-      "ru": "Полностью финансируемая стипендиальная программа для школьников 15–17,5 лет со всего мира. Включает 12-недельный интерактивный онлайн-курс по устойчивому развитию и технологиям, а также полностью оплачиваемую 4-недельную выездную академию в Египте, Бразилии, Индии, Европе или США.",
-      "kk": "15–17,5 жастағы оқушыларға арналған толық тегін стипендиялық бағдарлама. 12 апталық онлайн курс және Египет, Бразилия, Үндістан немесе АҚШ-та 4 апталық оқу лагерін қамтиды. Барлық шығындар төленеді.",
-      "en": "Fully funded global scholarship program for students ages 15–17.5. Combines a 12-week virtual curriculum on sustainability and STEM with a fully funded 4-week in-person academy in Egypt, Brazil, India, Europe, or the USA."
+      "ru": "Стипендиальная STEM-программа AFS для подростков 15–17,5 лет: 12 недель онлайн-обучения и 4 недели очной академии за рубежом. Приём 2027 года ограничен гражданами или постоянными резидентами 12 стран, перечисленных организатором; Казахстан в список не входит. Стипендия покрывает обучение, поездку, проживание и ряд сопутствующих расходов только для отобранных кандидатов из допустимых стран.",
+      "kk": "15–17,5 жастағы жасөспірімдерге арналған AFS STEM стипендиялық бағдарламасы: 12 апта онлайн оқу және шетелде 4 апталық офлайн академия. 2027 жылғы қабылдау ұйымдастырушы көрсеткен 12 елдің азаматтары немесе заңды резиденттерімен шектелген; Қазақстан бұл тізімге кірмейді. Стипендия тек рұқсат етілген елдерден іріктелген қатысушыларға оқу, жол, тұру және кейбір қосымша шығындарды өтейді.",
+      "en": "AFS STEM scholarship programme for students ages 15–17.5, combining 12 weeks of online learning with a four-week in-person academy abroad. The 2027 cohort is restricted to citizens or legal residents of 12 countries listed by the organiser; Kazakhstan is not included. The scholarship covers tuition, travel, housing and selected related costs only for admitted candidates from eligible countries."
     },
     "summary": {
-      "ru": "100% оплачиваемая программа в области STEM и климата: 12 недель онлайн + 4 недели лагеря за рубежом.",
-      "kk": "STEM және экология бойынша 100% тегін бағдарлама: 12 апта онлайн + шетелде 4 апталық тәжірибе лагері.",
-      "en": "Fully funded STEM scholarship: 12-week virtual curriculum followed by a 4-week abroad academy."
+      "ru": "Скрыто для Казахстана: страна не входит в список 12 допустимых стран для набора 2027 года.",
+      "kk": "Қазақстан үшін жасырылды: 2027 жылғы қабылдаудың 12 рұқсат етілген елі арасында Қазақстан жоқ.",
+      "en": "Hidden for Kazakhstan: the country is not among the 12 eligible countries for the 2027 cohort."
     },
     "requirements_checklist": {
       "ru": [
-        "Возраст от 15 до 17,5 лет на момент старта",
-        "Интерес к STEM, экологии и устойчивому развитию",
-        "Владение английским языком для обучения и общения"
+        "Возраст 15–17,5 лет на момент начала программы",
+        "Гражданство или постоянное проживание в одной из 12 стран, перечисленных AFS для набора 2027 года",
+        "Свободное участие в англоязычной онлайн- и очной программе и готовность к международной поездке",
+        "Казахстан не входит в опубликованный список допустимых стран"
       ],
       "kk": [
-        "Бағдарлама басталғанда 15 пен 17,5 жас аралығында болу",
-        "STEM, экология және тұрақты дамуға қызығушылық",
-        "Оқуға қажетті ағылшын тілін меңгеру"
+        "Бағдарлама басталғанда 15–17,5 жаста болу",
+        "AFS 2027 жылғы қабылдау үшін көрсеткен 12 елдің бірінің азаматы немесе заңды резиденті болу",
+        "Ағылшын тіліндегі онлайн және офлайн бағдарламаға толық қатысуға, шетелге баруға дайын болу",
+        "Қазақстан жарияланған рұқсат етілген елдер тізіміне кірмейді"
       ],
       "en": [
-        "Ages 15 to 17.5 at start",
-        "Strong interest in STEM and sustainability",
-        "Proficient English for international collaboration"
+        "Be 15–17.5 years old at the programme start",
+        "Be a citizen or legal resident of one of the 12 countries listed by AFS for the 2027 cohort",
+        "Be able to participate fully in the English-language online and in-person programme and travel internationally",
+        "Kazakhstan is not on the published eligible-country list"
       ]
     },
     "official_url": "https://afs.org/global-stem/",
@@ -2697,21 +2700,34 @@
     "max_grade": 11,
     "min_age": 15,
     "max_age": 17,
-    "eligibility_countries": [],
+    "eligibility_countries": [
+      "AZ",
+      "BR",
+      "EG",
+      "HU",
+      "IN",
+      "ID",
+      "MY",
+      "MX",
+      "ZA",
+      "ES",
+      "TT",
+      "GB"
+    ],
     "excluded_countries": [],
-    "citizenship_rule": "open",
-    "citizenship_note": "Открыто для школьников из более чем 15 стран, включая Казахстан.",
+    "citizenship_rule": "other",
+    "citizenship_note": "2027 eligibility is limited to citizens or legal residents of Azerbaijan, Brazil, Egypt, Hungary, India, Indonesia, Malaysia, Mexico, South Africa, Spain, Trinidad and Tobago, or the United Kingdom. Kazakhstan is not eligible.",
     "language_requirements": [
       "en"
     ],
     "deadline_type": "fixed",
     "deadline_date": "2027-01-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "hidden",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по afs.org. Полное покрытие перелета, проживания и обучения спонсором bp."
+    "verification_note": "Checked the official AFS Global STEM Academies 2027 page on 10 Dec 2026. The published eligibility list contains 12 countries: Azerbaijan, Brazil, Egypt, Hungary, India, Indonesia, Malaysia, Mexico, South Africa, Spain, Trinidad & Tobago, and the UK. Kazakhstan is not included. The previous claim that Kazakhstan was eligible was false; hidden for Kazakhstan-based students. The 2027 application deadline is 10 Jan 2027, but this does not make Kazakhstan applicants eligible."
   },
   {
     "id": "civics-unplugged-fellowship-2027",
@@ -2967,8 +2983,8 @@
     "official_url": "https://www.rotary.org/en/our-programs/youth-exchanges",
     "source_url": "https://www.rotary.org/en/our-programs/youth-exchanges",
     "cost_type": "paid",
-    "cost_amount": 1500,
-    "cost_currency": "USD",
+    "cost_amount": null,
+    "cost_currency": null,
     "format": "offline",
     "location": "100+ Countries Worldwide",
     "min_grade": 9,
@@ -4053,37 +4069,43 @@
       "leadership"
     ],
     "description": {
-      "ru": "Ведущая мировая летняя программа по практическому созданию стартапов для школьников 9–12 классов. Вместо учебных симуляций команды школьников создают реальный технологический продукт, привлекают первых клиентов и совершают реальные продажи.",
-      "kk": "9–12 сынып оқушыларына арналған тәжірибелік стартап бағдарламасы. Қатысушылар оқу жобасын емес, нақты жұмыс істейтін өнім жасап, нарықта алғашқы сатылымдарын жасайды.",
-      "en": "Premier summer entrepreneurship program for high school students globally. Rather than learning business theory, students co-found real companies in teams, build prototypes, acquire real users, and generate actual revenue."
+      "ru": "Летние программы LaunchX для старшеклассников 14–18 лет: онлайн- и очные форматы предпринимательского обучения, а также короткий онлайн BootCamp. Форматы различаются по длительности и содержанию: Flagship Entrepreneurship предполагает создание стартапа в команде, BootCamp знакомит с основами предпринимательства. Финансовые награды доступны подходящим кандидатам, включая международных участников; для рассмотрения финансовой помощи нужно подать заявку до отдельного дедлайна.",
+      "kk": "14–18 жастағы жоғары сынып оқушыларына арналған LaunchX жазғы бағдарламалары: онлайн және офлайн кәсіпкерлік курстары, сондай-ақ қысқа онлайн BootCamp. Бағдарламалардың ұзақтығы мен мазмұны әртүрлі: Flagship Entrepreneurship командамен стартап құруды қамтиды, ал BootCamp кәсіпкерлік негіздерімен таныстырады. Қаржылық қолдау талаптарға сай үміткерлерге, соның ішінде халықаралық қатысушыларға берілуі мүмкін; қаржылай көмекке қарастыру үшін арнайы мерзімге дейін өтінім беру қажет.",
+      "en": "LaunchX summer programmes for high-school students ages 14–18 include online and in-person entrepreneurship formats as well as a shorter online BootCamp. Formats differ in duration and scope: Flagship Entrepreneurship involves building a startup with a team, while BootCamp introduces entrepreneurship fundamentals. Financial awards are available to eligible candidates, including international students; applicants must apply by the separate financial-award deadline to be considered."
     },
     "summary": {
-      "ru": "Создай настоящий стартап за лето: командная разработка продукта, привлечение клиентов и реальные продажи.",
-      "kk": "Жаз бойы нақты стартап құру: командалық өнім жасау, нарыққа шығу және нақты сатылымдар жасау.",
-      "en": "Intensive summer entrepreneurship accelerator where teens launch real companies and generate revenue."
+      "ru": "Летние предпринимательские программы для 14–18 лет. Следующий дедлайн — 21 января 2027; дедлайн для финансовой помощи — 4 марта.",
+      "kk": "14–18 жасқа арналған жазғы кәсіпкерлік бағдарламалары. Келесі мерзім — 2027 жылғы 21 қаңтар; қаржылық көмекке өтінім беру мерзімі — 4 наурыз.",
+      "en": "Summer entrepreneurship programmes for ages 14–18. Next deadline: 21 January 2027; financial-award deadline: 4 March."
     },
     "requirements_checklist": {
       "ru": [
-        "Учащийся 9–12 классов",
-        "Предпринимательский склад ума или технические/дизайнерские навыки",
-        "Видео-заявка, резюме и мотивационное эссе"
+        "Возраст 14–18 лет",
+        "Выбрать онлайн- или очный формат программы",
+        "Подать общую заявку до 21 января 2027 года для Early Deadline",
+        "Подать заявку до 4 марта 2027 года, чтобы претендовать на финансовую награду",
+        "Финальный дедлайн — 31 марта 2027 года; набор может закрыться раньше"
       ],
       "kk": [
-        "9–12 сынып оқушысы",
-        "Кәсіпкерлікке бейімділік немесе IT/дизайн дағдылары",
-        "Бейнеөтініш, түйіндеме және эссе"
+        "14–18 жаста болу",
+        "Онлайн немесе офлайн бағдарлама форматын таңдау",
+        "Early Deadline үшін жалпы өтінімді 2027 жылғы 21 қаңтарға дейін жіберу",
+        "Қаржылық қолдауға қарастыру үшін 2027 жылғы 4 наурызға дейін өтінім беру",
+        "Соңғы мерзім — 2027 жылғы 31 наурыз; орындар ертерек толуы мүмкін"
       ],
       "en": [
-        "Grades 9–12 student",
-        "Entrepreneurial drive or coding/design abilities",
-        "Video application, resume, and portfolio"
+        "Be 14–18 years old",
+        "Choose an online or in-person programme format",
+        "Submit the general application by 21 January 2027 for the Early Deadline",
+        "Apply by 4 March 2027 to be considered for a financial award",
+        "Final deadline is 31 March 2027; programmes may fill earlier"
       ]
     },
     "official_url": "https://launchx.com",
     "source_url": "https://launchx.com",
     "cost_type": "paid",
-    "cost_amount": 5980,
-    "cost_currency": "USD",
+    "cost_amount": null,
+    "cost_currency": null,
     "format": "hybrid",
     "location": "Online / Ann Arbor, MI, USA",
     "min_grade": 9,
@@ -4098,13 +4120,13 @@
       "en"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2027-01-07",
+    "deadline_date": "2027-01-21",
     "cycle_year": 2027,
     "status": "active",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по launchx.com. Ранний дедлайн в ноябре, регулярный — в январе."
+    "verification_note": "Checked LaunchX official 2027 programmes, admissions, financial awards and onboarding agreement pages on 10 Dec 2026. Summer application deadlines: 11 Nov 2026 priority (passed), 21 Jan 2027 early, 4 Mar 2027 financial-award deadline, 31 Mar 2027 final. 2027 tuition varies by format: $2,495 BootCamp, $7,495 online entrepreneurship, $13,495 in-person entrepreneurship; an additional $250 international fee applies to in-person participants. Removed stale single tuition amount of $5,980 and set amount null because the record represents multiple formats. Financial awards are available to eligible international students."
   },
   {
     "id": "promys-boston-math-camp-2027",
@@ -6933,8 +6955,8 @@
     "official_url": "https://www.artandwriting.org",
     "source_url": "https://www.artandwriting.org",
     "cost_type": "paid",
-    "cost_amount": 10,
-    "cost_currency": "USD",
+    "cost_amount": null,
+    "cost_currency": null,
     "format": "online",
     "location": "Global / Carnegie Hall, New York (Gala)",
     "min_grade": 7,
@@ -7464,9 +7486,9 @@
     "id": "open-doors-olympiad-2027",
     "slug": "open-doors-olympiad-2027",
     "title": {
-      "ru": "Международная университетская олимпиада Open Doors",
-      "kk": "Open Doors халықаралық университеттер олимпиадасы",
-      "en": "Open Doors International Olympiad & Full Scholarship"
+      "ru": "Международная олимпиада Open Doors — Russian Scholarship Project",
+      "kk": "Open Doors халықаралық олимпиадасы — Russian Scholarship Project",
+      "en": "Open Doors International Olympiad — Russian Scholarship Project"
     },
     "organization": "Ассоциация «Глобальные университеты»",
     "category": "scholarship",
@@ -8254,30 +8276,36 @@
       "social_sciences"
     ],
     "description": {
-      "ru": "Оплачиваемая 8-недельная летняя стажировка в некоммерческой организации для старшеклассников (11–12 классы) в США, сопровождающаяся недельной полностью оплачиваемой лидерской конференцией Student Leaders Summit в Вашингтоне.",
-      "kk": "АҚШ-тағы 11–12 сынып оқушыларына арналған үкіметтік емес ұйымдарда 8 апталық ақылы жазғы тағылымдама және Вашингтондағы көшбасшылық саммит.",
-      "en": "Paid 8-week summer internship for high school juniors and seniors at a local nonprofit organization, plus an all-expenses-paid week-long Student Leaders Summit in Washington, D.C. Restricted to US-based students."
+      "ru": "Платная семинедельная стажировка Bank of America Student Leaders для подходящих студентов колледжей в США, которые переходят на второй курс бакалавриата. Требуются завершённое среднее образование, возраст не менее 18 лет, право работать в США без спонсорства и проживание в одном из утверждённых местных рынков. Это не программа для школьников, проживающих в Казахстане.",
+      "kk": "АҚШ-тағы колледждің бакалавриат бағдарламасында екінші курсқа өтетін студенттерге арналған Bank of America Student Leaders жеті апталық ақылы тағылымдамасы. Орта білімді аяқтау, кемінде 18 жас, АҚШ-та демеушіліксіз жұмыс істеу құқығы және бекітілген жергілікті нарықтардың бірінде тұру талап етіледі. Бұл Қазақстанда тұратын мектеп оқушыларына арналған бағдарлама емес.",
+      "en": "A seven-week paid internship for eligible US college students entering their second year of undergraduate study. Applicants must be at least 18, have completed high school within the previous 24 months, be legally authorised to work in the US without sponsorship, and reside in an approved local market. This is not a high-school programme for students living in Kazakhstan."
     },
     "summary": {
-      "ru": "Оплачиваемая 8-недельная стажировка в НКО и полностью оплачиваемый саммит в Вашингтоне для школьников США.",
-      "kk": "АҚШ оқушыларына арналған 8 апталық ақылы тағылымдама және Вашингтондағы көшбасшылық саммит.",
-      "en": "Paid 8-week summer nonprofit internship and all-expenses-paid Washington DC leadership summit."
+      "ru": "Скрыто: программа предназначена для студентов колледжей, имеющих право работать и проживать в утверждённых регионах США.",
+      "kk": "Жасырылды: бағдарлама АҚШ-та жұмыс істеу құқығы және бекітілген аймақта тұруы бар колледж студенттеріне арналған.",
+      "en": "Hidden: this programme is for college students authorised to work and reside in approved US locations."
     },
     "requirements_checklist": {
       "ru": [
-        "Учащийся 11 или 12 класса в США",
-        "Законное разрешение на работу в США (гражданство или грин-карта)",
-        "Активное участие в жизни сообщества и лидерские заслуги"
+        "Возраст не менее 18 лет",
+        "Завершённое среднее образование за последние 24 месяца",
+        "Статус студента колледжа, переходящего на второй курс бакалавриата в 2027–2028 учебном году",
+        "Право работать в США без спонсорства до конца июля 2027 года",
+        "Проживание в утверждённом рынке Bank of America в США"
       ],
       "kk": [
-        "АҚШ-тағы 11 немесе 12 сынып оқушысы",
-        "АҚШ-та заңды жұмыс істеуге рұқсаты (азаматтық немесе Green Card)",
-        "Қоғамдық белсенділік және көшбасшылық"
+        "Кемінде 18 жаста болу",
+        "Соңғы 24 ай ішінде орта білімді аяқтау",
+        "2027–2028 оқу жылында бакалавриаттың екінші курсына өтетін колледж студенті болу",
+        "2027 жылғы шілденің соңына дейін АҚШ-та демеушіліксіз жұмыс істеу құқығы",
+        "Bank of America бекіткен АҚШ аймағында тұру"
       ],
       "en": [
-        "Current high school junior or senior in eligible US market",
-        "Legally authorized to work in the US without sponsorship",
-        "Demonstrated community leadership"
+        "Be at least 18 years old",
+        "Have completed high school within the previous 24 months",
+        "Be a college student entering the second year of undergraduate study in 2027–2028",
+        "Be legally authorised to work in the US without sponsorship through July 2027",
+        "Reside in an eligible Bank of America US market"
       ]
     },
     "official_url": "https://about.bankofamerica.com/en/making-an-impact/student-leaders",
@@ -8287,27 +8315,27 @@
     "cost_currency": "USD",
     "format": "offline",
     "location": "United States (Local Markets & Washington, DC)",
-    "min_grade": 11,
-    "max_grade": 12,
-    "min_age": 16,
-    "max_age": 19,
+    "min_grade": null,
+    "max_grade": null,
+    "min_age": 18,
+    "max_age": null,
     "eligibility_countries": [
       "US"
     ],
     "excluded_countries": [],
-    "citizenship_rule": "us_only",
-    "citizenship_note": "Кандидаты должны иметь право работать в США и проживать в одном из целевых округов Bank of America.",
+    "citizenship_rule": "other",
+    "citizenship_note": "Requires US work authorisation without sponsorship and residence in an approved US program market; Kazakhstan-based high-school students do not meet the published eligibility.",
     "language_requirements": [
       "en"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2027-01-15",
+    "deadline_date": "2027-02-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "hidden",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по about.bankofamerica.com. Прием заявок открыт до 15 января 2027 года."
+    "verification_note": "Checked Bank of America official Student Leaders page on 10 Dec 2026. 2027 eligibility requires age 18+, high-school graduation within 24 months, full-time college sophomore status for 2027–28, US work authorisation without sponsorship through July 2027, and residence in an eligible US market. Application period is 14 Dec 2026–15 Feb 2027. Previous listing as a high-school opportunity for grades 11–12 and ages 16–19 was materially wrong; hidden for Kazakhstan-based school students."
   },
   {
     "id": "davidson-fellows-scholarship-2027",
