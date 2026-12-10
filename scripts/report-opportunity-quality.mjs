@@ -53,7 +53,7 @@ export function buildOpportunityQualityReport(records, options = {}) {
   issues.sort((a, b) =>
     priorityOrder[a.priority] - priorityOrder[b.priority] ||
     a.code.localeCompare(b.code) ||
-    a.id.localeCompare(b.id),
+    String(a.id ?? "").localeCompare(String(b.id ?? "")),
   );
 
   const countsByPriority = issues.reduce((counts, issue) => {
