@@ -1389,75 +1389,84 @@
     "verification_note": "Официальный сайт Conrad Foundation указывает, что Activation Stage сезона 2026–2027 завершился 29 октября 2026 года. Innovation Stage открыт только командам, прошедшим Activation Stage; для новых заявителей этот цикл закрыт."
   },
   {
-    "id": "technovation-girls-global-2027",
-    "slug": "technovation-girls-global-2027",
-    "title": {
-      "ru": "Международная технологическая программа Technovation Girls 2027",
-      "kk": "Technovation Girls 2027 халықаралық технологиялық бағдарламасы",
-      "en": "Technovation Girls Global Tech Challenge 2027"
-    },
-    "organization": "Technovation",
-    "category": "competition",
-    "directions": [
-      "computer_science",
-      "entrepreneurship",
-      "ai",
-      "social_sciences"
-    ],
-    "description": {
-      "ru": "Крупнейшая глобальная программа обучения технологиям и стартапам для девушек 8–18 лет (категории 13–15 и 16–18 лет). Команды изучают программирование, создают мобильное приложение или ИИ-прототип для решения социальных проблем ООН и составляют бизнес-план.",
-      "kk": "8–18 жастағы қыздарға арналған әлемдегі ең ірі технологиялық стартап бағдарламасы. Қатысушылар бағдарламалауды үйреніп, әлеуметтік мәселелерді шешетін мобильді қосымша немесе ЖИ жобасын дайындайды.",
-      "en": "The world's largest technology entrepreneurship program for girls ages 8–18 (divisions for 13–15 and 16–18). Teams identify a community problem and build a mobile app or AI prototype, business plan, and video pitch."
-    },
-    "summary": {
-      "ru": "Глобальная бесплатная программа для девушек 13–18 лет: создание мобильного приложения или ИИ с ментором.",
-      "kk": "13–18 жастағы қыздарға арналған жаһандық бағдарлама: ментормен мобильді қосымша немесе ЖИ жасау.",
-      "en": "Global tech & business challenge for girls 13–18: build mobile apps and AI solutions to solve community issues."
-    },
-    "requirements_checklist": {
-      "ru": [
-        "Девушки от 13 до 18 лет",
-        "Команда от 1 до 5 участниц",
-        "Разработка прототипа (MIT App Inventor, Thunkable, Flutter или Python AI), питч и бизнес-план"
+      "id": "technovation-girls-global-2027",
+      "slug": "technovation-girls-global-2027",
+      "title": {
+        "ru": "Международный конкурс Technovation Challenge 2026–2027",
+        "kk": "Technovation Challenge 2026–2027 халықаралық байқауы",
+        "en": "Technovation Challenge 2026–2027"
+      },
+      "organization": "Technovation",
+      "category": "competition",
+      "directions": [
+        "computer_science",
+        "entrepreneurship",
+        "ai",
+        "social_sciences"
       ],
-      "kk": [
-        "13 пен 18 жас аралығындағы қыздар",
-        "1-ден 5 қатысушыға дейінгі команда",
-        "Қосымша прототипі, бейнепитч және бизнес-жоспар"
+      "description": {
+        "ru": "Бесплатная международная программа и конкурс для подростков 8–18 лет. Участники в командах из 1–5 человек создают работающий цифровой продукт (например, веб-приложение, AI-ассистент, дашборд или робот), тестируют его с реальными пользователями и готовят материалы на английском языке. Регистрация команд закрывается 11 марта 2027 года; финальная подача проекта — 5 мая 2027 года.",
+        "kk": "8–18 жастағы жасөспірімдерге арналған тегін халықаралық бағдарлама және байқау. 1–5 адамнан тұратын командалар нақты пайдаланушылармен сынақтан өткізілетін цифрлық шешім жасайды. Команданы тіркеу 2027 жылғы 11 наурызда жабылады, жобаны тапсыру мерзімі — 5 мамыр.",
+        "en": "Free global program and competition for youth ages 8–18. Teams of 1–5 build a working digital solution (such as a web app, AI assistant, dashboard or robot), test it with real users, and prepare English written materials. Team registration closes March 11, 2027; final project submissions are due May 5, 2027."
+      },
+      "summary": {
+        "ru": "Бесплатный международный конкурс: команды из 1–5 участников создают цифровое решение для реальной проблемы. Регистрация — до 11 марта 2027 года; проект — до 5 мая.",
+        "kk": "Нақты мәселені шешетін цифрлық өнім жасауға арналған тегін халықаралық байқау. Командада 1–5 қатысушы; тіркелу — 2027 жылғы 11 наурызға дейін, жоба — 5 мамырға дейін.",
+        "en": "Free global competition to build a digital solution for a real problem. Teams of 1–5; registration closes March 11, 2027 and submissions are due May 5."
+      },
+      "requirements_checklist": {
+        "ru": [
+          "Возраст 8–18 лет на 1 августа 2027 года; категория определяется по возрасту самого старшего участника",
+          "Команда из 1–5 участников; доступны Girls и Co-ed tracks",
+          "Регистрация команды и наставников до 11 марта 2027 года, 23:59 UTC",
+          "Работающий цифровой продукт с программированием и/или ИИ, протестированный с реальными пользователями",
+          "Письменные материалы на английском; видео на другом языке требует английских субтитров",
+          "Для участников младше 16 лет требуется согласие родителя до ввода идентифицирующих данных"
+        ],
+        "kk": [
+          "2027 жылғы 1 тамыздағы жасы 8–18 аралығында болуы керек; санат командадағы ең үлкен қатысушының жасымен анықталады",
+          "1–5 қатысушыдан тұратын команда; Girls және Co-ed бағыттары бар",
+          "Команда мен тәлімгерлерді тіркеу мерзімі — 2027 жылғы 11 наурыз, 23:59 UTC",
+          "Бағдарламалау және/немесе ЖИ қолданатын, нақты пайдаланушылармен сыналған жұмыс істейтін цифрлық өнім",
+          "Жазбаша материалдар ағылшын тілінде; басқа тілдегі бейнеге ағылшынша субтитр қажет",
+          "16 жасқа толмаған қатысушылар сәйкестендіретін деректерді енгізер алдында ата-анасының келісімін алуы керек"
+        ],
+        "en": [
+          "Age 8–18 as of August 1, 2027; division is based on the oldest team member",
+          "Teams of 1–5; Girls and Co-ed tracks are available",
+          "Register students and mentors by March 11, 2027 at 23:59 UTC",
+          "Build a working digital solution using coding and/or AI and test it with real users",
+          "Written materials must be in English; videos in other languages need English subtitles",
+          "Participants under 16 need parental approval before entering identifiable information"
+        ]
+      },
+      "official_url": "https://technovationchallenge.org/seasons/2027",
+      "source_url": "https://technovationchallenge.org",
+      "cost_type": "free",
+      "cost_amount": null,
+      "cost_currency": null,
+      "format": "online",
+      "location": "Global / Online",
+      "min_grade": null,
+      "max_grade": null,
+      "min_age": 8,
+      "max_age": 18,
+      "eligibility_countries": [],
+      "excluded_countries": [],
+      "citizenship_rule": "open",
+      "citizenship_note": "Открыто по всему миру без ограничений по гражданству.",
+      "language_requirements": [
+        "en"
       ],
-      "en": [
-        "Female students ages 13–18",
-        "Teams of 1 to 5 members",
-        "Working prototype (mobile app or AI model), pitch video, and business plan"
-      ]
+      "deadline_type": "fixed",
+      "deadline_date": "2027-03-11",
+      "cycle_year": 2027,
+      "status": "active",
+      "translation_source": "human",
+      "verified_at": "2026-11-01T10:00:00Z",
+      "verified_by": "MyPath Verification Team",
+      "verification_note": "Checked official Technovation Challenge 2026–27 Submission Guidelines and Program Overview on 10 Dec 2026. Registration deadline is Mar 11, 2027 at 23:59 UTC; project submission deadline is May 5, 2027 at 5 p.m. PDT. Teams have 1–5 members; age divisions are based on age on Aug 1, 2027 (8–12, 13–15, 16–18). Program and competition are free and open globally; under-16 participants need parental approval for identifiable information."
     },
-    "official_url": "https://technovationchallenge.org/seasons/2027",
-    "source_url": "https://technovationchallenge.org",
-    "cost_type": "free",
-    "cost_amount": null,
-    "cost_currency": null,
-    "format": "online",
-    "location": "Global / Online",
-    "min_grade": 7,
-    "max_grade": 12,
-    "min_age": 13,
-    "max_age": 18,
-    "eligibility_countries": [],
-    "excluded_countries": [],
-    "citizenship_rule": "open",
-    "citizenship_note": "Открыто по всему миру без ограничений по гражданству.",
-    "language_requirements": [
-      "en"
-    ],
-    "deadline_type": "fixed",
-    "deadline_date": "2027-03-24",
-    "cycle_year": 2027,
-    "status": "active",
-    "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по technovationchallenge.org. Участие бесплатное."
-  },
   {
     "id": "microsoft-imagine-cup-junior-2027",
     "slug": "microsoft-imagine-cup-junior-2027",
@@ -3008,145 +3017,151 @@
     "verification_note": "Checked Rotary International's official Youth Exchange page on 10 Dec 2026. It confirms ages 15–19, short- and long-term formats, room/board and school fees, common participant-paid expenses, and instructs candidates to contact local clubs for opportunities and application process. No universal 15 Dec deadline is published; replaced the unsupported fixed estimate with rolling/local-club scheduling."
   },
   {
-    "id": "yygs-financial-aid-scholarship-2027",
-    "slug": "yygs-financial-aid-scholarship-2027",
-    "title": {
-      "ru": "Стипендии на обучение в Йельском университете (YYGS Need-Based Aid)",
-      "kk": "Йель университетіндегі жазғы оқуға арналған толық гранттар (YYGS Need-Based Aid)",
-      "en": "Yale Young Global Scholars (YYGS) Need-Based Full Tuition Scholarships"
-    },
-    "organization": "Yale University",
-    "category": "scholarship",
-    "directions": [
-      "humanities",
-      "social_sciences",
-      "stem",
-      "leadership"
-    ],
-    "description": {
-      "ru": "Йельский университет выделяет более $3 млн на полные и частичные стипендии для талантливых школьников со всего мира, поступающих на двухнедельную интенсивную летнюю программу YYGS. Стипендия покрывает 100% стоимости обучения, проживания на кампусе Йеля и при необходимости авиаперелет.",
-      "kk": "Йель университеті екі апталық YYGS жазғы қарқынды бағдарламасына түсетін әлемнің дарынды оқушыларына 100% оқу, тұру және ұшу билеттерін өтейтін қайтарымсыз стипендиялар береді.",
-      "en": "Yale University awards over $3 million annually in need-based financial aid covering 100% of tuition, room, board, and travel for talented high school students admitted to the Yale Young Global Scholars (YYGS) summer sessions."
-    },
-    "summary": {
-      "ru": "100% покрытие стоимости обучения и проживания в Йельском университете для одаренных школьников с фин. потребностью.",
-      "kk": "Қаржылық мұқтаждығы бар дарынды оқушылар үшін Йель университетінде 100% тегін жазғы оқу гранты.",
-      "en": "Need-based 100% full tuition and travel scholarships to attend Yale Young Global Scholars at Yale."
-    },
-    "requirements_checklist": {
-      "ru": [
-        "Ученик 10 или 11 класса (16–18 лет)",
-        "Отличная успеваемость и знание английского языка",
-        "Заполнение финансовой анкеты с документами о доходах семьи"
+      "id": "yygs-financial-aid-scholarship-2027",
+      "slug": "yygs-financial-aid-scholarship-2027",
+      "title": {
+        "ru": "Стипендии на обучение в Йельском университете (YYGS Need-Based Aid)",
+        "kk": "Йель университетіндегі жазғы оқуға арналған толық гранттар (YYGS Need-Based Aid)",
+        "en": "Yale Young Global Scholars (YYGS) Need-Based Full Tuition Scholarships"
+      },
+      "organization": "Yale University",
+      "category": "scholarship",
+      "directions": [
+        "humanities",
+        "social_sciences",
+        "stem",
+        "leadership"
       ],
-      "kk": [
-        "10 немесе 11 сынып оқушысы (16–18 жас)",
-        "Үздік үлгерім және ағылшын тілін еркін меңгеру",
-        "Отбасы табысын растайтын құжаттарды тапсыру"
+      "description": {
+        "ru": "Yale Young Global Scholars — летняя академическая программа Yale. Квалифицированные кандидаты с подтверждённой финансовой нуждаемостью могут получить частичную или полную (до 100%) скидку на обучение; это не гарантированная стипендия и не обещание покрытия поездки. Для Regular Decision дедлайн — 6 января 2027 года. Заявочный сбор — $100; при подтверждённой нуждаемости можно запросить fee waiver до $0.",
+        "kk": "Yale Young Global Scholars — Yale университетіндегі жазғы академиялық бағдарлама. Қаржылық мұқтаждығы расталған талапкерлер оқу ақысына ішінара немесе толық (100%-ға дейін) көмек ала алады; бұл кепілдендірілген стипендия емес және жол шығынын жабуға уәде бермейді. Regular Decision мерзімі — 2027 жылғы 6 қаңтар. Өтінім ақысы — $100; мұқтаждық расталса, fee waiver арқылы $0 болуы мүмкін.",
+        "en": "Yale Young Global Scholars is a summer academic program at Yale. Qualified applicants with demonstrated financial need may receive partial or full (up to 100%) tuition aid; this is not guaranteed and does not promise travel coverage. The Regular Decision deadline is January 6, 2027. The application fee is $100, with a fee waiver available for eligible students with demonstrated need."
+      },
+      "summary": {
+        "ru": "YYGS: Regular Decision до 6 января 2027 года; финансовая помощь может покрыть частично или до 100% стоимости обучения, но не гарантируется.",
+        "kk": "YYGS: Regular Decision өтінімі 2027 жылғы 6 қаңтарға дейін; қаржылай көмек оқу ақысын ішінара немесе 100%-ға дейін жабуы мүмкін, бірақ кепілдік жоқ.",
+        "en": "YYGS Regular Decision deadline: January 6, 2027; need-based aid may cover part or up to 100% of tuition, but is not guaranteed."
+      },
+      "requirements_checklist": {
+        "ru": [
+          "Проверить соответствие требованиям YYGS по возрасту и классу на официальной странице Admissions",
+          "Подать заявку Regular Decision до 6 января 2027 года, 23:59 ET",
+          "Заявочный сбор $100; при подтверждённой нуждаемости запросить fee waiver через школьного представителя",
+          "Для финансовой помощи заполнить раздел aid и предоставить запрошенные документы; покрытие зависит от решения комиссии"
+        ],
+        "kk": [
+          "YYGS Admissions ресми бетінен жас және сынып талаптарына сәйкестікті тексеру",
+          "Regular Decision өтінімін 2027 жылғы 6 қаңтар, 23:59 ET дейін жіберу",
+          "Өтінім ақысы $100; расталған мұқтаждық болса, мектеп өкілі арқылы fee waiver сұрау",
+          "Қаржылай көмек үшін aid бөлімін толтырып, сұралған құжаттарды тапсыру; көмек көлемін комиссия шешеді"
+        ],
+        "en": [
+          "Confirm YYGS age and grade eligibility on the official Admissions page",
+          "Submit the Regular Decision application by January 6, 2027 at 11:59 p.m. ET",
+          "Application fee is $100; eligible students with demonstrated need may request a fee waiver through a school official",
+          "Complete the financial-aid section and submit requested documentation; aid amount is determined by YYGS"
+        ]
+      },
+      "official_url": "https://globalscholars.yale.edu",
+      "source_url": "https://globalscholars.yale.edu/how-to-apply/tuition-financial-aid",
+      "cost_type": "paid",
+      "cost_amount": null,
+      "cost_currency": null,
+      "format": "offline",
+      "location": "New Haven, CT, USA (Yale Campus)",
+      "min_grade": 10,
+      "max_grade": 11,
+      "min_age": 16,
+      "max_age": 18,
+      "eligibility_countries": [],
+      "excluded_countries": [],
+      "citizenship_rule": "open",
+      "citizenship_note": "Открыто для школьников из всех стран мира, включая Казахстан.",
+      "language_requirements": [
+        "en"
       ],
-      "en": [
-        "Current high school sophomore or junior (ages 16–18)",
-        "Academic excellence and English proficiency",
-        "Financial aid application with family income statements"
-      ]
+      "deadline_type": "fixed",
+      "deadline_date": "2027-01-06",
+      "cycle_year": 2027,
+      "status": "active",
+      "translation_source": "human",
+      "verified_at": "2026-11-01T10:00:00Z",
+      "verified_by": "MyPath Verification Team",
+      "verification_note": "Checked official YYGS Application Dates & Deadlines page on 10 Dec 2026. Regular Decision deadline is Jan 6, 2027 at 11:59 p.m. ET; fee is $100 and a fee waiver may reduce it to $0 for eligible applicants with demonstrated need. YYGS says partial or full tuition aid (up to 100%) is available to qualified applicants with significant need. Aid is not guaranteed; no claim of travel coverage. Verify age/grade eligibility on the admissions page before applying."
     },
-    "official_url": "https://globalscholars.yale.edu",
-    "source_url": "https://globalscholars.yale.edu/how-to-apply/tuition-financial-aid",
-    "cost_type": "fully_funded",
-    "cost_amount": null,
-    "cost_currency": null,
-    "format": "offline",
-    "location": "New Haven, CT, USA (Yale Campus)",
-    "min_grade": 10,
-    "max_grade": 11,
-    "min_age": 16,
-    "max_age": 18,
-    "eligibility_countries": [],
-    "excluded_countries": [],
-    "citizenship_rule": "open",
-    "citizenship_note": "Открыто для школьников из всех стран мира, включая Казахстан.",
-    "language_requirements": [
-      "en"
-    ],
-    "deadline_type": "fixed",
-    "deadline_date": "2027-01-10",
-    "cycle_year": 2027,
-    "status": "active",
-    "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному порталу Yale globalscholars.yale.edu."
-  },
   {
-    "id": "pioneer-academics-research-2027",
-    "slug": "pioneer-academics-research-2027",
-    "title": {
-      "ru": "Академическая исследовательская программа Pioneer Academics",
-      "kk": "Pioneer Academics халықаралық академиялық зерттеу бағдарламасы",
-      "en": "Pioneer Academics Accredited Research Program"
-    },
-    "organization": "Pioneer Academics & Oberlin College",
-    "category": "research",
-    "directions": [
-      "stem",
-      "humanities",
-      "social_sciences",
-      "medicine"
-    ],
-    "description": {
-      "ru": "Единственная в мире аккредитованная онлайн-программа научных исследований для старшеклассников (9–12 классы) с получением университетских кредитов колледжа Oberlin. Ученики проводят глубокое исследование один на один с профессорами ведущих американских университетов и пишут научную статью бакалаврского уровня.",
-      "kk": "Oberlin колледжінің ресми университет кредиттерін беретін жоғары сынып оқушыларына арналған аккредиттелген онлайн зерттеу бағдарламасы. Оқушылар АҚШ университеттерінің профессорларымен жеке ғылыми жұмыс жазып, мақала дайындайды.",
-      "en": "The only fully accredited online research program for high school students granting US college credits. Selected students conduct rigorous undergraduate-level research under individual mentorship from leading US university faculty across 30 disciplines."
-    },
-    "summary": {
-      "ru": "Аккредитованная программа научных исследований 1 на 1 с профессорами США с получением кредитов Oberlin College.",
-      "kk": "АҚШ профессорларымен жеке ғылыми зерттеу жүргізу және ресми университет кредиттерін алу бағдарламасы.",
-      "en": "Accredited online research mentorship with US university faculty granting Oberlin College credits."
-    },
-    "requirements_checklist": {
-      "ru": [
-        "Ученик 9–12 классов",
-        "Высокая академическая успеваемость и отличный английский язык",
-        "Прохождение стандартизированного теста Pioneer и развернутого видео-собеседования"
+      "id": "pioneer-academics-research-2027",
+      "slug": "pioneer-academics-research-2027",
+      "title": {
+        "ru": "Академическая исследовательская программа Pioneer Academics",
+        "kk": "Pioneer Academics халықаралық академиялық зерттеу бағдарламасы",
+        "en": "Pioneer Academics Accredited Research Program"
+      },
+      "organization": "Pioneer Academics & Oberlin College",
+      "category": "research",
+      "directions": [
+        "stem",
+        "humanities",
+        "social_sciences",
+        "medicine"
       ],
-      "kk": [
-        "9–12 сынып оқушысы",
-        "Жоғары академиялық үлгерім және ағылшын тілін еркін білу",
-        "Pioneer арнайы тесті мен бейнесұхбаттан сәтті өту"
+      "description": {
+        "ru": "Онлайн-программа исследовательской работы с академическим наставничеством и возможностью получить четыре кредита Oberlin College при успешном завершении. На официальной странице указана стоимость $7 465; в отдельных случаях возможна дополнительная плата за лабораторные материалы до 2% стоимости. Need-based scholarships ограничены, доступны только там, где нуждаемость семьи может быть надёжно оценена, и не гарантированы.",
+        "kk": "Академиялық тәлімгерлікпен онлайн зерттеу бағдарламасы; сәтті аяқтаған студенттер Oberlin College-тің төрт кредитін ала алады. Ресми бетте оқу ақысы $7 465 деп көрсетілген; кей жағдайда зертханалық материалдар үшін қосымша ақы 2%-ға дейін болуы мүмкін. Қаржылай көмек шектеулі, отбасының мұқтаждығын сенімді бағалауға болатын жағдайларда ғана беріледі және кепілдендірілмейді.",
+        "en": "Online research program with academic mentorship and the possibility of earning four Oberlin College credits upon successful completion. Officially listed tuition is $7,465; a laboratory materials fee of up to 2% may apply in some cases. Need-based scholarships are limited, available only where family need can be reliably assessed, and are not guaranteed."
+      },
+      "summary": {
+        "ru": "Онлайн-исследовательская программа для старшеклассников; опубликованная стоимость — $7 465, финансовая помощь ограничена и зависит от подтверждения нуждаемости.",
+        "kk": "Жоғары сынып оқушыларына арналған онлайн-зерттеу бағдарламасы; жарияланған құны — $7 465, қаржылай көмек шектеулі және мұқтаждықты растауға байланысты.",
+        "en": "Online research program for high-school students; listed tuition is $7,465 and limited need-based aid is conditional."
+      },
+      "requirements_checklist": {
+        "ru": [
+          "Старшеклассник; конкретные возрастные и классовые ограничения следует подтвердить в Admissions",
+          "Подать академические сведения, эссе и неофициальную выписку оценок",
+          "После первичного отбора пройти обязательное видеоинтервью и timed writing",
+          "До подачи проверить возможность оценки финансовой нуждаемости для заявителей из Казахстана"
+        ],
+        "kk": [
+          "Жоғары сынып оқушысы; нақты жас және сынып талаптарын Admissions бөлімінен растау",
+          "Академиялық мәліметтерді, эсселерді және бейресми бағалар көшірмесін тапсыру",
+          "Алғашқы іріктеуден кейін міндетті бейне-сұхбат пен уақытпен шектелген жазбаша тапсырмадан өту",
+          "Өтініш бермес бұрын Қазақстаннан келген үміткерлер үшін қаржылық мұқтаждықты бағалау мүмкіндігін тексеру"
+        ],
+        "en": [
+          "High-school student; confirm exact age and grade restrictions with Admissions",
+          "Submit academic details, essays and an unofficial transcript",
+          "After initial screening, complete the required video interview and timed writing",
+          "Before applying, confirm whether need can be assessed for applicants from Kazakhstan"
+        ]
+      },
+      "official_url": "https://pioneeracademics.com",
+      "source_url": "https://pioneeracademics.com",
+      "cost_type": "paid",
+      "cost_amount": 7465,
+      "cost_currency": "USD",
+      "format": "online",
+      "location": "Global / Online",
+      "min_grade": 9,
+      "max_grade": 12,
+      "min_age": 14,
+      "max_age": 18,
+      "eligibility_countries": [],
+      "excluded_countries": [],
+      "citizenship_rule": "open",
+      "citizenship_note": "Открыто для школьников со всего мира. Предоставляется финансовая помощь (need-based scholarships).",
+      "language_requirements": [
+        "en"
       ],
-      "en": [
-        "Grades 9–12 student",
-        "Academic excellence and fluent English",
-        "Proctored writing session and video interview"
-      ]
+      "deadline_type": "fixed",
+      "deadline_date": "2026-12-13",
+      "cycle_year": 2027,
+      "status": "needs_review",
+      "translation_source": "human",
+      "verified_at": "2026-11-01T10:00:00Z",
+      "verified_by": "MyPath Verification Team",
+      "verification_note": "Checked official Pioneer Research Institute and Admissions pages on 10 Dec 2026. The page header advertises a 2027 Spring-through-Summer deadline of Dec 13, 2026, but a section labels it the 2026 term; marked needs_review due to this internal year inconsistency. The same page lists tuition at $7,465 and possible lab-materials fee up to 2%; need-based scholarships are limited and conditional on reliable assessment of family need, not guaranteed. Confirm exact grade/age and Kazakhstan aid eligibility with Admissions."
     },
-    "official_url": "https://pioneeracademics.com",
-    "source_url": "https://pioneeracademics.com",
-    "cost_type": "paid",
-    "cost_amount": 6450,
-    "cost_currency": "USD",
-    "format": "online",
-    "location": "Global / Online",
-    "min_grade": 9,
-    "max_grade": 12,
-    "min_age": 14,
-    "max_age": 18,
-    "eligibility_countries": [],
-    "excluded_countries": [],
-    "citizenship_rule": "open",
-    "citizenship_note": "Открыто для школьников со всего мира. Предоставляется финансовая помощь (need-based scholarships).",
-    "language_requirements": [
-      "en"
-    ],
-    "deadline_type": "fixed",
-    "deadline_date": "2026-12-18",
-    "cycle_year": 2027,
-    "status": "active",
-    "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по pioneeracademics.com. Доступна полная финансовая помощь."
-  },
   {
     "id": "polygence-research-mentorship-2027",
     "slug": "polygence-research-mentorship-2027",
@@ -3427,76 +3442,79 @@
     "verification_note": "Верифицировано по beaverworks.ll.mit.edu. Обучение бесплатное."
   },
   {
-    "id": "mit-rsi-research-science-institute-2027",
-    "slug": "mit-rsi-research-science-institute-2027",
-    "title": {
-      "ru": "Исследовательский научный институт RSI при MIT (Research Science Institute)",
-      "kk": "MIT жанындағы RSI ғылыми-зерттеу институты (Research Science Institute)",
-      "en": "Research Science Institute (RSI) at MIT"
-    },
-    "organization": "Center for Excellence in Education (CEE) & MIT",
-    "category": "research",
-    "directions": [
-      "stem",
-      "physics",
-      "mathematics",
-      "medicine",
-      "ai"
-    ],
-    "description": {
-      "ru": "Самая престижная в мире бесплатная 6-недельная летняя исследовательская программа для старшеклассников, проходящая на кампусе Массачусетского технологического института (MIT). Около 100 лучших школьников мира проводят оригинальные научные исследования под руководством ведущих ученых MIT и Гарварда.",
-      "kk": "MIT кампусында өтетін жоғары сынып оқушыларына арналған әлемдегі ең беделді тегін 6 апталық жазғы ғылыми зерттеу бағдарламасы. Әлемнің 100 үздік оқушысы MIT және Гарвард ғалымдарымен дербес ғылыми жұмыс жасайды.",
-      "en": "The world's most prestigious cost-free summer research program for high school rising seniors, hosted at the Massachusetts Institute of Technology (MIT). Selected scholars conduct individual research with premier scientists and present oral and written reports."
-    },
-    "summary": {
-      "ru": "Самая селективная и престижная бесплатная 6-недельная научная программа в мире на кампусе MIT.",
-      "kk": "MIT кампусында өтетін әлемдегі ең беделді әрі таңдаулы тегін 6 апталық ғылыми зерттеу бағдарламасы.",
-      "en": "The world's most elite free high school research institute hosted at MIT for rising seniors."
-    },
-    "requirements_checklist": {
-      "ru": [
-        "Учащийся предпоследнего года школы (11 класс / rising senior)",
-        "Выдающиеся академические показатели в математике и точных науках (олимпиады, публикации)",
-        "Эссе, стандартизированные тесты (SAT/ACT/PSAT или олимпиадные дипломы), 3 рекомендации"
+      "id": "mit-rsi-research-science-institute-2027",
+      "slug": "mit-rsi-research-science-institute-2027",
+      "title": {
+        "ru": "Исследовательский научный институт RSI при MIT (Research Science Institute)",
+        "kk": "MIT жанындағы RSI ғылыми-зерттеу институты (Research Science Institute)",
+        "en": "Research Science Institute (RSI) at MIT"
+      },
+      "organization": "Center for Excellence in Education (CEE) & MIT",
+      "category": "research",
+      "directions": [
+        "stem",
+        "physics",
+        "mathematics",
+        "medicine",
+        "ai"
       ],
-      "kk": [
-        "Мектептің соңғы алдындағы сынып оқушысы (11 сынып)",
-        "Математика мен жаратылыстану пәндерінен ерекше нәтижелер (олимпиадалар, ғылыми жұмыстар)",
-        "Эссе, тест ұпайлары және 3 ұсыныс хат"
+      "description": {
+        "ru": "Самая престижная в мире бесплатная 6-недельная летняя исследовательская программа для старшеклассников, проходящая на кампусе Массачусетского технологического института (MIT). Около 100 лучших школьников мира проводят оригинальные научные исследования под руководством ведущих ученых MIT и Гарварда.",
+        "kk": "MIT кампусында өтетін жоғары сынып оқушыларына арналған әлемдегі ең беделді тегін 6 апталық жазғы ғылыми зерттеу бағдарламасы. Әлемнің 100 үздік оқушысы MIT және Гарвард ғалымдарымен дербес ғылыми жұмыс жасайды.",
+        "en": "The world's most prestigious cost-free summer research program for high school rising seniors, hosted at the Massachusetts Institute of Technology (MIT). Selected scholars conduct individual research with premier scientists and present oral and written reports."
+      },
+      "summary": {
+        "ru": "Бесплатная шестинедельная исследовательская программа RSI 2027 на кампусах MIT и Stanford; дедлайн — 11 декабря 2026 года.",
+        "kk": "RSI 2027 бағдарламасы: MIT және Stanford кампустарында өтетін алты апталық тегін зерттеу бағдарламасы. Өтінім мерзімі — 2026 жылғы 11 желтоқсан.",
+        "en": "Free six-week RSI 2027 research program at MIT and Stanford; application deadline: December 11, 2026."
+      },
+      "requirements_checklist": {
+        "ru": [
+          "На момент подачи — учащийся 11 класса (junior), которому остаётся один год до окончания школы",
+          "Возраст не менее 16 лет к 1 июля 2027 года",
+          "Для международных кандидатов страна должна участвовать в национальном отборе CEE; участие Казахстана нужно подтвердить у организаторов",
+          "Эссе, официальная школьная выписка и рекомендации учителей математики/естественных наук"
+        ],
+        "kk": [
+          "Өтініш беру кезінде 11-сынып оқушысы болу және мектеп бітіруге бір жыл қалуы",
+          "2027 жылғы 1 шілдеге дейін кемінде 16 жаста болу",
+          "Халықаралық үміткерлер үшін ел CEE іріктеуіне қатысуы керек; Қазақстанның қатысуын ұйымдастырушылардан растау қажет",
+          "Эссе, ресми мектеп бағалары және математика/жаратылыстану мұғалімдерінің ұсыныс хаттары"
+        ],
+        "en": [
+          "Apply during grade 11 with one year of high school remaining",
+          "Be at least 16 by July 1, 2027",
+          "International applicants must be from a participating country; Kazakhstan participation must be confirmed with CEE",
+          "Essays, official high-school transcript, and teacher recommendations"
+        ]
+      },
+      "official_url": "https://www.cee.org/programs/research-science-institute",
+      "source_url": "https://www.cee.org/programs/research-science-institute",
+      "cost_type": "fully_funded",
+      "cost_amount": null,
+      "cost_currency": null,
+      "format": "offline",
+      "location": "Cambridge, MA, USA (MIT Campus)",
+      "min_grade": 11,
+      "max_grade": 11,
+      "min_age": 16,
+      "max_age": null,
+      "eligibility_countries": [],
+      "excluded_countries": [],
+      "citizenship_rule": "other",
+      "citizenship_note": "Для международных кандидатов участие зависит от того, участвует ли их страна в отборе CEE; Казахстан необходимо подтвердить напрямую у RSI.",
+      "language_requirements": [
+        "en"
       ],
-      "en": [
-        "Rising high school senior (grades 10–11)",
-        "Exceptional math and science record",
-        "Standardized test scores (SAT/ACT/PSAT/Olympiads), essays, and 3 recommendations"
-      ]
+      "deadline_type": "fixed",
+      "deadline_date": "2026-12-11",
+      "cycle_year": 2027,
+      "status": "needs_review",
+      "translation_source": "human",
+      "verified_at": "2026-11-01T10:00:00Z",
+      "verified_by": "MyPath Verification Team",
+      "verification_note": "Checked CEE official Apply to RSI page and FAQ on 10 Dec 2026. RSI 2027 deadline is Dec 11, 2026 at 11:59 p.m. ET; applicants apply in grade 11 with one year remaining, and must be 16 by July 1, 2027. International applicants must contact CEE to confirm whether their country participates and follow that country's selection process. Tuition, housing and meals are covered for admitted participants. Marked needs_review because Kazakhstan participation is not confirmed."
     },
-    "official_url": "https://www.cee.org/programs/research-science-institute",
-    "source_url": "https://www.cee.org/programs/research-science-institute",
-    "cost_type": "fully_funded",
-    "cost_amount": null,
-    "cost_currency": null,
-    "format": "offline",
-    "location": "Cambridge, MA, USA (MIT Campus)",
-    "min_grade": 11,
-    "max_grade": 11,
-    "min_age": 16,
-    "max_age": 18,
-    "eligibility_countries": [],
-    "excluded_countries": [],
-    "citizenship_rule": "open",
-    "citizenship_note": "Открыто для американских и международных школьников (международные квоты распределяются через партнерские комитеты).",
-    "language_requirements": [
-      "en"
-    ],
-    "deadline_type": "fixed",
-    "deadline_date": "2027-01-15",
-    "cycle_year": 2027,
-    "status": "active",
-    "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
-    "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по cee.org. 100% бесплатно для всех зачисленных участников."
-  },
   {
     "id": "concord-review-history-journal-2027",
     "slug": "concord-review-history-journal-2027",
