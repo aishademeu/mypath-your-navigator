@@ -87,6 +87,15 @@ export function auditOpportunityCatalog(
       errors.push(`${label}: active fixed-deadline record must include deadline_date.`);
     }
 
+    if (item.status === "active" && item.deadline_type === "annual_estimate") {
+      warnings.push({
+        code: "active_annual_deadline_unconfirmed",
+        id: item.id,
+        deadline: item.deadline_date ?? null,
+        message: "Active record uses an annual estimate rather than a confirmed current-cycle deadline.",
+      });
+    }
+
     if (item.min_age != null && item.max_age != null && item.min_age > item.max_age) {
       errors.push(`${label}: min_age exceeds max_age.`);
     }
