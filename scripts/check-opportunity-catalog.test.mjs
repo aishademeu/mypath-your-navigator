@@ -79,3 +79,48 @@ test("requires a date for active fixed-deadline opportunities", () => {
   ]);
   assert.ok(report.errors.some((item) => item.includes("must include deadline_date")));
 });
+
+
+test("requires valid source URLs and country-code arrays", () => {
+  const report = auditOpportunityCatalog([{
+    ...base,
+    source_url: "javascript:alert(1)",
+    eligibility_countries: "KZ",
+    excluded_countries: [],
+  }]);
+  assert.ok(report.errors.some((item) => item.includes("source_url must be an absolute HTTP(S) URL")));
+  assert.ok(report.errors.some((item) => item.includes("eligibility_countries must be an array")));
+});
+
+test("rejects malformed, duplicate, and overlapping country codes", () => {
+  const report = auditOpportunityCatalog([{
+    ...base,
+    source_url: "https://example.org/source",
+    eligibility_countries: ["KZ", "KZ", "usa"],
+    excluded_countries: ["KZ"],
+  }]);
+  assert.ok(report.errors.some((item) => item.includes("invalid country code")));
+  assert.ok(report.errors.some((item) => item.includes("duplicate country code")));
+  assert.ok(report.errors.some((item) => item.includes("cannot be both eligible and excluded")));
+});
+
+test("requires US eligibility for us_only records", () => {
+  const report = auditOpportunityCatalog([{
+    ...base,
+    source_url: "https://example.org/source",
+    citizenship_rule: "us_only",
+    eligibility_countries: ["CA"],
+    excluded_countries: [],
+  }]);
+  assert.ok(report.errors.some((item) => item.includes("us_only records must include US")));
+});
+
+test("accepts valid source URLs and country metadata", () => {
+  const report = auditOpportunityCatalog([{
+    ...base,
+    source_url: "https://example.org/source",
+    eligibility_countries: ["KZ", "US"],
+    excluded_countries: ["CA"],
+  }]);
+  assert.deepEqual(report.errors, []);
+});
