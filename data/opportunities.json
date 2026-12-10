@@ -2721,7 +2721,7 @@
       "en"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2027-01-15",
+    "deadline_date": "2027-01-10",
     "cycle_year": 2027,
     "status": "hidden",
     "translation_source": "human",
@@ -8310,9 +8310,9 @@
     },
     "official_url": "https://about.bankofamerica.com/en/making-an-impact/student-leaders",
     "source_url": "https://about.bankofamerica.com/en/making-an-impact/student-leaders",
-    "cost_type": "stipend",
-    "cost_amount": 3500,
-    "cost_currency": "USD",
+    "cost_type": "paid",
+    "cost_amount": null,
+    "cost_currency": null,
     "format": "offline",
     "location": "United States (Local Markets & Washington, DC)",
     "min_grade": null,
@@ -8335,7 +8335,7 @@
     "translation_source": "human",
     "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Checked Bank of America official Student Leaders page on 10 Dec 2026. 2027 eligibility requires age 18+, high-school graduation within 24 months, full-time college sophomore status for 2027–28, US work authorisation without sponsorship through July 2027, and residence in an eligible US market. Application period is 14 Dec 2026–15 Feb 2027. Previous listing as a high-school opportunity for grades 11–12 and ages 16–19 was materially wrong; hidden for Kazakhstan-based school students."
+    "verification_note": "Checked Bank of America official Student Leaders page on 10 Dec 2026. 2027 eligibility requires age 18+, high-school graduation within 24 months, full-time college sophomore status for 2027–28, US work authorisation without sponsorship through July 2027, and residence in an eligible US market. Application period is 14 Dec 2026–15 Feb 2027. Previous listing as a high-school opportunity for grades 11–12 and ages 16–19 was materially wrong; hidden for Kazakhstan-based school students. The old $3,500 stipend-style amount was removed: the official page describes an hourly paid internship ($18/hour or applicable local minimum wage), not a fixed stipend."
   },
   {
     "id": "davidson-fellows-scholarship-2027",
