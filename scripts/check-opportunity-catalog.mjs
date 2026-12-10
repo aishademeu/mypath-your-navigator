@@ -34,9 +34,17 @@ export function auditOpportunityCatalog(
     else if (slugs.has(item.slug)) errors.push(`${label}: duplicate slug "${item.slug}".`);
     else slugs.add(item.slug);
 
-    if (typeof item.official_url !== "string" ||
-        !/^https?:\/\/[^\s/$.?#][^\s]*$/i.test(item.official_url)) {
-      errors.push(`${label}: official_url must be an absolute HTTP(S) URL.`);
+    for (const field of ["official_url", "source_url"]) {
+      let valid = false;
+      if (typeof item[field] === "string" && !/\\s/.test(item[field])) {
+        try {
+          const parsed = new URL(item[field]);
+          valid = ["http:", "https:"].includes(parsed.protocol) && Boolean(parsed.hostname);
+        } catch {
+          valid = false;
+        }
+      }
+      if (!valid) errors.push(`${label}: ${field} must be an absolute HTTP(S) URL.`);
     }
 
     if (!["active", "expired", "hidden"].includes(item.status)) {
@@ -47,6 +55,33 @@ export function auditOpportunityCatalog(
     }
     if (!["open", "us_only", "other"].includes(item.citizenship_rule)) {
       errors.push(`${label}: citizenship_rule must be open, us_only, or other.`);
+    }
+
+    for (const field of ["eligibility_countries", "excluded_countries"]) {
+      const countries = item[field];
+      if (!Array.isArray(countries)) {
+        errors.push(`${label}: ${field} must be an array of ISO 3166-1 alpha-2 country codes.`);
+        continue;
+      }
+      const seen = new Set();
+      for (const code of countries) {
+        if (typeof code !== "string" || !/^[A-Z]{2}$/.test(code)) {
+          errors.push(`${label}: ${field} contains invalid country code "${String(code)}".`);
+          continue;
+        }
+        if (seen.has(code)) errors.push(`${label}: ${field} contains duplicate country code "${code}".`);
+        seen.add(code);
+      }
+    }
+    if (Array.isArray(item.eligibility_countries) && Array.isArray(item.excluded_countries)) {
+      for (const code of item.eligibility_countries.filter((code) => item.excluded_countries.includes(code))) {
+        errors.push(`${label}: country "${code}" cannot be both eligible and excluded.`);
+      }
+    }
+    if (item.citizenship_rule === "us_only" &&
+        Array.isArray(item.eligibility_countries) &&
+        !item.eligibility_countries.includes("US")) {
+      errors.push(`${label}: us_only records must include US in eligibility_countries.`);
     }
     if (item.status === "active" && item.deadline_type === "fixed" && item.deadline_date == null) {
       errors.push(`${label}: active fixed-deadline record must include deadline_date.`);
