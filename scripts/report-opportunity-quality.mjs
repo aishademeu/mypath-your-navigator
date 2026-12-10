@@ -5,6 +5,7 @@ import { auditOpportunityCatalog } from "./check-opportunity-catalog.mjs";
 
 const PRIORITY = {
   active_fixed_deadline_passed: "high",
+  active_annual_deadline_unconfirmed: "high",
   expired_deadline_not_passed: "high",
   verification_missing: "high",
   verification_evidence_missing: "medium",
@@ -84,6 +85,8 @@ export function buildOpportunityQualityReport(records, options = {}) {
 
 function actionFor(code) {
   switch (code) {
+    case "active_annual_deadline_unconfirmed":
+      return "Verify the current cycle and exact deadline on the official provider page; keep the record out of the active catalog until confirmed.";
     case "active_fixed_deadline_passed":
       return "Check the official cycle page. Mark closed only if the provider confirms intake is closed; consider extensions and later stages.";
     case "expired_deadline_not_passed":
