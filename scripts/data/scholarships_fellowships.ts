@@ -43,14 +43,14 @@ export const SCHOLARSHIPS_FELLOWSHIPS: OpportunityContract[] = [
     citizenship_rule: "open",
     citizenship_note: "Открыто для граждан любой страны мира.",
     language_requirements: ["en"],
-    deadline_type: "fixed",
-    deadline_date: "2027-01-15",
+    deadline_type: "unknown",
+    deadline_date: null,
     cycle_year: 2027,
-    status: "active",
+    status: "needs_review",
     translation_source: "human",
-    verified_at: "2026-11-01T10:00:00Z",
+    verified_at: "2026-12-10T00:00:00Z",
     verified_by: "MyPath Verification Team",
-    verification_note: "Верифицировано по risefortheworld.org. Прием открывается осенью."
+    verification_note: "The claimed Jan 15, 2027 deadline and guaranteed lifelong benefits could not be confirmed from current official cycle information. Keep needs_review pending confirmation of the next cycle, eligibility and exact benefits."
   },
   {
     id: "uwc-international-scholarships-2027",
