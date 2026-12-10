@@ -70,11 +70,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному порталу camp.nu.edu.kz. Проводится ежегодно в июне–июле."
+    "verification_note": "Верифицировано по официальному порталу camp.nu.edu.kz. Проводится ежегодно в июне–июле. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "issai-research-fellowship-2027",
@@ -141,11 +141,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-30",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному сайту issai.nu.edu.kz. Отбор на летний и осенний когорты."
+    "verification_note": "Верифицировано по официальному сайту issai.nu.edu.kz. Отбор на летний и осенний когорты. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "izho-almaty-2027",
@@ -288,11 +288,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-31",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному сайту beginit.indrive.com. Полное финансирование проживания и обучения."
+    "verification_note": "Верифицировано по официальному сайту beginit.indrive.com. Полное финансирование проживания и обучения. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "flex-program-kazakhstan-2027",
@@ -509,11 +509,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": null,
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Проверено по официальному календарю РНПЦ «Дарын» 10.12.2026: 18–19 декабря 2026 года запланирован второй тур (тестирование) областного этапа конкурса научных проектов для учащихся 8–11(12) классов. Календарь не подтверждает дату окончания приема заявок; ранее указанная дата 25.11.2026 удалена как неподтвержденная. Уточнять порядок участия и сроки у регионального организатора."
+    "verification_note": "Проверено по официальному календарю РНПЦ «Дарын» 10.12.2026: 18–19 декабря 2026 года запланирован второй тур (тестирование) областного этапа конкурса научных проектов для учащихся 8–11(12) классов. Календарь не подтверждает дату окончания приема заявок; ранее указанная дата 25.11.2026 удалена как неподтвержденная. Уточнять порядок участия и сроки у регионального организатора. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "astana-hub-teen-preincubator-2027",
@@ -727,11 +727,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по данным департамента науки КазНУ."
+    "verification_note": "Верифицировано по данным департамента науки КазНУ. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "nis-science-projects-fair-2027",
@@ -801,11 +801,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-01-20",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному регламенту NIS. Проводится зимой."
+    "verification_note": "Верифицировано по официальному регламенту NIS. Проводится зимой. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "camun-model-united-nations-2027",
@@ -909,19 +909,25 @@
     },
     "requirements_checklist": {
       "ru": [
-        "Девушки в возрасте от 13 до 18 лет (категории Junior и Senior)",
-        "Команда от 1 до 5 участниц",
-        "Разработка прототипа приложения, бизнес-плана и питч-видео"
+        "Возраст 8–18 лет на 1 августа 2027 года; дивизион определяется по возрасту старшего участника команды",
+        "Команда из 1–5 участников; Girls и Co-ed tracks",
+        "Регистрация команды и наставников до 11 марта 2027 года, 23:59 UTC",
+        "Финальная подача проекта до 5 мая 2027 года, 17:00 PDT",
+        "Работающее цифровое решение с кодом и/или ИИ, протестированное с реальными пользователями; письменные материалы на английском"
       ],
       "kk": [
-        "13 пен 18 жас аралығындағы қыздар (Junior және Senior санаттары)",
-        "1-ден 5 қатысушыға дейінгі команда",
-        "Қосымша прототипі, бизнес-жоспар және бейнепрезентация дайындау"
+        "2027 жылғы 1 тамызда 8–18 жаста болу; санат командадағы ең үлкен қатысушының жасымен анықталады",
+        "1–5 қатысушыдан тұратын команда; Girls және Co-ed бағыттары",
+        "Команда мен тәлімгерлерді тіркеу — 2027 жылғы 11 наурыз, 23:59 UTC дейін",
+        "Жобаны тапсыру — 2027 жылғы 5 мамыр, 17:00 PDT дейін",
+        "Бағдарламалау және/немесе ЖИ қолданатын, нақты пайдаланушылармен сыналған цифрлық шешім; жазбаша материалдар ағылшын тілінде"
       ],
       "en": [
-        "Female students ages 13–18",
-        "Team of 1 to 5 girls",
-        "Mobile app/AI prototype, business pitch, and code repository"
+        "Age 8–18 as of August 1, 2027; division is based on the oldest team member",
+        "Teams of 1–5; Girls and Co-ed tracks",
+        "Register students and mentors by March 11, 2027 at 23:59 UTC",
+        "Submit the project by May 5, 2027 at 5 p.m. PDT",
+        "A working digital solution using coding and/or AI, tested with real users; written materials in English"
       ]
     },
     "official_url": "https://technovationchallenge.org",
@@ -931,9 +937,9 @@
     "cost_currency": null,
     "format": "online",
     "location": "Kazakhstan & Global",
-    "min_grade": 7,
-    "max_grade": 12,
-    "min_age": 13,
+    "min_grade": null,
+    "max_grade": null,
+    "min_age": 8,
     "max_age": 18,
     "eligibility_countries": [
       "KZ"
@@ -946,13 +952,13 @@
       "ru"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2027-03-20",
+    "deadline_date": "2027-03-11",
     "cycle_year": 2027,
     "status": "active",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному календарю Technovation 2027. Регистрация команд открыта."
+    "verification_note": "Checked official Technovation Challenge 2026–27 competition page and submission guidelines on 10 Dec 2026. Registration closes March 11, 2027 at 23:59 UTC; project submissions close May 5, 2027 at 17:00 PDT. The global competition is free and open to youth ages 8–18; teams have 1–5 members and can be Girls or Co-ed. Local Kazakhstan chapter support/mentor availability is separate from global eligibility."
   },
   {
     "id": "wro-kazakhstan-robotics-2027",
@@ -1021,11 +1027,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по регламенту WRO Kazakhstan."
+    "verification_note": "Верифицировано по регламенту WRO Kazakhstan. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "euler-math-olympiad-kz-2027",
@@ -1167,11 +1173,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-10",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по регламенту олимпиад РНПЦ «Дарын»."
+    "verification_note": "Верифицировано по регламенту олимпиад РНПЦ «Дарын». Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "red-crescent-kazakhstan-volunteers-2027",
@@ -1311,11 +1317,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-30",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному регламенту zhasproject.kz."
+    "verification_note": "Верифицировано по официальному регламенту zhasproject.kz. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "conrad-challenge-2027",
@@ -1389,84 +1395,84 @@
     "verification_note": "Официальный сайт Conrad Foundation указывает, что Activation Stage сезона 2026–2027 завершился 29 октября 2026 года. Innovation Stage открыт только командам, прошедшим Activation Stage; для новых заявителей этот цикл закрыт."
   },
   {
-      "id": "technovation-girls-global-2027",
-      "slug": "technovation-girls-global-2027",
-      "title": {
-        "ru": "Международный конкурс Technovation Challenge 2026–2027",
-        "kk": "Technovation Challenge 2026–2027 халықаралық байқауы",
-        "en": "Technovation Challenge 2026–2027"
-      },
-      "organization": "Technovation",
-      "category": "competition",
-      "directions": [
-        "computer_science",
-        "entrepreneurship",
-        "ai",
-        "social_sciences"
-      ],
-      "description": {
-        "ru": "Бесплатная международная программа и конкурс для подростков 8–18 лет. Участники в командах из 1–5 человек создают работающий цифровой продукт (например, веб-приложение, AI-ассистент, дашборд или робот), тестируют его с реальными пользователями и готовят материалы на английском языке. Регистрация команд закрывается 11 марта 2027 года; финальная подача проекта — 5 мая 2027 года.",
-        "kk": "8–18 жастағы жасөспірімдерге арналған тегін халықаралық бағдарлама және байқау. 1–5 адамнан тұратын командалар нақты пайдаланушылармен сынақтан өткізілетін цифрлық шешім жасайды. Команданы тіркеу 2027 жылғы 11 наурызда жабылады, жобаны тапсыру мерзімі — 5 мамыр.",
-        "en": "Free global program and competition for youth ages 8–18. Teams of 1–5 build a working digital solution (such as a web app, AI assistant, dashboard or robot), test it with real users, and prepare English written materials. Team registration closes March 11, 2027; final project submissions are due May 5, 2027."
-      },
-      "summary": {
-        "ru": "Бесплатный международный конкурс: команды из 1–5 участников создают цифровое решение для реальной проблемы. Регистрация — до 11 марта 2027 года; проект — до 5 мая.",
-        "kk": "Нақты мәселені шешетін цифрлық өнім жасауға арналған тегін халықаралық байқау. Командада 1–5 қатысушы; тіркелу — 2027 жылғы 11 наурызға дейін, жоба — 5 мамырға дейін.",
-        "en": "Free global competition to build a digital solution for a real problem. Teams of 1–5; registration closes March 11, 2027 and submissions are due May 5."
-      },
-      "requirements_checklist": {
-        "ru": [
-          "Возраст 8–18 лет на 1 августа 2027 года; категория определяется по возрасту самого старшего участника",
-          "Команда из 1–5 участников; доступны Girls и Co-ed tracks",
-          "Регистрация команды и наставников до 11 марта 2027 года, 23:59 UTC",
-          "Работающий цифровой продукт с программированием и/или ИИ, протестированный с реальными пользователями",
-          "Письменные материалы на английском; видео на другом языке требует английских субтитров",
-          "Для участников младше 16 лет требуется согласие родителя до ввода идентифицирующих данных"
-        ],
-        "kk": [
-          "2027 жылғы 1 тамыздағы жасы 8–18 аралығында болуы керек; санат командадағы ең үлкен қатысушының жасымен анықталады",
-          "1–5 қатысушыдан тұратын команда; Girls және Co-ed бағыттары бар",
-          "Команда мен тәлімгерлерді тіркеу мерзімі — 2027 жылғы 11 наурыз, 23:59 UTC",
-          "Бағдарламалау және/немесе ЖИ қолданатын, нақты пайдаланушылармен сыналған жұмыс істейтін цифрлық өнім",
-          "Жазбаша материалдар ағылшын тілінде; басқа тілдегі бейнеге ағылшынша субтитр қажет",
-          "16 жасқа толмаған қатысушылар сәйкестендіретін деректерді енгізер алдында ата-анасының келісімін алуы керек"
-        ],
-        "en": [
-          "Age 8–18 as of August 1, 2027; division is based on the oldest team member",
-          "Teams of 1–5; Girls and Co-ed tracks are available",
-          "Register students and mentors by March 11, 2027 at 23:59 UTC",
-          "Build a working digital solution using coding and/or AI and test it with real users",
-          "Written materials must be in English; videos in other languages need English subtitles",
-          "Participants under 16 need parental approval before entering identifiable information"
-        ]
-      },
-      "official_url": "https://technovationchallenge.org/seasons/2027",
-      "source_url": "https://technovationchallenge.org",
-      "cost_type": "free",
-      "cost_amount": null,
-      "cost_currency": null,
-      "format": "online",
-      "location": "Global / Online",
-      "min_grade": null,
-      "max_grade": null,
-      "min_age": 8,
-      "max_age": 18,
-      "eligibility_countries": [],
-      "excluded_countries": [],
-      "citizenship_rule": "open",
-      "citizenship_note": "Открыто по всему миру без ограничений по гражданству.",
-      "language_requirements": [
-        "en"
-      ],
-      "deadline_type": "fixed",
-      "deadline_date": "2027-03-11",
-      "cycle_year": 2027,
-      "status": "active",
-      "translation_source": "human",
-      "verified_at": "2026-12-10T00:00:00Z",
-      "verified_by": "MyPath Verification Team",
-      "verification_note": "Checked official Technovation Challenge 2026–27 Submission Guidelines and Program Overview on 10 Dec 2026. Registration deadline is Mar 11, 2027 at 23:59 UTC; project submission deadline is May 5, 2027 at 5 p.m. PDT. Teams have 1–5 members; age divisions are based on age on Aug 1, 2027 (8–12, 13–15, 16–18). Program and competition are free and open globally; under-16 participants need parental approval for identifiable information."
+    "id": "technovation-girls-global-2027",
+    "slug": "technovation-girls-global-2027",
+    "title": {
+      "ru": "Международный конкурс Technovation Challenge 2026–2027",
+      "kk": "Technovation Challenge 2026–2027 халықаралық байқауы",
+      "en": "Technovation Challenge 2026–2027"
     },
+    "organization": "Technovation",
+    "category": "competition",
+    "directions": [
+      "computer_science",
+      "entrepreneurship",
+      "ai",
+      "social_sciences"
+    ],
+    "description": {
+      "ru": "Бесплатная международная программа и конкурс для подростков 8–18 лет. Участники в командах из 1–5 человек создают работающий цифровой продукт (например, веб-приложение, AI-ассистент, дашборд или робот), тестируют его с реальными пользователями и готовят материалы на английском языке. Регистрация команд закрывается 11 марта 2027 года; финальная подача проекта — 5 мая 2027 года.",
+      "kk": "8–18 жастағы жасөспірімдерге арналған тегін халықаралық бағдарлама және байқау. 1–5 адамнан тұратын командалар нақты пайдаланушылармен сынақтан өткізілетін цифрлық шешім жасайды. Команданы тіркеу 2027 жылғы 11 наурызда жабылады, жобаны тапсыру мерзімі — 5 мамыр.",
+      "en": "Free global program and competition for youth ages 8–18. Teams of 1–5 build a working digital solution (such as a web app, AI assistant, dashboard or robot), test it with real users, and prepare English written materials. Team registration closes March 11, 2027; final project submissions are due May 5, 2027."
+    },
+    "summary": {
+      "ru": "Бесплатный международный конкурс: команды из 1–5 участников создают цифровое решение для реальной проблемы. Регистрация — до 11 марта 2027 года; проект — до 5 мая.",
+      "kk": "Нақты мәселені шешетін цифрлық өнім жасауға арналған тегін халықаралық байқау. Командада 1–5 қатысушы; тіркелу — 2027 жылғы 11 наурызға дейін, жоба — 5 мамырға дейін.",
+      "en": "Free global competition to build a digital solution for a real problem. Teams of 1–5; registration closes March 11, 2027 and submissions are due May 5."
+    },
+    "requirements_checklist": {
+      "ru": [
+        "Возраст 8–18 лет на 1 августа 2027 года; категория определяется по возрасту самого старшего участника",
+        "Команда из 1–5 участников; доступны Girls и Co-ed tracks",
+        "Регистрация команды и наставников до 11 марта 2027 года, 23:59 UTC",
+        "Работающий цифровой продукт с программированием и/или ИИ, протестированный с реальными пользователями",
+        "Письменные материалы на английском; видео на другом языке требует английских субтитров",
+        "Для участников младше 16 лет требуется согласие родителя до ввода идентифицирующих данных"
+      ],
+      "kk": [
+        "2027 жылғы 1 тамыздағы жасы 8–18 аралығында болуы керек; санат командадағы ең үлкен қатысушының жасымен анықталады",
+        "1–5 қатысушыдан тұратын команда; Girls және Co-ed бағыттары бар",
+        "Команда мен тәлімгерлерді тіркеу мерзімі — 2027 жылғы 11 наурыз, 23:59 UTC",
+        "Бағдарламалау және/немесе ЖИ қолданатын, нақты пайдаланушылармен сыналған жұмыс істейтін цифрлық өнім",
+        "Жазбаша материалдар ағылшын тілінде; басқа тілдегі бейнеге ағылшынша субтитр қажет",
+        "16 жасқа толмаған қатысушылар сәйкестендіретін деректерді енгізер алдында ата-анасының келісімін алуы керек"
+      ],
+      "en": [
+        "Age 8–18 as of August 1, 2027; division is based on the oldest team member",
+        "Teams of 1–5; Girls and Co-ed tracks are available",
+        "Register students and mentors by March 11, 2027 at 23:59 UTC",
+        "Build a working digital solution using coding and/or AI and test it with real users",
+        "Written materials must be in English; videos in other languages need English subtitles",
+        "Participants under 16 need parental approval before entering identifiable information"
+      ]
+    },
+    "official_url": "https://technovationchallenge.org/seasons/2027",
+    "source_url": "https://technovationchallenge.org",
+    "cost_type": "free",
+    "cost_amount": null,
+    "cost_currency": null,
+    "format": "online",
+    "location": "Global / Online",
+    "min_grade": null,
+    "max_grade": null,
+    "min_age": 8,
+    "max_age": 18,
+    "eligibility_countries": [],
+    "excluded_countries": [],
+    "citizenship_rule": "open",
+    "citizenship_note": "Открыто по всему миру без ограничений по гражданству.",
+    "language_requirements": [
+      "en"
+    ],
+    "deadline_type": "fixed",
+    "deadline_date": "2027-03-11",
+    "cycle_year": 2027,
+    "status": "active",
+    "translation_source": "human",
+    "verified_at": "2026-12-10T00:00:00Z",
+    "verified_by": "MyPath Verification Team",
+    "verification_note": "Checked official Technovation Challenge 2026–27 Submission Guidelines and Program Overview on 10 Dec 2026. Registration deadline is Mar 11, 2027 at 23:59 UTC; project submission deadline is May 5, 2027 at 5 p.m. PDT. Teams have 1–5 members; age divisions are based on age on Aug 1, 2027 (8–12, 13–15, 16–18). Program and competition are free and open globally; under-16 participants need parental approval for identifiable information."
+  },
   {
     "id": "microsoft-imagine-cup-junior-2027",
     "slug": "microsoft-imagine-cup-junior-2027",
@@ -1531,11 +1537,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-10",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному порталу Microsoft Imagine Cup."
+    "verification_note": "Верифицировано по официальному порталу Microsoft Imagine Cup. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "breakthrough-junior-challenge-2027",
@@ -1600,11 +1606,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-06-25",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по breakthroughjuniorchallenge.org. Ежегодный дедлайн в конце июня."
+    "verification_note": "Верифицировано по breakthroughjuniorchallenge.org. Ежегодный дедлайн в конце июня. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "usaco-computing-olympiad-2027",
@@ -1810,11 +1816,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-06-30",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному регламенту WRO Association."
+    "verification_note": "Верифицировано по официальному регламенту WRO Association. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "regeneron-isef-science-fair-2027",
@@ -1881,11 +1887,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по societyforscience.org. Поездка делегаций финансируется организаторами/спонсорами."
+    "verification_note": "Верифицировано по societyforscience.org. Поездка делегаций финансируется организаторами/спонсорами. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "bebras-computational-thinking-2027",
@@ -2025,11 +2031,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-06-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному регламенту IOI."
+    "verification_note": "Верифицировано по официальному регламенту IOI. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "international-mathematical-olympiad-2027",
@@ -2093,11 +2099,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному порталу imo-official.org."
+    "verification_note": "Верифицировано по официальному порталу imo-official.org. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "international-physics-olympiad-2027",
@@ -2161,11 +2167,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по ipho-new.org."
+    "verification_note": "Верифицировано по ipho-new.org. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "international-chemistry-olympiad-2027",
@@ -2228,11 +2234,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по icho-official.org."
+    "verification_note": "Верифицировано по icho-official.org. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "international-biology-olympiad-2027",
@@ -2297,11 +2303,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по ibo-info.org."
+    "verification_note": "Верифицировано по ibo-info.org. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "egoi-girls-informatics-olympiad-2027",
@@ -2365,11 +2371,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-30",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по egoi.org. Сборная Казахстана формируется РНПЦ «Дарын»."
+    "verification_note": "Верифицировано по egoi.org. Сборная Казахстана формируется РНПЦ «Дарын». Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "rise-global-initiative-2027",
@@ -2578,11 +2584,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-08-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по diana-award.org.uk."
+    "verification_note": "Верифицировано по diana-award.org.uk. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "ashoka-young-changemakers-2027",
@@ -2869,11 +2875,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по worldsciencescholars.com. Обучение полностью бесплатное."
+    "verification_note": "Верифицировано по worldsciencescholars.com. Обучение полностью бесплатное. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "three-dot-dash-global-teen-leader-2027",
@@ -3017,151 +3023,151 @@
     "verification_note": "Checked Rotary International's official Youth Exchange page on 10 Dec 2026. It confirms ages 15–19, short- and long-term formats, room/board and school fees, common participant-paid expenses, and instructs candidates to contact local clubs for opportunities and application process. No universal 15 Dec deadline is published; replaced the unsupported fixed estimate with rolling/local-club scheduling."
   },
   {
-      "id": "yygs-financial-aid-scholarship-2027",
-      "slug": "yygs-financial-aid-scholarship-2027",
-      "title": {
-        "ru": "Стипендии на обучение в Йельском университете (YYGS Need-Based Aid)",
-        "kk": "Йель университетіндегі жазғы оқуға арналған толық гранттар (YYGS Need-Based Aid)",
-        "en": "Yale Young Global Scholars (YYGS) Need-Based Full Tuition Scholarships"
-      },
-      "organization": "Yale University",
-      "category": "scholarship",
-      "directions": [
-        "humanities",
-        "social_sciences",
-        "stem",
-        "leadership"
-      ],
-      "description": {
-        "ru": "Yale Young Global Scholars — летняя академическая программа Yale. Квалифицированные кандидаты с подтверждённой финансовой нуждаемостью могут получить частичную или полную (до 100%) скидку на обучение; это не гарантированная стипендия и не обещание покрытия поездки. Для Regular Decision дедлайн — 6 января 2027 года. Заявочный сбор — $100; при подтверждённой нуждаемости можно запросить fee waiver до $0.",
-        "kk": "Yale Young Global Scholars — Yale университетіндегі жазғы академиялық бағдарлама. Қаржылық мұқтаждығы расталған талапкерлер оқу ақысына ішінара немесе толық (100%-ға дейін) көмек ала алады; бұл кепілдендірілген стипендия емес және жол шығынын жабуға уәде бермейді. Regular Decision мерзімі — 2027 жылғы 6 қаңтар. Өтінім ақысы — $100; мұқтаждық расталса, fee waiver арқылы $0 болуы мүмкін.",
-        "en": "Yale Young Global Scholars is a summer academic program at Yale. Qualified applicants with demonstrated financial need may receive partial or full (up to 100%) tuition aid; this is not guaranteed and does not promise travel coverage. The Regular Decision deadline is January 6, 2027. The application fee is $100, with a fee waiver available for eligible students with demonstrated need."
-      },
-      "summary": {
-        "ru": "YYGS: Regular Decision до 6 января 2027 года; финансовая помощь может покрыть частично или до 100% стоимости обучения, но не гарантируется.",
-        "kk": "YYGS: Regular Decision өтінімі 2027 жылғы 6 қаңтарға дейін; қаржылай көмек оқу ақысын ішінара немесе 100%-ға дейін жабуы мүмкін, бірақ кепілдік жоқ.",
-        "en": "YYGS Regular Decision deadline: January 6, 2027; need-based aid may cover part or up to 100% of tuition, but is not guaranteed."
-      },
-      "requirements_checklist": {
-        "ru": [
-          "Возраст 16–18 лет на 18 июля 2027 года",
-          "Ученик 10 или 11 класса (или международный эквивалент), выпуск в 2028 или 2029 году для Северного полушария",
-          "Свободный английский для интенсивной академической программы; участие в YYGS впервые",
-          "Regular Decision до 6 января 2027 года, 23:59 ET; финансовая помощь доступна заявителям из всех стран и зависит от подтверждённой нуждаемости"
-        ],
-        "kk": [
-          "2027 жылғы 18 шілдеде 16–18 жаста болу",
-          "10 немесе 11-сынып оқушысы (немесе халықаралық баламасы), Солтүстік жартышарда 2028 немесе 2029 жылы бітіру",
-          "Қарқынды академиялық бағдарламаға жеткілікті ағылшын тілі; YYGS-ке алғаш рет қатысу",
-          "Regular Decision мерзімі — 2027 жылғы 6 қаңтар, 23:59 ET; қаржылай көмек барлық елдерден келген талапкерлерге қолжетімді және расталған мұқтаждыққа байланысты"
-        ],
-        "en": [
-          "Be 16–18 years old by July 18, 2027",
-          "Be a current high-school sophomore or junior (or international equivalent), graduating in 2028 or 2029 in the Northern Hemisphere",
-          "Have sufficient English fluency for a rigorous academic curriculum and be a first-time YYGS participant",
-          "Regular Decision deadline: January 6, 2027 at 11:59 p.m. ET; need-based aid is open to applicants from all countries and depends on demonstrated need"
-        ]
-      },
-      "official_url": "https://globalscholars.yale.edu",
-      "source_url": "https://globalscholars.yale.edu/how-to-apply/tuition-financial-aid",
-      "cost_type": "paid",
-      "cost_amount": null,
-      "cost_currency": null,
-      "format": "offline",
-      "location": "New Haven, CT, USA (Yale Campus)",
-      "min_grade": 10,
-      "max_grade": 11,
-      "min_age": 16,
-      "max_age": 18,
-      "eligibility_countries": [],
-      "excluded_countries": [],
-      "citizenship_rule": "open",
-      "citizenship_note": "YYGS принимает заявки из всех стран; финансовая помощь также доступна заявителям из всех стран, но зависит от оценки нуждаемости.",
-      "language_requirements": [
-        "en"
-      ],
-      "deadline_type": "fixed",
-      "deadline_date": "2027-01-06",
-      "cycle_year": 2027,
-      "status": "active",
-      "translation_source": "human",
-      "verified_at": "2026-12-10T00:00:00Z",
-      "verified_by": "MyPath Verification Team",
-      "verification_note": "Checked official YYGS Eligibility and Application Dates & Deadlines pages on 10 Dec 2026. Applicants must be 16–18 by July 18, 2027, be current high-school sophomores or juniors (or international equivalent), meet English fluency requirements, and be first-time YYGS participants. Applications and need-based financial aid are open to all countries. Regular Decision deadline: Jan 6, 2027 at 11:59 p.m. ET; application fee $100, with fee waiver possible for eligible students with demonstrated need. Need-based aid may cover partial or up to 100% of tuition; not guaranteed and travel coverage is not promised."
+    "id": "yygs-financial-aid-scholarship-2027",
+    "slug": "yygs-financial-aid-scholarship-2027",
+    "title": {
+      "ru": "Стипендии на обучение в Йельском университете (YYGS Need-Based Aid)",
+      "kk": "Йель университетіндегі жазғы оқуға арналған толық гранттар (YYGS Need-Based Aid)",
+      "en": "Yale Young Global Scholars (YYGS) Need-Based Full Tuition Scholarships"
     },
+    "organization": "Yale University",
+    "category": "scholarship",
+    "directions": [
+      "humanities",
+      "social_sciences",
+      "stem",
+      "leadership"
+    ],
+    "description": {
+      "ru": "Yale Young Global Scholars — летняя академическая программа Yale. Квалифицированные кандидаты с подтверждённой финансовой нуждаемостью могут получить частичную или полную (до 100%) скидку на обучение; это не гарантированная стипендия и не обещание покрытия поездки. Для Regular Decision дедлайн — 6 января 2027 года. Заявочный сбор — $100; при подтверждённой нуждаемости можно запросить fee waiver до $0.",
+      "kk": "Yale Young Global Scholars — Yale университетіндегі жазғы академиялық бағдарлама. Қаржылық мұқтаждығы расталған талапкерлер оқу ақысына ішінара немесе толық (100%-ға дейін) көмек ала алады; бұл кепілдендірілген стипендия емес және жол шығынын жабуға уәде бермейді. Regular Decision мерзімі — 2027 жылғы 6 қаңтар. Өтінім ақысы — $100; мұқтаждық расталса, fee waiver арқылы $0 болуы мүмкін.",
+      "en": "Yale Young Global Scholars is a summer academic program at Yale. Qualified applicants with demonstrated financial need may receive partial or full (up to 100%) tuition aid; this is not guaranteed and does not promise travel coverage. The Regular Decision deadline is January 6, 2027. The application fee is $100, with a fee waiver available for eligible students with demonstrated need."
+    },
+    "summary": {
+      "ru": "YYGS: Regular Decision до 6 января 2027 года; финансовая помощь может покрыть частично или до 100% стоимости обучения, но не гарантируется.",
+      "kk": "YYGS: Regular Decision өтінімі 2027 жылғы 6 қаңтарға дейін; қаржылай көмек оқу ақысын ішінара немесе 100%-ға дейін жабуы мүмкін, бірақ кепілдік жоқ.",
+      "en": "YYGS Regular Decision deadline: January 6, 2027; need-based aid may cover part or up to 100% of tuition, but is not guaranteed."
+    },
+    "requirements_checklist": {
+      "ru": [
+        "Возраст 16–18 лет на 18 июля 2027 года",
+        "Ученик 10 или 11 класса (или международный эквивалент), выпуск в 2028 или 2029 году для Северного полушария",
+        "Свободный английский для интенсивной академической программы; участие в YYGS впервые",
+        "Regular Decision до 6 января 2027 года, 23:59 ET; финансовая помощь доступна заявителям из всех стран и зависит от подтверждённой нуждаемости"
+      ],
+      "kk": [
+        "2027 жылғы 18 шілдеде 16–18 жаста болу",
+        "10 немесе 11-сынып оқушысы (немесе халықаралық баламасы), Солтүстік жартышарда 2028 немесе 2029 жылы бітіру",
+        "Қарқынды академиялық бағдарламаға жеткілікті ағылшын тілі; YYGS-ке алғаш рет қатысу",
+        "Regular Decision мерзімі — 2027 жылғы 6 қаңтар, 23:59 ET; қаржылай көмек барлық елдерден келген талапкерлерге қолжетімді және расталған мұқтаждыққа байланысты"
+      ],
+      "en": [
+        "Be 16–18 years old by July 18, 2027",
+        "Be a current high-school sophomore or junior (or international equivalent), graduating in 2028 or 2029 in the Northern Hemisphere",
+        "Have sufficient English fluency for a rigorous academic curriculum and be a first-time YYGS participant",
+        "Regular Decision deadline: January 6, 2027 at 11:59 p.m. ET; need-based aid is open to applicants from all countries and depends on demonstrated need"
+      ]
+    },
+    "official_url": "https://globalscholars.yale.edu",
+    "source_url": "https://globalscholars.yale.edu/how-to-apply/tuition-financial-aid",
+    "cost_type": "paid",
+    "cost_amount": null,
+    "cost_currency": null,
+    "format": "offline",
+    "location": "New Haven, CT, USA (Yale Campus)",
+    "min_grade": 10,
+    "max_grade": 11,
+    "min_age": 16,
+    "max_age": 18,
+    "eligibility_countries": [],
+    "excluded_countries": [],
+    "citizenship_rule": "open",
+    "citizenship_note": "YYGS принимает заявки из всех стран; финансовая помощь также доступна заявителям из всех стран, но зависит от оценки нуждаемости.",
+    "language_requirements": [
+      "en"
+    ],
+    "deadline_type": "fixed",
+    "deadline_date": "2027-01-06",
+    "cycle_year": 2027,
+    "status": "active",
+    "translation_source": "human",
+    "verified_at": "2026-12-10T00:00:00Z",
+    "verified_by": "MyPath Verification Team",
+    "verification_note": "Checked official YYGS Eligibility and Application Dates & Deadlines pages on 10 Dec 2026. Applicants must be 16–18 by July 18, 2027, be current high-school sophomores or juniors (or international equivalent), meet English fluency requirements, and be first-time YYGS participants. Applications and need-based financial aid are open to all countries. Regular Decision deadline: Jan 6, 2027 at 11:59 p.m. ET; application fee $100, with fee waiver possible for eligible students with demonstrated need. Need-based aid may cover partial or up to 100% of tuition; not guaranteed and travel coverage is not promised."
+  },
   {
-      "id": "pioneer-academics-research-2027",
-      "slug": "pioneer-academics-research-2027",
-      "title": {
-        "ru": "Академическая исследовательская программа Pioneer Academics",
-        "kk": "Pioneer Academics халықаралық академиялық зерттеу бағдарламасы",
-        "en": "Pioneer Academics Accredited Research Program"
-      },
-      "organization": "Pioneer Academics & Oberlin College",
-      "category": "research",
-      "directions": [
-        "stem",
-        "humanities",
-        "social_sciences",
-        "medicine"
-      ],
-      "description": {
-        "ru": "Онлайн-программа исследовательской работы с академическим наставничеством и возможностью получить четыре кредита Oberlin College при успешном завершении. На официальной странице указана стоимость $7 465; в отдельных случаях возможна дополнительная плата за лабораторные материалы до 2% стоимости. Need-based scholarships ограничены, доступны только там, где нуждаемость семьи может быть надёжно оценена, и не гарантированы.",
-        "kk": "Академиялық тәлімгерлікпен онлайн зерттеу бағдарламасы; сәтті аяқтаған студенттер Oberlin College-тің төрт кредитін ала алады. Ресми бетте оқу ақысы $7 465 деп көрсетілген; кей жағдайда зертханалық материалдар үшін қосымша ақы 2%-ға дейін болуы мүмкін. Қаржылай көмек шектеулі, отбасының мұқтаждығын сенімді бағалауға болатын жағдайларда ғана беріледі және кепілдендірілмейді.",
-        "en": "Online research program with academic mentorship and the possibility of earning four Oberlin College credits upon successful completion. Officially listed tuition is $7,465; a laboratory materials fee of up to 2% may apply in some cases. Need-based scholarships are limited, available only where family need can be reliably assessed, and are not guaranteed."
-      },
-      "summary": {
-        "ru": "Онлайн-исследовательская программа для старшеклассников; опубликованная стоимость — $7 465, финансовая помощь ограничена и зависит от подтверждения нуждаемости.",
-        "kk": "Жоғары сынып оқушыларына арналған онлайн-зерттеу бағдарламасы; жарияланған құны — $7 465, қаржылай көмек шектеулі және мұқтаждықты растауға байланысты.",
-        "en": "Online research program for high-school students; listed tuition is $7,465 and limited need-based aid is conditional."
-      },
-      "requirements_checklist": {
-        "ru": [
-          "Старшеклассник; конкретные возрастные и классовые ограничения следует подтвердить в Admissions",
-          "Подать академические сведения, эссе и неофициальную выписку оценок",
-          "После первичного отбора пройти обязательное видеоинтервью и timed writing",
-          "До подачи проверить возможность оценки финансовой нуждаемости для заявителей из Казахстана"
-        ],
-        "kk": [
-          "Жоғары сынып оқушысы; нақты жас және сынып талаптарын Admissions бөлімінен растау",
-          "Академиялық мәліметтерді, эсселерді және бейресми бағалар көшірмесін тапсыру",
-          "Алғашқы іріктеуден кейін міндетті бейне-сұхбат пен уақытпен шектелген жазбаша тапсырмадан өту",
-          "Өтініш бермес бұрын Қазақстаннан келген үміткерлер үшін қаржылық мұқтаждықты бағалау мүмкіндігін тексеру"
-        ],
-        "en": [
-          "High-school student; confirm exact age and grade restrictions with Admissions",
-          "Submit academic details, essays and an unofficial transcript",
-          "After initial screening, complete the required video interview and timed writing",
-          "Before applying, confirm whether need can be assessed for applicants from Kazakhstan"
-        ]
-      },
-      "official_url": "https://pioneeracademics.com",
-      "source_url": "https://pioneeracademics.com",
-      "cost_type": "paid",
-      "cost_amount": 7465,
-      "cost_currency": "USD",
-      "format": "online",
-      "location": "Global / Online",
-      "min_grade": 9,
-      "max_grade": 12,
-      "min_age": 14,
-      "max_age": 18,
-      "eligibility_countries": [],
-      "excluded_countries": [],
-      "citizenship_rule": "open",
-      "citizenship_note": "Открыто для школьников со всего мира. Предоставляется финансовая помощь (need-based scholarships).",
-      "language_requirements": [
-        "en"
-      ],
-      "deadline_type": "fixed",
-      "deadline_date": "2026-12-13",
-      "cycle_year": 2027,
-      "status": "needs_review",
-      "translation_source": "human",
-      "verified_at": "2026-12-10T00:00:00Z",
-      "verified_by": "MyPath Verification Team",
-      "verification_note": "Checked official Pioneer Research Institute and Admissions pages on 10 Dec 2026. The page header advertises a 2027 Spring-through-Summer deadline of Dec 13, 2026, but a section labels it the 2026 term; marked needs_review due to this internal year inconsistency. The same page lists tuition at $7,465 and possible lab-materials fee up to 2%; need-based scholarships are limited and conditional on reliable assessment of family need, not guaranteed. Confirm exact grade/age and Kazakhstan aid eligibility with Admissions."
+    "id": "pioneer-academics-research-2027",
+    "slug": "pioneer-academics-research-2027",
+    "title": {
+      "ru": "Академическая исследовательская программа Pioneer Academics",
+      "kk": "Pioneer Academics халықаралық академиялық зерттеу бағдарламасы",
+      "en": "Pioneer Academics Accredited Research Program"
     },
+    "organization": "Pioneer Academics & Oberlin College",
+    "category": "research",
+    "directions": [
+      "stem",
+      "humanities",
+      "social_sciences",
+      "medicine"
+    ],
+    "description": {
+      "ru": "Онлайн-программа исследовательской работы с академическим наставничеством и возможностью получить четыре кредита Oberlin College при успешном завершении. На официальной странице указана стоимость $7 465; в отдельных случаях возможна дополнительная плата за лабораторные материалы до 2% стоимости. Need-based scholarships ограничены, доступны только там, где нуждаемость семьи может быть надёжно оценена, и не гарантированы.",
+      "kk": "Академиялық тәлімгерлікпен онлайн зерттеу бағдарламасы; сәтті аяқтаған студенттер Oberlin College-тің төрт кредитін ала алады. Ресми бетте оқу ақысы $7 465 деп көрсетілген; кей жағдайда зертханалық материалдар үшін қосымша ақы 2%-ға дейін болуы мүмкін. Қаржылай көмек шектеулі, отбасының мұқтаждығын сенімді бағалауға болатын жағдайларда ғана беріледі және кепілдендірілмейді.",
+      "en": "Online research program with academic mentorship and the possibility of earning four Oberlin College credits upon successful completion. Officially listed tuition is $7,465; a laboratory materials fee of up to 2% may apply in some cases. Need-based scholarships are limited, available only where family need can be reliably assessed, and are not guaranteed."
+    },
+    "summary": {
+      "ru": "Онлайн-исследовательская программа для старшеклассников; опубликованная стоимость — $7 465, финансовая помощь ограничена и зависит от подтверждения нуждаемости.",
+      "kk": "Жоғары сынып оқушыларына арналған онлайн-зерттеу бағдарламасы; жарияланған құны — $7 465, қаржылай көмек шектеулі және мұқтаждықты растауға байланысты.",
+      "en": "Online research program for high-school students; listed tuition is $7,465 and limited need-based aid is conditional."
+    },
+    "requirements_checklist": {
+      "ru": [
+        "Старшеклассник; конкретные возрастные и классовые ограничения следует подтвердить в Admissions",
+        "Подать академические сведения, эссе и неофициальную выписку оценок",
+        "После первичного отбора пройти обязательное видеоинтервью и timed writing",
+        "До подачи проверить возможность оценки финансовой нуждаемости для заявителей из Казахстана"
+      ],
+      "kk": [
+        "Жоғары сынып оқушысы; нақты жас және сынып талаптарын Admissions бөлімінен растау",
+        "Академиялық мәліметтерді, эсселерді және бейресми бағалар көшірмесін тапсыру",
+        "Алғашқы іріктеуден кейін міндетті бейне-сұхбат пен уақытпен шектелген жазбаша тапсырмадан өту",
+        "Өтініш бермес бұрын Қазақстаннан келген үміткерлер үшін қаржылық мұқтаждықты бағалау мүмкіндігін тексеру"
+      ],
+      "en": [
+        "High-school student; confirm exact age and grade restrictions with Admissions",
+        "Submit academic details, essays and an unofficial transcript",
+        "After initial screening, complete the required video interview and timed writing",
+        "Before applying, confirm whether need can be assessed for applicants from Kazakhstan"
+      ]
+    },
+    "official_url": "https://pioneeracademics.com",
+    "source_url": "https://pioneeracademics.com",
+    "cost_type": "paid",
+    "cost_amount": 7465,
+    "cost_currency": "USD",
+    "format": "online",
+    "location": "Global / Online",
+    "min_grade": 9,
+    "max_grade": 12,
+    "min_age": 14,
+    "max_age": 18,
+    "eligibility_countries": [],
+    "excluded_countries": [],
+    "citizenship_rule": "open",
+    "citizenship_note": "Открыто для школьников со всего мира. Предоставляется финансовая помощь (need-based scholarships).",
+    "language_requirements": [
+      "en"
+    ],
+    "deadline_type": "fixed",
+    "deadline_date": "2026-12-13",
+    "cycle_year": 2027,
+    "status": "needs_review",
+    "translation_source": "human",
+    "verified_at": "2026-12-10T00:00:00Z",
+    "verified_by": "MyPath Verification Team",
+    "verification_note": "Checked official Pioneer Research Institute and Admissions pages on 10 Dec 2026. The page header advertises a 2027 Spring-through-Summer deadline of Dec 13, 2026, but a section labels it the 2026 term; marked needs_review due to this internal year inconsistency. The same page lists tuition at $7,465 and possible lab-materials fee up to 2%; need-based scholarships are limited and conditional on reliable assessment of family need, not guaranteed. Confirm exact grade/age and Kazakhstan aid eligibility with Admissions."
+  },
   {
     "id": "polygence-research-mentorship-2027",
     "slug": "polygence-research-mentorship-2027",
@@ -3442,79 +3448,79 @@
     "verification_note": "Верифицировано по beaverworks.ll.mit.edu. Обучение бесплатное."
   },
   {
-      "id": "mit-rsi-research-science-institute-2027",
-      "slug": "mit-rsi-research-science-institute-2027",
-      "title": {
-        "ru": "Исследовательский научный институт RSI при MIT (Research Science Institute)",
-        "kk": "MIT жанындағы RSI ғылыми-зерттеу институты (Research Science Institute)",
-        "en": "Research Science Institute (RSI) at MIT"
-      },
-      "organization": "Center for Excellence in Education (CEE) & MIT",
-      "category": "research",
-      "directions": [
-        "stem",
-        "physics",
-        "mathematics",
-        "medicine",
-        "ai"
-      ],
-      "description": {
-        "ru": "Самая престижная в мире бесплатная 6-недельная летняя исследовательская программа для старшеклассников, проходящая на кампусе Массачусетского технологического института (MIT). Около 100 лучших школьников мира проводят оригинальные научные исследования под руководством ведущих ученых MIT и Гарварда.",
-        "kk": "MIT кампусында өтетін жоғары сынып оқушыларына арналған әлемдегі ең беделді тегін 6 апталық жазғы ғылыми зерттеу бағдарламасы. Әлемнің 100 үздік оқушысы MIT және Гарвард ғалымдарымен дербес ғылыми жұмыс жасайды.",
-        "en": "The world's most prestigious cost-free summer research program for high school rising seniors, hosted at the Massachusetts Institute of Technology (MIT). Selected scholars conduct individual research with premier scientists and present oral and written reports."
-      },
-      "summary": {
-        "ru": "Бесплатная шестинедельная исследовательская программа RSI 2027 на кампусах MIT и Stanford; дедлайн — 11 декабря 2026 года.",
-        "kk": "RSI 2027 бағдарламасы: MIT және Stanford кампустарында өтетін алты апталық тегін зерттеу бағдарламасы. Өтінім мерзімі — 2026 жылғы 11 желтоқсан.",
-        "en": "Free six-week RSI 2027 research program at MIT and Stanford; application deadline: December 11, 2026."
-      },
-      "requirements_checklist": {
-        "ru": [
-          "На момент подачи — учащийся 11 класса (junior), которому остаётся один год до окончания школы",
-          "Возраст не менее 16 лет к 1 июля 2027 года",
-          "Для международных кандидатов страна должна участвовать в национальном отборе CEE; участие Казахстана нужно подтвердить у организаторов",
-          "Эссе, официальная школьная выписка и рекомендации учителей математики/естественных наук"
-        ],
-        "kk": [
-          "Өтініш беру кезінде 11-сынып оқушысы болу және мектеп бітіруге бір жыл қалуы",
-          "2027 жылғы 1 шілдеге дейін кемінде 16 жаста болу",
-          "Халықаралық үміткерлер үшін ел CEE іріктеуіне қатысуы керек; Қазақстанның қатысуын ұйымдастырушылардан растау қажет",
-          "Эссе, ресми мектеп бағалары және математика/жаратылыстану мұғалімдерінің ұсыныс хаттары"
-        ],
-        "en": [
-          "Apply during grade 11 with one year of high school remaining",
-          "Be at least 16 by July 1, 2027",
-          "International applicants must be from a participating country; Kazakhstan participation must be confirmed with CEE",
-          "Essays, official high-school transcript, and teacher recommendations"
-        ]
-      },
-      "official_url": "https://www.cee.org/programs/research-science-institute",
-      "source_url": "https://www.cee.org/programs/research-science-institute",
-      "cost_type": "fully_funded",
-      "cost_amount": null,
-      "cost_currency": null,
-      "format": "offline",
-      "location": "Cambridge, MA, USA (MIT Campus)",
-      "min_grade": 11,
-      "max_grade": 11,
-      "min_age": 16,
-      "max_age": null,
-      "eligibility_countries": [],
-      "excluded_countries": [],
-      "citizenship_rule": "other",
-      "citizenship_note": "Для международных кандидатов участие зависит от того, участвует ли их страна в отборе CEE; Казахстан необходимо подтвердить напрямую у RSI.",
-      "language_requirements": [
-        "en"
-      ],
-      "deadline_type": "fixed",
-      "deadline_date": "2026-12-11",
-      "cycle_year": 2027,
-      "status": "needs_review",
-      "translation_source": "human",
-      "verified_at": "2026-12-10T00:00:00Z",
-      "verified_by": "MyPath Verification Team",
-      "verification_note": "Checked CEE official Apply to RSI page and FAQ on 10 Dec 2026. RSI 2027 deadline is Dec 11, 2026 at 11:59 p.m. ET; applicants apply in grade 11 with one year remaining, and must be 16 by July 1, 2027. International applicants must contact CEE to confirm whether their country participates and follow that country's selection process. Tuition, housing and meals are covered for admitted participants. Marked needs_review because Kazakhstan participation is not confirmed."
+    "id": "mit-rsi-research-science-institute-2027",
+    "slug": "mit-rsi-research-science-institute-2027",
+    "title": {
+      "ru": "Исследовательский научный институт RSI при MIT (Research Science Institute)",
+      "kk": "MIT жанындағы RSI ғылыми-зерттеу институты (Research Science Institute)",
+      "en": "Research Science Institute (RSI) at MIT"
     },
+    "organization": "Center for Excellence in Education (CEE) & MIT",
+    "category": "research",
+    "directions": [
+      "stem",
+      "physics",
+      "mathematics",
+      "medicine",
+      "ai"
+    ],
+    "description": {
+      "ru": "Самая престижная в мире бесплатная 6-недельная летняя исследовательская программа для старшеклассников, проходящая на кампусе Массачусетского технологического института (MIT). Около 100 лучших школьников мира проводят оригинальные научные исследования под руководством ведущих ученых MIT и Гарварда.",
+      "kk": "MIT кампусында өтетін жоғары сынып оқушыларына арналған әлемдегі ең беделді тегін 6 апталық жазғы ғылыми зерттеу бағдарламасы. Әлемнің 100 үздік оқушысы MIT және Гарвард ғалымдарымен дербес ғылыми жұмыс жасайды.",
+      "en": "The world's most prestigious cost-free summer research program for high school rising seniors, hosted at the Massachusetts Institute of Technology (MIT). Selected scholars conduct individual research with premier scientists and present oral and written reports."
+    },
+    "summary": {
+      "ru": "Бесплатная шестинедельная исследовательская программа RSI 2027 на кампусах MIT и Stanford; дедлайн — 11 декабря 2026 года.",
+      "kk": "RSI 2027 бағдарламасы: MIT және Stanford кампустарында өтетін алты апталық тегін зерттеу бағдарламасы. Өтінім мерзімі — 2026 жылғы 11 желтоқсан.",
+      "en": "Free six-week RSI 2027 research program at MIT and Stanford; application deadline: December 11, 2026."
+    },
+    "requirements_checklist": {
+      "ru": [
+        "На момент подачи — учащийся 11 класса (junior), которому остаётся один год до окончания школы",
+        "Возраст не менее 16 лет к 1 июля 2027 года",
+        "Для международных кандидатов страна должна участвовать в национальном отборе CEE; участие Казахстана нужно подтвердить у организаторов",
+        "Эссе, официальная школьная выписка и рекомендации учителей математики/естественных наук"
+      ],
+      "kk": [
+        "Өтініш беру кезінде 11-сынып оқушысы болу және мектеп бітіруге бір жыл қалуы",
+        "2027 жылғы 1 шілдеге дейін кемінде 16 жаста болу",
+        "Халықаралық үміткерлер үшін ел CEE іріктеуіне қатысуы керек; Қазақстанның қатысуын ұйымдастырушылардан растау қажет",
+        "Эссе, ресми мектеп бағалары және математика/жаратылыстану мұғалімдерінің ұсыныс хаттары"
+      ],
+      "en": [
+        "Apply during grade 11 with one year of high school remaining",
+        "Be at least 16 by July 1, 2027",
+        "International applicants must be from a participating country; Kazakhstan participation must be confirmed with CEE",
+        "Essays, official high-school transcript, and teacher recommendations"
+      ]
+    },
+    "official_url": "https://www.cee.org/programs/research-science-institute",
+    "source_url": "https://www.cee.org/programs/research-science-institute",
+    "cost_type": "fully_funded",
+    "cost_amount": null,
+    "cost_currency": null,
+    "format": "offline",
+    "location": "Cambridge, MA, USA (MIT Campus)",
+    "min_grade": 11,
+    "max_grade": 11,
+    "min_age": 16,
+    "max_age": null,
+    "eligibility_countries": [],
+    "excluded_countries": [],
+    "citizenship_rule": "other",
+    "citizenship_note": "Для международных кандидатов участие зависит от того, участвует ли их страна в отборе CEE; Казахстан необходимо подтвердить напрямую у RSI.",
+    "language_requirements": [
+      "en"
+    ],
+    "deadline_type": "fixed",
+    "deadline_date": "2026-12-11",
+    "cycle_year": 2027,
+    "status": "needs_review",
+    "translation_source": "human",
+    "verified_at": "2026-12-10T00:00:00Z",
+    "verified_by": "MyPath Verification Team",
+    "verification_note": "Checked CEE official Apply to RSI page and FAQ on 10 Dec 2026. RSI 2027 deadline is Dec 11, 2026 at 11:59 p.m. ET; applicants apply in grade 11 with one year remaining, and must be 16 by July 1, 2027. International applicants must contact CEE to confirm whether their country participates and follow that country's selection process. Tuition, housing and meals are covered for admitted participants. Marked needs_review because Kazakhstan participation is not confirmed."
+  },
   {
     "id": "concord-review-history-journal-2027",
     "slug": "concord-review-history-journal-2027",
@@ -4551,11 +4557,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по philosophy-olympiad.org. Финал проходит в мае."
+    "verification_note": "Верифицировано по philosophy-olympiad.org. Финал проходит в мае. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "world-schools-debating-2027",
@@ -4620,11 +4626,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-30",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по wsdcdebating.org."
+    "verification_note": "Верифицировано по wsdcdebating.org. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "harvard-model-un-hmun-2027",
@@ -4758,11 +4764,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-06-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по bowseat.org. Ежегодный дедлайн в июне."
+    "verification_note": "Верифицировано по bowseat.org. Ежегодный дедлайн в июне. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "new-york-times-student-writing-2027",
@@ -5245,11 +5251,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-10-04",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по spaceappschallenge.org. Ежегодно проходит в октябре."
+    "verification_note": "Верифицировано по spaceappschallenge.org. Ежегодно проходит в октябре. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "apio-asia-pacific-informatics-2027",
@@ -5319,11 +5325,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-10",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по регламенту APIO. Казахстан участвует ежегодно."
+    "verification_note": "Верифицировано по регламенту APIO. Казахстан участвует ежегодно. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "apmo-asian-pacific-mathematics-2027",
@@ -5392,11 +5398,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по apmo-official.org."
+    "verification_note": "Верифицировано по apmo-official.org. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "apho-asian-physics-olympiad-2027",
@@ -5464,11 +5470,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по apho-olympiad.org."
+    "verification_note": "Верифицировано по apho-olympiad.org. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "international-economics-olympiad-2027",
@@ -5533,11 +5539,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-30",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по ecolympiad.org. Казахстан успешно участвует с 2018 года."
+    "verification_note": "Верифицировано по ecolympiad.org. Казахстан успешно участвует с 2018 года. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "telluride-tass-seminars-2027",
@@ -5745,11 +5751,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по samsung.com/kz_ru/solvefortomorrow. Участие бесплатное."
+    "verification_note": "Верифицировано по samsung.com/kz_ru/solvefortomorrow. Участие бесплатное. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "girls-who-code-summer-immersion-2027",
@@ -5881,11 +5887,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по royalcwsociety.org. Бесплатное участие."
+    "verification_note": "Верифицировано по royalcwsociety.org. Бесплатное участие. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "gystb-global-youth-science-bowl-2027",
@@ -6026,11 +6032,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-10",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по регламенту ММО. Казахстан выступает ежегодно."
+    "verification_note": "Верифицировано по регламенту ММО. Казахстан выступает ежегодно. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "european-mathematical-cup-2027",
@@ -6162,11 +6168,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-06-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по memo-official.org."
+    "verification_note": "Верифицировано по memo-official.org. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "nordic-baltic-physics-olympiad-2027",
@@ -6230,11 +6236,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-25",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по nbpho.ee."
+    "verification_note": "Верифицировано по nbpho.ee. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "iati-informatics-tournament-2027",
@@ -6714,11 +6720,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-31",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по aimi.stanford.edu."
+    "verification_note": "Верифицировано по aimi.stanford.edu. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "stem-fellowship-big-data-2027",
@@ -7274,11 +7280,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-20",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по регламенту дебатного движения РНПЦ «Дарын»."
+    "verification_note": "Верифицировано по регламенту дебатного движения РНПЦ «Дарын». Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "carc-central-asian-robotics-2027",
@@ -7349,11 +7355,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по регламенту CARC."
+    "verification_note": "Верифицировано по регламенту CARC. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "al-farabi-math-olympiad-kz-2027",
@@ -7424,11 +7430,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному регламенту КазНУ."
+    "verification_note": "Верифицировано по официальному регламенту КазНУ. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "daryn-english-olympiad-2027",
@@ -7914,11 +7920,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-06-30",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01T10:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному порталу ООН un.org."
+    "verification_note": "Верифицировано по официальному порталу ООН un.org. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification."
   },
   {
     "id": "nazarbayev-foundation-prep-2027",
@@ -8617,11 +8623,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "Official OYW website. Scholarship programme verified.",
+    "verification_note": "Official OYW website. Scholarship programme verified. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -8823,11 +8829,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "G20 official engagement group. Rotating presidency website confirmed.",
+    "verification_note": "G20 official engagement group. Rotating presidency website confirmed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -8835,9 +8841,9 @@
     "id": "flex-program-2027",
     "slug": "flex-program-2027",
     "title": {
-      "ru": "FLEX — Программа обмена для учащихся средней школы (США)",
-      "kk": "FLEX — Орта мектеп оқушыларының алмасу бағдарламасы (АҚШ)",
-      "en": "FLEX — Future Leaders Exchange Program (USA)"
+      "ru": "FLEX Global 2027–2028 — программа обмена в США",
+      "kk": "FLEX Global 2027–2028 — АҚШ-тағы алмасу бағдарламасы",
+      "en": "FLEX Global 2027–2028 Exchange Program"
     },
     "organization": "U.S. Department of State / IREX",
     "category": "exchange",
@@ -8847,43 +8853,37 @@
       "english_language"
     ],
     "description": {
-      "ru": "Программа FLEX (Future Leaders Exchange) — полностью финансируемая программа обмена для учащихся 9–10 классов из стран бывшего СССР, включая Казахстан. Победители живут с американской семьёй и учатся в школе США в течение одного учебного года. Программа финансируется Государственным департаментом США.",
-      "kk": "FLEX — Қазақстанды қоса КСРО-дан кейінгі елдердің 9–10 сынып оқушыларына арналған толық қаржыландырылған алмасу бағдарламасы. Жеңімпаздар АҚШ-та бір оқу жылын өткізеді.",
-      "en": "FLEX (Future Leaders Exchange) is a fully-funded exchange program for 9th–10th grade students from former USSR countries including Kazakhstan. Winners live with American families and attend school in the USA for one academic year."
+      "ru": "FLEX Global — финансируемая Госдепартаментом США программа академического обмена на один учебный год. Казахстан указан среди стран набора 2027–2028. Центральная страница сообщает, что набор начался, однако конкретный срок и индивидуальные возрастные, классные и гражданские требования для Казахстана нужно сверить с национальным офисом. Не считать подачу открытой без подтверждения офиса.",
+      "kk": "FLEX Global — АҚШ Мемлекеттік департаменті қаржыландыратын бір оқу жылдық алмасу бағдарламасы. Қазақстан 2027–2028 жылғы қатысушы елдер тізімінде. Орталық сайт қабылдау басталғанын көрсетеді, алайда Қазақстанға арналған нақты мерзім мен жас, сынып және азаматтық талаптарын ұлттық кеңседен растау қажет.",
+      "en": "FLEX Global is a U.S. Department of State-funded academic exchange for one school year. Kazakhstan is listed among 2027–28 participating countries. The central page says recruitment has begun, but the Kazakhstan-specific deadline and age, grade, and citizenship rules must be confirmed with the country office. Do not assume applications are still open without confirmation."
     },
     "summary": {
-      "ru": "Полностью финансируемый год в США для 9–10 классов из Казахстана. Конкурсный отбор.",
-      "kk": "Қазақстандық 9–10 сынып оқушыларына АҚШ-та толық қаржыландырылған оқу жылы.",
-      "en": "Fully funded year in the USA for 9th–10th graders from Kazakhstan. Competitive selection."
+      "ru": "Полностью финансируемая программа обмена на 2027–2028 год; Казахстан включён в список стран, но местный срок подачи и точные критерии нужно уточнить у офиса.",
+      "kk": "2027–2028 жылдарға арналған толық қаржыландырылатын алмасу бағдарламасы. Қазақстан қатысушы елдер тізімінде, бірақ жергілікті өтінім мерзімі мен нақты талаптарды кеңседен растау қажет.",
+      "en": "Fully funded 2027–28 exchange; Kazakhstan is listed as a participating country, but local deadlines and exact eligibility must be confirmed with the country office."
     },
     "requirements_checklist": {
       "ru": [
-        "Гражданство Казахстана",
-        "Обучение в 9–10 классе",
-        "Возраст 15–17 лет на момент обмена",
-        "Тест английского языка (проводится FLEX)",
-        "Хорошая успеваемость",
-        "Отсутствие двойного гражданства США"
+        "Казахстан указан среди стран набора 2027–2028",
+        "Возраст, класс, дата рождения и гражданство проверяются по отдельной таблице для Казахстана",
+        "Точный срок подачи и статус приёма заявок необходимо подтвердить у офиса American Councils Kazakhstan",
+        "Участие бесплатное; программа финансируется Госдепартаментом США"
       ],
       "kk": [
-        "Қазақстан азаматтығы",
-        "9–10 сынып",
-        "Алмасу кезінде 15–17 жас",
-        "Ағылшын тілі тесті (FLEX өткізеді)",
-        "Жақсы үлгерім",
-        "АҚШ қос азаматтығының жоқтығы"
+        "Қазақстан 2027–2028 жылғы қатысушы елдер тізімінде",
+        "Жас, сынып, туған күн және азаматтық талаптары Қазақстанға арналған жеке кесте бойынша тексеріледі",
+        "Өтінімнің нақты мерзімі мен қабылдау мәртебесін American Councils Kazakhstan кеңсесінен растау қажет",
+        "Қатысу тегін; бағдарлама АҚШ Мемлекеттік департаменті тарапынан қаржыландырылады"
       ],
       "en": [
-        "Kazakhstani citizenship",
-        "9th–10th grade",
-        "Age 15–17 at time of exchange",
-        "English test administered by FLEX",
-        "Good academic standing",
-        "No US dual citizenship"
+        "Kazakhstan is listed among 2027–28 participating countries",
+        "Age, grade, date-of-birth and citizenship rules must be checked in the Kazakhstan-specific brochure",
+        "Confirm the local deadline and whether applications remain open with American Councils Kazakhstan",
+        "Participation is free and funded by the U.S. Department of State"
       ]
     },
-    "official_url": "https://www.irex.org/project/future-leaders-exchange-flex-program",
-    "source_url": "https://www.irex.org/project/future-leaders-exchange-flex-program",
+    "official_url": "https://www.discoverflexglobal.org/apply-to-flex/",
+    "source_url": "https://www.discoverflexglobal.org/frequent-questions",
     "cost_type": "fully_funded",
     "format": "offline",
     "location": "United States of America",
@@ -8892,17 +8892,7 @@
     "min_age": 15,
     "max_age": 17,
     "eligibility_countries": [
-      "KZ",
-      "UA",
-      "AM",
-      "AZ",
-      "GE",
-      "MD",
-      "TJ",
-      "TM",
-      "UZ",
-      "KG",
-      "BY"
+      "KZ"
     ],
     "excluded_countries": [],
     "citizenship_rule": "other",
@@ -8910,16 +8900,18 @@
     "language_requirements": [
       "en_basic"
     ],
-    "deadline_type": "annual_estimate",
-    "deadline_date": "2027-01-15",
+    "deadline_type": "rolling",
+    "deadline_date": null,
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
-    "verified_at": "2026-11-01",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "mypath_team",
-    "verification_note": "IREX official website confirmed. Active in Kazakhstan. US State Dept funded.",
+    "verification_note": "Checked official FLEX Global pages on 10 Dec 2026. Kazakhstan is listed among 2027–28 countries; central page says recruitment has begun, but exact local deadline and country-specific eligibility require checking the Kazakhstan office/brochure. Kept needs_review to avoid showing a guessed deadline or age/grade rules as confirmed.",
     "created_at": "2026-11-01T00:00:00Z",
-    "updated_at": "2026-11-01T00:00:00Z"
+    "updated_at": "2026-11-01T00:00:00Z",
+    "cost_amount": null,
+    "cost_currency": null
   },
   {
     "id": "yes-program-kennedy-lugar-2027",
@@ -9003,13 +8995,13 @@
       "en_b1"
     ],
     "deadline_type": "annual_estimate",
-    "deadline_date": "2027-02-01",
+    "deadline_date": null,
     "cycle_year": 2027,
-    "status": "active",
+    "status": "hidden",
     "translation_source": "human",
-    "verified_at": "2026-11-01",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "mypath_team",
-    "verification_note": "kennedy-lugar.com confirmed active. Kazakhstan listed as eligible country.",
+    "verification_note": "The legacy YES program website directs visitors seeking 2027–28 opportunities to FLEX Global. Kazakhstan is not listed among the current standalone YES country list. Hidden pending confirmation of any separate current Kazakhstan intake.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -9224,11 +9216,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-02-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "Google official site confirmed. International participation confirmed per FAQs.",
+    "verification_note": "Google official site confirmed. International participation confirmed per FAQs. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -9441,11 +9433,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-02-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "iptnet.info confirmed. Kazakhstan past participation confirmed.",
+    "verification_note": "iptnet.info confirmed. Kazakhstan past participation confirmed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -9512,11 +9504,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-09-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "icpc.global confirmed. Central Asia regional listed. KZ teams in past finals confirmed.",
+    "verification_note": "icpc.global confirmed. Central Asia regional listed. KZ teams in past finals confirmed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -9586,11 +9578,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "sciencefair.withgoogle.com confirmed. International open confirmed per eligibility rules.",
+    "verification_note": "sciencefair.withgoogle.com confirmed. International open confirmed per eligibility rules. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -9669,11 +9661,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "academy.yandex.ru confirmed. KZ students listed in eligibility. Russian language required.",
+    "verification_note": "academy.yandex.ru confirmed. KZ students listed in eligibility. Russian language required. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -9755,11 +9747,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-05-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "summerschool.innopolis.university confirmed. CIS eligibility confirmed.",
+    "verification_note": "summerschool.innopolis.university confirmed. CIS eligibility confirmed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -9831,11 +9823,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "caoi.info confirmed. Regional informatics olympiad active since 2012.",
+    "verification_note": "caoi.info confirmed. Regional informatics olympiad active since 2012. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -9913,11 +9905,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "cismath.org confirmed. KZ participation in past olympiads confirmed.",
+    "verification_note": "cismath.org confirmed. KZ participation in past olympiads confirmed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -9995,11 +9987,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-02-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "bolashak.gov.kz confirmed. Official state program, Ministry of Science and Higher Education.",
+    "verification_note": "bolashak.gov.kz confirmed. Official state program, Ministry of Science and Higher Education. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -10067,11 +10059,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-01-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "nis.edu.kz confirmed. Forum described on official NIS projects page.",
+    "verification_note": "nis.edu.kz confirmed. Forum described on official NIS projects page. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -10138,11 +10130,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-02-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "wipo.int official site confirmed. KZ WIPO membership confirmed.",
+    "verification_note": "wipo.int official site confirmed. KZ WIPO membership confirmed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -10211,11 +10203,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "summerschool.ucu.edu.ua confirmed. Central Asia students in past cohorts.",
+    "verification_note": "summerschool.ucu.edu.ua confirmed. Central Asia students in past cohorts. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -10283,11 +10275,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-10-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "telecom.kz official site confirmed. Social responsibility / olympiad section found.",
+    "verification_note": "telecom.kz official site confirmed. Social responsibility / olympiad section found. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -10354,11 +10346,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-02-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "thersa.org confirmed. International participation explicitly noted.",
+    "verification_note": "thersa.org confirmed. International participation explicitly noted. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -10778,11 +10770,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "economist.com confirmed. Essay competition found under Open Future section.",
+    "verification_note": "economist.com confirmed. Essay competition found under Open Future section. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -10849,11 +10841,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-10-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "gsea.org confirmed. Global competition with local chapters. KZ EO chapter active.",
+    "verification_note": "gsea.org confirmed. Global competition with local chapters. KZ EO chapter active. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -10992,11 +10984,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-06-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "globalsciencehackathon.org confirmed. UNESCO partnership noted on site.",
+    "verification_note": "globalsciencehackathon.org confirmed. UNESCO partnership noted on site. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -11131,11 +11123,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "ioaastrophysics.org confirmed. KZ past participation confirmed.",
+    "verification_note": "ioaastrophysics.org confirmed. KZ past participation confirmed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -11202,11 +11194,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "ieso-info.org confirmed. Past KZ participation found in historical records.",
+    "verification_note": "ieso-info.org confirmed. Past KZ participation found in historical records. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -11355,11 +11347,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-02-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "nu.edu.kz confirmed. Student research and outreach sections found.",
+    "verification_note": "nu.edu.kz confirmed. Student research and outreach sections found. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -11430,11 +11422,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-01-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "kimep.kz confirmed. Admissions and competitions sections confirmed.",
+    "verification_note": "kimep.kz confirmed. Admissions and competitions sections confirmed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -11575,11 +11567,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "daryn.kz confirmed. Award section found on official Daryn portal.",
+    "verification_note": "daryn.kz confirmed. Award section found on official Daryn portal. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -11652,11 +11644,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-06-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "igem.org confirmed. High school track confirmed. International teams listed.",
+    "verification_note": "igem.org confirmed. High school track confirmed. International teams listed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -12015,11 +12007,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2026-10-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "uscyberpatriot.org confirmed. International section confirmed.",
+    "verification_note": "uscyberpatriot.org confirmed. International section confirmed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -12089,11 +12081,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "ieo.one confirmed. KZ participation confirmed in past editions.",
+    "verification_note": "ieo.one confirmed. KZ participation confirmed in past editions. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -12164,11 +12156,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-01-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "hultprize.org confirmed. Campus rounds in KZ universities confirmed.",
+    "verification_note": "hultprize.org confirmed. Campus rounds in KZ universities confirmed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -12237,11 +12229,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-10-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "cfa-kazakhstan.kz confirmed. Olympiad section found on official site.",
+    "verification_note": "cfa-kazakhstan.kz confirmed. Olympiad section found on official site. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -12315,11 +12307,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "nu.edu.kz/outreach confirmed. Summer programs listed.",
+    "verification_note": "nu.edu.kz/outreach confirmed. Summer programs listed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -12388,11 +12380,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-02-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "robo.mektep.edu.kz confirmed. Linked from Ministry of Education portal.",
+    "verification_note": "robo.mektep.edu.kz confirmed. Linked from Ministry of Education portal. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -12466,11 +12458,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "kbtu.kz confirmed. Research conference section found.",
+    "verification_note": "kbtu.kz confirmed. Research conference section found. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -12536,11 +12528,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-11-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "atyrau.edu.kz confirmed. Regional education department portal.",
+    "verification_note": "atyrau.edu.kz confirmed. Regional education department portal. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -12978,11 +12970,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "Google official site confirmed. EMEA track includes Kazakhstan.",
+    "verification_note": "Google official site confirmed. EMEA track includes Kazakhstan. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -13049,11 +13041,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-01-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "widsconference.org confirmed. Global Kaggle competition verified.",
+    "verification_note": "widsconference.org confirmed. Global Kaggle competition verified. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -13553,11 +13545,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-31",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "akdn.org confirmed. KZ listed as eligible country on scholarship page.",
+    "verification_note": "akdn.org confirmed. KZ listed as eligible country on scholarship page. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -13631,11 +13623,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-11-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "daad.kz confirmed. DAAD Kazakhstan office in Almaty confirmed.",
+    "verification_note": "daad.kz confirmed. DAAD Kazakhstan office in Almaty confirmed. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -13722,11 +13714,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-04-25",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "worldbank.org/programs/scholarships confirmed. KZ listed as eligible borrowing country.",
+    "verification_note": "worldbank.org/programs/scholarships confirmed. KZ listed as eligible borrowing country. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -13797,11 +13789,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "ioling.org confirmed. Kazakhstan listed among participating countries.",
+    "verification_note": "ioling.org confirmed. Kazakhstan listed among participating countries. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   },
@@ -13868,11 +13860,11 @@
     "deadline_type": "annual_estimate",
     "deadline_date": "2027-03-01",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "needs_review",
     "translation_source": "human",
     "verified_at": "2026-11-01",
     "verified_by": "mypath_team",
-    "verification_note": "aksf.org confirmed. Kazakhstan listed on countries page.",
+    "verification_note": "aksf.org confirmed. Kazakhstan listed on countries page. Current-cycle intake and exact deadline were not independently confirmed on 10 Dec 2026. Annual estimate is not a confirmed deadline; kept out of the public active list pending official-cycle verification.",
     "created_at": "2026-11-01T00:00:00Z",
     "updated_at": "2026-11-01T00:00:00Z"
   }
