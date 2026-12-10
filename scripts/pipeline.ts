@@ -567,4 +567,5 @@ export function opportunityById(id: string) {
 const result = runPipeline();
 console.log('Summary Stats:', result.summaryStats);
 exportArtifacts(result);
+updateFrontendOpportunities(result.valid);
 
