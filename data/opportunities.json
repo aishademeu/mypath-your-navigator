@@ -2903,14 +2903,14 @@
     "language_requirements": [
       "en"
     ],
-    "deadline_type": "fixed",
-    "deadline_date": "2026-11-15",
+    "deadline_type": "rolling",
+    "deadline_date": null,
     "cycle_year": 2027,
-    "status": "active",
+    "status": "expired",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по threedotdash.org. Номинации на текущий сезон принимаются осенью."
+    "verification_note": "Официальный пресс-релиз We Are Family Foundation от 25.09.2026 сообщает, что когорта Global Teen Leaders 2026 уже отобрана (30 участников из 21 страны). Следовательно, прежняя запись о приёме заявок осенью 2026 на цикл 2027 неверна. Дедлайн следующего цикла официально не подтверждён; не использовать дату 15.11.2026 как подтверждённую."
   },
   {
     "id": "rotary-youth-exchange-2027",
@@ -4718,9 +4718,9 @@
     "id": "new-york-times-student-writing-2027",
     "slug": "new-york-times-student-writing-2027",
     "title": {
-      "ru": "Серия конкурсов школьной журналистики The New York Times",
-      "kk": "The New York Times мектеп оқушыларының журналистикалық байқаулары",
-      "en": "The New York Times Student Journalism & Writing Contests"
+      "ru": "Серия творческих конкурсов The New York Times Learning Network",
+      "kk": "The New York Times Learning Network оқушыларға арналған шығармашылық байқаулар сериясы",
+      "en": "The New York Times Learning Network Student Contests"
     },
     "organization": "The New York Times (The Learning Network)",
     "category": "competition",
@@ -4729,30 +4729,30 @@
       "social_sciences"
     ],
     "description": {
-      "ru": "Престижная ежегодная серия бесплатных конкурсов письма для школьников 13–19 лет со всего мира от газеты The New York Times. Включает конкурсы: 100-словный личный нарратив (Tiny Memoir), Редакционная колонка мнений (Editorial Contest), Научное эссе по STEM, Обзор культуры и подкаст.",
-      "kk": "The New York Times газетінің 13–19 жастағы жастарға арналған жыл сайынғы тегін байқаулар легі. 100 сөздік жеке естелік, сараптамалық мақала (Editorial Contest), STEM бойынша ғылыми эссе және подкаст байқауларын қамтиды.",
-      "en": "Annual series of free writing challenges for middle and high school students ages 13–19 worldwide, hosted by The New York Times Learning Network. Contests include 100-Word Personal Narrative, Student Editorial, STEM Writing, and Review Contests."
+      "ru": "Ежегодная серия бесплатных конкурсов для школьников 13–19 лет. В сезоне 2026–2027 представлены конкурс визуального искусства о жизни подростков в 2026 году, STEM-видеоинтервью, открытые письма, аудиоистории и летний читательский конкурс. У каждого конкурса своё окно подачи; состав и даты меняются ежегодно.",
+      "kk": "13–19 жастағы мектеп оқушыларына арналған жыл сайынғы тегін байқаулар сериясы. 2026–2027 маусымында жасөспірімдердің 2026 жылғы өмірі туралы визуалды өнер, STEM бейне-сұхбаты, ашық хаттар, аудиоәңгімелер және жазғы оқу байқауы бар. Әр байқаудың өтінім мерзімі бөлек және жыл сайын өзгеруі мүмкін.",
+      "en": "An annual series of free contests for students ages 13–19. The 2026–2027 season includes visual art about teen life in 2026, a STEM interview video, open letters, audio stories and a summer reading contest. Each contest has its own submission window; the lineup and dates change annually."
     },
     "summary": {
-      "ru": "Бесплатные писательские конкурсы The New York Times для школьников 13–19 лет с публикацией на nytimes.com.",
-      "kk": "13–19 жастағы оқушыларға арналған The New York Times сайтында жарияланатын тегін байқаулар.",
-      "en": "Free prestigious writing challenges for teens 13–19 with winning essays published on NYTimes.com."
+      "ru": "Бесплатная серия международных творческих конкурсов для школьников 13–19 лет с разными сроками подачи в течение учебного года.",
+      "kk": "Оқу жылы бойы әртүрлі өтінім мерзімдері бар 13–19 жастағы оқушыларға арналған тегін халықаралық шығармашылық байқаулар.",
+      "en": "Free international creative contest series for students ages 13–19, with multiple submission windows throughout the school year."
     },
     "requirements_checklist": {
       "ru": [
-        "Возраст от 13 до 19 лет, учащийся средней или старшей школы",
-        "Оригинальный текст на английском языке в строгом соответствии с лимитом слов конкурса",
-        "Согласие родителя/опекуна при подаче"
+        "Учащийся средней или старшей школы; возрастные рамки конкретного конкурса могут различаться",
+        "Работа должна соответствовать правилам выбранного конкурса и быть создана самостоятельно",
+        "Проверить актуальные требования, сроки и согласие родителя на официальной странице каждого конкурса"
       ],
       "kk": [
-        "13 пен 19 жас аралығындағы мектеп оқушысы",
-        "Байқаудың сөз шектеуіне сай келетін ағылшын тіліндегі мақала",
-        "Ата-ананың немесе қамқоршының ресми келісімі"
+        "Орта немесе жоғары сынып оқушысы; нақты байқаудың жас шектеулері өзгеше болуы мүмкін",
+        "Жұмыс таңдалған байқау ережелеріне сай және өз бетінше жасалуы керек",
+        "Әр байқаудың ресми парақшасынан талаптарды, мерзімдерді және ата-ана келісімін тексеру"
       ],
       "en": [
-        "Ages 13–19 in middle or high school",
-        "Original English writing adhering to exact word counts",
-        "Parent/guardian consent submission"
+        "Middle or high school student; age limits may vary by individual contest",
+        "Work must follow the selected contest's rules and be created independently",
+        "Check current requirements, dates and parent/guardian consent on each official contest page"
       ]
     },
     "official_url": "https://www.nytimes.com/spotlight/learning-student-contests",
@@ -4773,14 +4773,14 @@
     "language_requirements": [
       "en"
     ],
-    "deadline_type": "fixed",
-    "deadline_date": "2026-12-04",
+    "deadline_type": "rolling",
+    "deadline_date": null,
     "cycle_year": 2027,
     "status": "active",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по nytimes.com. Дедлайн Tiny Memoir — 4 декабря 2026 года."
+    "verification_note": "Проверено 10.12.2026 по опубликованному календарю сезона 2026–2027. Прежняя запись ошибочно объединяла старые названия конкурсов и указывала фиксированный дедлайн 04.12.2026. В текущем сезоне серия включает отдельные окна подачи: визуальный конкурс закрывается 09.12.2026; STEM Interview запланирован на 06.01–17.02.2027, Open Letters — 17.02–31.03.2027, Audio Stories — 31.03–12.05.2027, Summer Reading — три окна летом 2027. Для серии в целом установлен rolling, без единого дедлайна. Проверять официальные правила каждого конкурса перед подачей."
   },
   {
     "id": "diamond-challenge-entrepreneurship-2027",
@@ -6248,11 +6248,11 @@
     "deadline_type": "fixed",
     "deadline_date": "2026-11-15",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "hidden",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по iati-shu.org. Проходит ежегодно в ноябре."
+    "verification_note": "Не публиковать до подтверждения организатором: найденные правила на официальном домене относятся к IATI 2026 и описывают онлайн-формат; независимый региональный источник указывает на другую весеннюю олимпиаду IATI 2027, а не на осенний турнир 2027. Текущая запись смешивает цикл, название и сроки; требуется подтверждение организатора."
   },
   {
     "id": "bocconi-summer-school-2027",
@@ -7444,11 +7444,11 @@
     "deadline_type": "fixed",
     "deadline_date": "2026-11-28",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "hidden",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по графику smart.daryn.kz."
+    "verification_note": "Не удалось подтвердить существование отдельной «Daryn National Online English Language Olympiad» на официальном сайте РНПЦ «Дарын». Официальные страницы подтверждают общую систему олимпиад, но не эту программу, указанный дедлайн, стоимость 500 KZT или страницу /english. Скрыто до получения первичного источника; не подменять этой записью другой конкурс по английскому языку."
   },
   {
     "id": "open-doors-olympiad-2027",
