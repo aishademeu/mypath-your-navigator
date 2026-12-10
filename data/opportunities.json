@@ -1609,30 +1609,33 @@
       "stem"
     ],
     "description": {
-      "ru": "Ведущая международная онлайн-олимпиада по алгоритмическому программированию для школьников. Соревнования проходят в четыре дивизиона (Bronze, Silver, Gold, Platinum). Доступна бесплатно для участников из любых стран мира (C++, Java, Python).",
-      "kk": "Мектеп оқушыларына арналған алгоритмдік бағдарламалаудан жетекші халықаралық онлайн олимпиада. Жарыстар төрт дивизион бойынша өтеді (Bronze, Silver, Gold, Platinum). Әлемнің кез келген елінің оқушылары үшін тегін.",
-      "en": "Premier algorithmic computer programming competition system for pre-college students worldwide. Offers four divisional contests (Bronze, Silver, Gold, Platinum) with rigorous automated grading in C++, Java, and Python."
+      "ru": "Бесплатные онлайн-соревнования по алгоритмическому программированию от USA Computing Olympiad. Участие открыто международным участникам; школьники за пределами США участвуют в категории observers, а отбор в тренировочный лагерь и сборную США имеет отдельные требования к гражданству или проживанию в США. Официальный календарь сезона 2026–2027 на момент проверки ещё не опубликован.",
+      "kk": "USA Computing Olympiad ұйымдастыратын алгоритмдік бағдарламалау бойынша тегін онлайн жарыстар. Халықаралық қатысушыларға қатысуға болады; АҚШ-тан тыс мектеп оқушылары observers санатында қатысады, ал АҚШ құрамасы мен оқу-жаттығу лагеріне іріктеудің азаматтық немесе АҚШ-та тұру талаптары бөлек. Тексеру кезінде 2026–2027 маусымының ресми күнтізбесі жарияланбаған.",
+      "en": "Free online algorithmic programming contests run by the USA Computing Olympiad. International participants may compete as observers; selection for the US training camp and national teams has separate US citizenship or residency requirements. The official 2026–2027 season schedule had not been published at the time of verification."
     },
     "summary": {
-      "ru": "Бесплатная престижная онлайн-олимпиада по спортивному программированию (Bronze, Silver, Gold, Platinum).",
-      "kk": "Спорттық бағдарламалаудан беделді тегін онлайн олимпиада (Bronze, Silver, Gold, Platinum).",
-      "en": "Prestigious free online algorithmic programming contests across Bronze, Silver, Gold, Platinum tiers."
+      "ru": "Бесплатные онлайн-раунды открыты участникам из разных стран. Даты сезона 2026–2027 пока не опубликованы; участники из Казахстана соревнуются как observers и не участвуют в отборе в сборную США.",
+      "kk": "Тегін онлайн кезеңдер әр елдің қатысушыларына ашық. 2026–2027 маусымының күндері әлі жарияланбаған; Қазақстан қатысушылары observers ретінде жарысады және АҚШ құрамасына іріктеуге қатыспайды.",
+      "en": "Free online contests are open internationally. 2026–2027 dates are not yet published; participants outside the US compete as observers and are not eligible for US team selection."
     },
     "requirements_checklist": {
       "ru": [
-        "Учащийся средней или старшей школы",
-        "Умение писать код на C++, Java или Python",
-        "Регистрация бесплатного аккаунта на сайте usaco.org"
+        "Создать бесплатный аккаунт на usaco.org",
+        "Подготовиться к одной из четырёх дивизионных категорий: Bronze, Silver, Gold или Platinum",
+        "Следить за официальным календарём: даты сезона 2026–2027 ещё не опубликованы",
+        "Учитывать, что международные участники выступают как observers; отбор в сборную США требует гражданства или проживания в США"
       ],
       "kk": [
-        "Орта немесе жоғары сынып оқушысы",
-        "C++, Java немесе Python тілінде код жаза білу",
-        "usaco.org сайтында тегін аккаунт ашу"
+        "usaco.org сайтында тегін аккаунт ашу",
+        "Төрт дивизионның біріне дайындалу: Bronze, Silver, Gold немесе Platinum",
+        "Ресми күнтізбені бақылау: 2026–2027 маусымының күндері әлі жарияланбаған",
+        "Халықаралық қатысушылар observers ретінде қатысады; АҚШ құрамасына іріктелу үшін АҚШ азаматтығы немесе онда тұру қажет"
       ],
       "en": [
-        "Pre-college student",
-        "Proficiency in C++, Java, or Python algorithms",
-        "Free account on usaco.org"
+        "Create a free account at usaco.org",
+        "Prepare for one of the four divisions: Bronze, Silver, Gold, or Platinum",
+        "Check the official calendar; 2026–2027 contest dates have not yet been published",
+        "International participants compete as observers; US team selection requires US citizenship or residency"
       ]
     },
     "official_url": "https://usaco.org",
@@ -1642,25 +1645,26 @@
     "cost_currency": null,
     "format": "online",
     "location": "Global / Online",
-    "min_grade": 7,
-    "max_grade": 12,
-    "min_age": 13,
-    "max_age": 18,
+    "min_grade": null,
+    "max_grade": null,
+    "min_age": null,
+    "max_age": null,
     "eligibility_countries": [],
     "excluded_countries": [],
     "citizenship_rule": "open",
-    "citizenship_note": "Онлайн-раунды открыты для всех школьников мира без ограничений.",
+    "citizenship_note": "Online participation is free and open to all. Non-US participants are ranked as observers; US training-camp finalist selection requires US citizenship or residence during the first half of the school year.",
     "language_requirements": [
       "en"
     ],
-    "deadline_type": "fixed",
-    "deadline_date": "2026-12-18",
+    "deadline_type": "rolling",
+    "deadline_date": null,
     "cycle_year": 2027,
     "status": "active",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по официальному календарю USACO 2026-2027. Первый контест в декабре 2026."
+    "verification_note": "Checked official USACO homepage and Details page on 10 Dec 2026. Official site still displays the 2025–2026 schedule; no 2026–2027 dates or December 18 contest date are published. Details page says participation is free and open to all, with pre-college/USA students ranked separately from observers. US citizens or US residents during the first half of the school year are required for US finalist selection. Removed unsupported fixed deadline.",
+    "updated_at": "2026-12-10T00:00:00Z"
   },
   {
     "id": "acsl-computer-science-league-2027",
