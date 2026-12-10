@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { evaluateSubscriptionState, type SubscriptionState } from "./subscription-state";
 
-export type SubscriptionState =
-  "FREE" | "PRO_ACTIVE" | "PRO_EXPIRED" | "PAYMENT_FAILED" | "CANCELLED";
+export type { SubscriptionState };
 
 export const PRO_MONTHLY_PRICE_KZT = 5000;
 
@@ -20,27 +20,10 @@ export async function getUserSubscriptionState(userId: string): Promise<{
       .eq("user_id", userId)
       .maybeSingle();
 
-    if (error || !data) {
+    if (error) {
       return { state: "FREE", currentPeriodEnd: null, plan: "free" };
     }
-
-    if (data.plan === "pro") {
-      if (data.status === "active") {
-        if (!data.current_period_end || new Date(data.current_period_end) > new Date()) {
-          return { state: "PRO_ACTIVE", currentPeriodEnd: data.current_period_end, plan: "pro" };
-        } else {
-          return { state: "PRO_EXPIRED", currentPeriodEnd: data.current_period_end, plan: "pro" };
-        }
-      }
-      if (data.status === "cancelled") {
-        return { state: "CANCELLED", currentPeriodEnd: data.current_period_end, plan: "pro" };
-      }
-      if (data.status === "payment_failed") {
-        return { state: "PAYMENT_FAILED", currentPeriodEnd: data.current_period_end, plan: "pro" };
-      }
-    }
-
-    return { state: "FREE", currentPeriodEnd: null, plan: "free" };
+    return evaluateSubscriptionState(data);
   } catch {
     return { state: "FREE", currentPeriodEnd: null, plan: "free" };
   }
@@ -54,13 +37,20 @@ export async function createStripeCheckoutSession(
   userEmail: string,
   origin: string,
 ): Promise<{ url: string | null; error?: string }> {
+  // Checkout remains fail-closed until an adult-authorized legal business,
+  // supported payment provider, verified webhook, and refund/cancellation path exist.
+  if (process.env.BILLING_ENABLED !== "true") {
+    return { url: null, error: "Online billing is not enabled. No payment will be initiated." };
+  }
+  if (process.env.BILLING_PROVIDER !== "stripe") {
+    return { url: null, error: "The configured billing provider does not support this checkout adapter." };
+  }
+  if (!process.env.BILLING_BUSINESS_COUNTRY || process.env.BILLING_BUSINESS_COUNTRY === "KZ") {
+    return { url: null, error: "Stripe cannot onboard a business registered in Kazakhstan. Select a provider that legally supports the business location." };
+  }
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
-  if (!stripeSecretKey) {
-    return {
-      url: null,
-      error:
-        "Stripe API key is not configured. Please use the manual payment or contact administrator.",
-    };
+  if (!stripeSecretKey || !process.env.STRIPE_WEBHOOK_SECRET) {
+    return { url: null, error: "A server-side payment key and verified webhook secret are required before checkout can start." };
   }
 
   try {
@@ -141,19 +131,37 @@ export async function verifyManualPayment(
       verified_at: new Date().toISOString(),
     };
 
-    await (supabaseAdmin as any).from("manual_payments").update(updatePayload).eq("id", paymentId);
+    if (payment.status !== "pending") {
+      return { success: false, error: "This payment has already been reviewed" };
+    }
+
+    const { data: updatedPayment, error: updateError } = await (supabaseAdmin as any)
+      .from("manual_payments")
+      .update(updatePayload)
+      .eq("id", paymentId)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
+
+    if (updateError) return { success: false, error: "Payment review could not be saved" };
+    if (!updatedPayment) return { success: false, error: "This payment has already been reviewed" };
 
     if (decision === "approved") {
       const periodEnd = new Date();
       periodEnd.setDate(periodEnd.getDate() + 30);
 
-      await (supabaseAdmin as any).from("subscriptions").upsert({
+      const { error: subscriptionError } = await (supabaseAdmin as any).from("subscriptions").upsert({
         user_id: payment.user_id,
         plan: "pro",
         status: "active",
         current_period_end: periodEnd.toISOString(),
         updated_at: new Date().toISOString(),
-      });
+      }, { onConflict: "user_id" });
+
+      if (subscriptionError) {
+        // Do not report a successful activation if the entitlement write failed.
+        return { success: false, error: "Payment was reviewed, but Pro activation failed. An administrator must reconcile this payment." };
+      }
     }
 
     return { success: true };

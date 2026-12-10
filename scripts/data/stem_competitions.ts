@@ -95,11 +95,11 @@ export const STEM_COMPETITIONS: OpportunityContract[] = [
     citizenship_note: "Открыто по всему миру без ограничений по гражданству.",
     language_requirements: ["en"],
     deadline_type: "fixed",
-    deadline_date: "2027-03-24",
+    deadline_date: "2027-03-11",
     cycle_year: 2027,
     status: "active",
     translation_source: "human",
-    verified_at: "2026-11-01T10:00:00Z",
+    verified_at: "2026-12-10T00:00:00Z",
     verified_by: "MyPath Verification Team",
     verification_note: "Верифицировано по technovationchallenge.org. Участие бесплатное."
   },

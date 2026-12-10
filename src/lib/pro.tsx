@@ -34,7 +34,8 @@ export function ProProvider({ children }: { children: ReactNode }) {
         .maybeSingle();
       if (error) throw error;
       if (!data) return false;
-      const notExpired = !data.current_period_end || new Date(data.current_period_end) > new Date();
+      const periodEnd = data.current_period_end ? Date.parse(data.current_period_end) : Number.NaN;
+      const notExpired = Number.isFinite(periodEnd) && periodEnd > Date.now();
       return data.plan === "pro" && data.status === "active" && notExpired;
     },
   });

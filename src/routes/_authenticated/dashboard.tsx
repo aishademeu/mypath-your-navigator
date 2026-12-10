@@ -12,8 +12,11 @@ import {
 } from "@/lib/supabase-hooks";
 import { openOpportunities, type Category } from "@/lib/opportunities";
 import { rankOpportunities } from "@/lib/matching";
+import { calculateReadiness } from "@/lib/readiness";
 import { formatDate } from "@/lib/format";
 import { useOpportunities } from "@/lib/supabase-hooks";
+import { useI18n } from "@/lib/i18n";
+import { OpportunityCover } from "@/components/OpportunityCover";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
@@ -29,16 +32,6 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   }),
 });
 
-const STATUS_LABELS: Record<string, string> = {
-  saved: "Saved",
-  planning: "Planning",
-  in_progress: "In Progress",
-  submitted: "Submitted",
-  accepted: "Accepted",
-  rejected: "Not accepted",
-  archived: "Archived",
-};
-
 const STATUS_COLORS: Record<string, string> = {
   saved: "bg-navy/8 text-navy",
   planning: "bg-gold/40 text-navy",
@@ -49,21 +42,33 @@ const STATUS_COLORS: Record<string, string> = {
   archived: "bg-navy/5 text-navy/50",
 };
 
-function greeting(name: string): string {
-  const h = new Date().getHours();
-  if (h < 12) return `Good morning, ${name}.`;
-  if (h < 17) return `Good afternoon, ${name}.`;
-  return `Good evening, ${name}.`;
-}
-
 function Dashboard() {
+  const { lang, dict } = useI18n();
   const { user } = useSession();
-  const { data: profile } = useProfile(user);
-  const { data: onboarding } = useOnboarding(user);
-  const { data: portfolio } = usePortfolio(user);
-  const { data: applications } = useApplications(user);
-  const { data: allTasks } = useApplicationTasks(user?.id);
-  const { data: rawOpps } = useOpportunities();
+  const profileQuery = useProfile(user);
+  const onboardingQuery = useOnboarding(user);
+  const portfolioQuery = usePortfolio(user);
+  const applicationsQuery = useApplications(user);
+  const tasksQuery = useApplicationTasks(user?.id);
+  const opportunitiesQuery = useOpportunities(lang);
+
+  const { data: profile } = profileQuery;
+  const { data: onboarding } = onboardingQuery;
+  const { data: portfolio } = portfolioQuery;
+  const { data: applications } = applicationsQuery;
+  const { data: allTasks } = tasksQuery;
+  const { data: rawOpps } = opportunitiesQuery;
+
+  const dashboardQueries = [
+    profileQuery,
+    onboardingQuery,
+    portfolioQuery,
+    applicationsQuery,
+    tasksQuery,
+    opportunitiesQuery,
+  ];
+  const hasDashboardError = dashboardQueries.some((query) => query.isError);
+  const isDashboardLoading = dashboardQueries.some((query) => query.isPending);
 
   const firstName = (profile?.name ?? user?.email?.split("@")[0] ?? "there").split(" ")[0];
   const done = !!onboarding?.completed_at;
@@ -101,24 +106,20 @@ function Dashboard() {
   });
 
   const nextSteps: string[] = [];
-  if (!done) nextSteps.push("Complete your profile setup");
-  if (savedNotApplied > 0)
-    nextSteps.push(
-      `${savedNotApplied} saved opportunit${savedNotApplied === 1 ? "y" : "ies"} — start an application`,
-    );
-  if (overdueTasks.length > 0)
-    nextSteps.push(
-      `${overdueTasks.length} task${overdueTasks.length === 1 ? "" : "s"} past due date`,
-    );
-  if (missingPortfolioSections.length > 0 && portfolioItemCount < 5)
-    nextSteps.push(`Add ${missingPortfolioSections[0]} to your portfolio`);
-  if (nextSteps.length === 0)
-    nextSteps.push("You're all caught up. Browse opportunities to find your next application.");
+  if (!done) nextSteps.push(dict.dashboard.completeProfile);
+  if (savedNotApplied > 0) nextSteps.push(dict.dashboard.savedNotApplied.replace("{n}", String(savedNotApplied)));
+  if (overdueTasks.length > 0) nextSteps.push(dict.dashboard.tasksOverdue.replace("{n}", String(overdueTasks.length)));
+  if (missingPortfolioSections.length > 0 && portfolioItemCount < 5) {
+    const section = missingPortfolioSections[0] as keyof typeof dict.dashboard.portfolioSections;
+    const sectionLabel = dict.dashboard.portfolioSections[section] ?? missingPortfolioSections[0];
+    nextSteps.push(dict.dashboard.addSectionToPortfolio.replace("{section}", sectionLabel));
+  }
+  if (nextSteps.length === 0) nextSteps.push(dict.dashboard.noNextSteps);
 
-  // Upcoming deadlines from saved opportunities
+  // {dict.dashboard.upcomingDeadlines} from saved opportunities
   const savedOppIds = new Set((applications ?? []).map((a) => a.opportunity_id));
   const upcomingDeadlines = (openOpportunities(rawOpps) ?? [])
-    .filter((o) => savedOppIds.has(o.id))
+    .filter((o) => savedOppIds.has(o.id) && Boolean(o.deadline))
     .sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime())
     .slice(0, 5);
 
@@ -134,6 +135,50 @@ function Dashboard() {
     Math.round((portfolioItemCount / maxPortfolioItems) * 100),
   );
 
+  // A transparent activity snapshot, not an admissions prediction or judgment.
+  const readiness = calculateReadiness({
+    profile,
+    onboarding,
+    portfolio: portfolio ?? [],
+    applications: applications ?? [],
+    tasks: allTasks ?? [],
+  });
+  const readinessCopy = lang === "ru"
+    ? {
+        title: "Твой прогресс в MyPath",
+        subtitle: "Это снимок того, как ты используешь платформу, а не оценка шансов на поступление.",
+        score: "Индекс прогресса",
+        focus: "Следующий полезный шаг",
+        labels: { profile: "Профиль и цели", exploration: "Исследование возможностей", portfolio: "Портфолио", execution: "Действия и задачи" },
+        actions: { profile: "Заполни профиль", exploration: "Изучи подходящие возможности", portfolio: "Добавь работу в портфолио", execution: "Продвинь одну задачу" },
+        note: "Показатель основан только на данных, которые ты добавил(а) в MyPath. Он не измеряет талант и не предсказывает решения университетов.",
+      }
+    : lang === "kk"
+      ? {
+          title: "MyPath-тағы прогресің",
+          subtitle: "Бұл платформаны қалай пайдаланып жүргеніңді көрсетеді, оқуға түсу мүмкіндігін бағаламайды.",
+          score: "Прогресс индексі",
+          focus: "Келесі пайдалы қадам",
+          labels: { profile: "Профиль және мақсаттар", exploration: "Мүмкіндіктерді зерттеу", portfolio: "Портфолио", execution: "Әрекеттер мен тапсырмалар" },
+          actions: { profile: "Профильді толтыр", exploration: "Саған сай мүмкіндіктерді зертте", portfolio: "Портфолиоға жұмыс қос", execution: "Бір тапсырманы аяқта" },
+          note: "Көрсеткіш MyPath-қа енгізген деректеріңе ғана негізделеді. Ол қабілетті өлшемейді және университет шешімін болжамайды.",
+        }
+      : {
+          title: "Your MyPath progress",
+          subtitle: "A snapshot of how you use the platform — not an admissions rating or prediction.",
+          score: "Progress index",
+          focus: "Your next useful step",
+          labels: { profile: "Profile & goals", exploration: "Opportunity exploration", portfolio: "Portfolio", execution: "Actions & tasks" },
+          actions: { profile: "Complete your profile", exploration: "Explore relevant opportunities", portfolio: "Add work to your portfolio", execution: "Move one task forward" },
+          note: "This score uses only information you add to MyPath. It does not measure talent or predict university decisions.",
+        };
+  const readinessHref = {
+    profile: "/profile",
+    exploration: "/opportunities",
+    portfolio: "/portfolio",
+    execution: "/my-plan",
+  }[readiness.nextFocus];
+
   return (
     <div className="min-h-screen pb-24 md:pb-0">
       <Navbar />
@@ -141,9 +186,9 @@ function Dashboard() {
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-3xl md:text-5xl">{greeting(firstName)}</h1>
+            <h1 className="font-display text-3xl md:text-5xl">{(new Date().getHours() < 12 ? dict.dashboard.welcome : new Date().getHours() < 17 ? dict.dashboard.welcomeAfternoon : dict.dashboard.welcomeEvening).replace("{name}", firstName)}</h1>
             <p className="mt-1.5 text-sm text-navy/60 md:text-base">
-              Here is what needs your attention.
+              {dict.dashboard.todaySub}
             </p>
           </div>
           {!done && (
@@ -151,17 +196,41 @@ function Dashboard() {
               to="/onboarding"
               className="rounded-xl border border-navy/15 px-4 py-2 text-sm font-medium hover:bg-navy/5 transition"
             >
-              Complete profile setup →
+              {dict.dashboard.completeProfile} →
             </Link>
           )}
         </div>
+
+        {hasDashboardError && (
+          <div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            <span>
+              {lang === "ru"
+                ? "Не все данные панели загрузились. Часть показателей может быть неполной."
+                : lang === "kk"
+                  ? "Панельдің барлық деректері жүктелмеді. Кейбір көрсеткіштер толық болмауы мүмкін."
+                  : "Some dashboard data could not be loaded. A few figures may be incomplete."}
+            </span>
+            <button
+              type="button"
+              onClick={() => void Promise.all(dashboardQueries.map((query) => query.refetch()))}
+              className="rounded-lg border border-current/25 px-3 py-1.5 text-xs font-semibold hover:bg-white/60"
+            >
+              {lang === "ru" ? "Повторить" : lang === "kk" ? "Қайталау" : "Try again"}
+            </button>
+          </div>
+        )}
+        {isDashboardLoading && !hasDashboardError && (
+          <p role="status" className="mt-4 text-xs text-navy/45">
+            {lang === "ru" ? "Загружаем данные панели…" : lang === "kk" ? "Панель деректері жүктелуде…" : "Loading your dashboard data…"}
+          </p>
+        )}
 
         {/* TOP GRID: Next Steps + Upcoming Deadlines */}
         <div className="mt-8 grid gap-5 lg:grid-cols-3">
           {/* Next Steps */}
           <div className="rounded-2xl border border-navy/10 bg-white p-5 shadow-sm">
             <h2 className="font-semibold text-sm uppercase tracking-wider text-navy/50">
-              Your next steps
+              {dict.dashboard.nextSteps}
             </h2>
             <ul className="mt-4 space-y-2.5">
               {nextSteps.map((step, i) => (
@@ -176,13 +245,13 @@ function Dashboard() {
                 to="/opportunities"
                 className="rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-ivory hover:opacity-90"
               >
-                Browse opportunities
+                {dict.dashboard.browseOpportunities}
               </Link>
               <Link
                 to="/my-plan"
                 className="rounded-xl border border-navy/15 px-4 py-2 text-xs font-medium hover:bg-navy/5"
               >
-                My Plan →
+                {dict.dashboard.goToMyPlan}
               </Link>
             </div>
           </div>
@@ -191,26 +260,26 @@ function Dashboard() {
           <div className="rounded-2xl border border-navy/10 bg-white p-5 shadow-sm lg:col-span-2">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-sm uppercase tracking-wider text-navy/50">
-                Upcoming deadlines
+                {dict.dashboard.upcomingDeadlines}
               </h2>
               <Link
                 to="/my-plan"
                 className="text-xs font-medium underline text-navy/60 hover:text-navy"
               >
-                View all →
+                {dict.dashboard.viewAll}
               </Link>
             </div>
             {upcomingDeadlines.length === 0 ? (
               <div className="mt-6 text-center py-6">
-                <p className="text-sm text-navy/50">No upcoming deadlines.</p>
+                <p className="text-sm text-navy/50">{dict.dashboard.noDeadlines}</p>
                 <p className="mt-1 text-xs text-navy/40">
-                  Save opportunities to track their deadlines here.
+                  
                 </p>
                 <Link
                   to="/opportunities"
                   className="mt-4 inline-block rounded-xl border border-navy/15 px-4 py-2 text-xs font-medium hover:bg-navy/5"
                 >
-                  Browse opportunities
+                  {dict.dashboard.browseOpportunities}
                 </Link>
               </div>
             ) : (
@@ -235,13 +304,13 @@ function Dashboard() {
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS_COLORS[app.status] ?? "bg-navy/5 text-navy"}`}
                           >
-                            {STATUS_LABELS[app.status] ?? app.status}
+                            {dict.myPlan.statuses[app.status as keyof typeof dict.myPlan.statuses] ?? app.status}
                           </span>
                         )}
                         <span
                           className={`text-xs font-semibold ${urgent ? "text-destructive" : "text-navy/60"}`}
                         >
-                          {daysLeft <= 0 ? "Today" : daysLeft === 1 ? "1 day" : `${daysLeft} days`}
+                          {daysLeft <= 0 ? dict.dashboard.today : daysLeft === 1 ? dict.dashboard.oneDay : dict.dashboard.days.replace("{n}", String(daysLeft))}
                         </span>
                       </div>
                     </div>
@@ -252,16 +321,60 @@ function Dashboard() {
           </div>
         </div>
 
+        <section className="mt-8 rounded-3xl border border-navy/10 bg-white p-5 shadow-sm md:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-widest text-navy/45">{readinessCopy.score}</p>
+              <h2 className="mt-1 font-display text-2xl text-navy md:text-3xl">{readinessCopy.title}</h2>
+              <p className="mt-1 text-sm text-navy/60">{readinessCopy.subtitle}</p>
+            </div>
+            <div className="flex h-20 w-20 flex-none flex-col items-center justify-center rounded-2xl bg-ivory">
+              <span className="font-display text-3xl text-navy tabular-nums">{readiness.score}</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-navy/45">/ 100</span>
+            </div>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {readiness.dimensions.map((item) => (
+              <div key={item.key}>
+                <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                  <span className="font-medium text-navy">{readinessCopy.labels[item.key]}</span>
+                  <span className="tabular-nums text-navy/55">{item.score}%</span>
+                </div>
+                <div
+                  className="h-2 overflow-hidden rounded-full bg-navy/8"
+                  role="progressbar"
+                  aria-label={readinessCopy.labels[item.key]}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={item.score}
+                >
+                  <div className="h-full rounded-full bg-clay-deep transition-all" style={{ width: `${item.score}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-navy/8 pt-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-navy/45">{readinessCopy.focus}</p>
+              <p className="mt-1 text-sm font-medium text-navy">{readinessCopy.actions[readiness.nextFocus]}</p>
+            </div>
+            <Link to={readinessHref as any} className="rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-ivory hover:opacity-90">
+              {dict.common.continue} →
+            </Link>
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-navy/45">{readinessCopy.note}</p>
+        </section>
+
         {/* Applications In Progress */}
         {inProgressApps.length > 0 && (
           <section className="mt-8">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-xl md:text-2xl">In progress</h2>
+              <h2 className="font-display text-xl md:text-2xl">{dict.dashboard.inProgress}</h2>
               <Link
                 to="/my-plan"
                 className="text-sm font-medium underline text-navy/60 hover:text-navy"
               >
-                View My Plan →
+                {dict.dashboard.goToMyPlan}
               </Link>
             </div>
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
@@ -288,12 +401,12 @@ function Dashboard() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold flex-none ${STATUS_COLORS[app.status] ?? ""}`}
                       >
-                        {STATUS_LABELS[app.status] ?? app.status}
+                        {dict.myPlan.statuses[app.status as keyof typeof dict.myPlan.statuses] ?? app.status}
                       </span>
                     </div>
                     {appTasks.length > 0 && (
                       <div className="mt-3 text-xs text-navy/60">
-                        {doneTasks}/{appTasks.length} tasks done
+                        {dict.dashboard.tasksDone.replace("{done}", String(doneTasks)).replace("{total}", String(appTasks.length))}
                         <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-navy/10">
                           <div
                             className="h-full rounded-full bg-growth transition-all"
@@ -303,7 +416,7 @@ function Dashboard() {
                       </div>
                     )}
                     <div className="mt-2 text-xs text-navy/50">
-                      Deadline: {formatDate(opp.deadline, "en")}
+                      {dict.dashboard.deadline}: {opp.deadline ? formatDate(opp.deadline, lang) : dict.opportunities.noDeadline}
                     </div>
                   </Link>
                 );
@@ -316,16 +429,16 @@ function Dashboard() {
         <section className="mt-10 md:mt-12">
           <div className="flex items-end justify-between mb-5">
             <div>
-              <h2 className="font-display text-xl md:text-2xl">Recommended opportunities</h2>
+              <h2 className="font-display text-xl md:text-2xl">{dict.dashboard.recommended}</h2>
               <p className="mt-1 text-xs text-navy/60">
-                Based on your grade, location, and interests.
+                {dict.dashboard.recommendationSub}
               </p>
             </div>
             <Link
               to="/opportunities"
               className="text-sm font-medium underline text-navy/60 hover:text-navy"
             >
-              Browse all →
+              {dict.dashboard.browseAll}
             </Link>
           </div>
 
@@ -333,16 +446,19 @@ function Dashboard() {
             {recs.slice(0, 6).map(({ opp: o, eligible, reasons }) => (
               <div
                 key={o.id}
-                className="flex flex-col justify-between rounded-2xl border border-navy/10 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg"
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-navy/10 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg"
               >
+                <div className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-2xl">
+                  <OpportunityCover category={o.category} label={dict.categories[o.category as Category] ?? o.category} compact />
+                </div>
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-navy/5 px-3 py-1 text-[11px] font-medium text-navy/70">
-                      {o.category as Category}
+                      {dict.categories[o.category as Category] ?? o.category}
                     </span>
                     {!eligible && (
                       <span className="text-[10px] font-medium text-destructive/80">
-                        Check eligibility
+                        {dict.dashboard.checkEligibility}
                       </span>
                     )}
                   </div>
@@ -359,14 +475,14 @@ function Dashboard() {
                 </div>
                 <div className="mt-4 flex gap-2 border-t border-navy/5 pt-4">
                   <div className="flex-1 text-xs text-navy/50 self-center">
-                    Due {formatDate(o.deadline, "en")}
+                    {dict.dashboard.deadline}: {o.deadline ? formatDate(o.deadline, lang) : dict.opportunities.noDeadline}
                   </div>
                   <Link
                     to="/apply-guide/$id"
                     params={{ id: o.id }}
                     className="rounded-xl bg-navy px-4 py-2 text-xs font-semibold text-ivory hover:opacity-90"
                   >
-                    View →
+                    {dict.dashboard.apply}
                   </Link>
                 </div>
               </div>
@@ -379,17 +495,17 @@ function Dashboard() {
           {/* Portfolio */}
           <div className="rounded-2xl border border-navy/10 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl">Portfolio</h2>
+              <h2 className="font-display text-xl">{dict.dashboard.myPortfolio}</h2>
               <Link
                 to="/portfolio"
                 className="text-sm font-medium underline text-navy/60 hover:text-navy"
               >
-                Edit →
+                {dict.dashboard.editArrow}
               </Link>
             </div>
             <div className="mt-3">
               <div className="flex items-center justify-between text-xs text-navy/60 mb-1.5">
-                <span>Completeness</span>
+                <span>{dict.dashboard.portfolioProgress}</span>
                 <span className="font-semibold text-navy">{portfolioProgress}%</span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-navy/10">
@@ -401,9 +517,9 @@ function Dashboard() {
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2.5">
               {Object.entries(portfolioSectionCounts).map(([k, n]) => (
-                <div key={k} className="rounded-xl bg-ivory p-3">
+                <div key={dict.dashboard.portfolioSections[k as keyof typeof dict.dashboard.portfolioSections] ?? k} className="rounded-xl bg-ivory p-3">
                   <div className="text-xs font-semibold uppercase tracking-wider text-navy/50 capitalize">
-                    {k}
+                    {dict.dashboard.portfolioSections[k as keyof typeof dict.dashboard.portfolioSections] ?? k}
                   </div>
                   <div className="mt-0.5 font-display text-2xl text-navy">{n}</div>
                 </div>
@@ -413,7 +529,7 @@ function Dashboard() {
               to="/portfolio"
               className="mt-4 block rounded-xl border border-navy/15 px-4 py-2.5 text-center text-sm font-medium hover:bg-navy/5 transition"
             >
-              Go to Portfolio →
+              {dict.dashboard.goToPortfolio}
             </Link>
           </div>
 
@@ -421,16 +537,16 @@ function Dashboard() {
           <div className="relative overflow-hidden rounded-2xl border border-navy/10 bg-navy p-5 shadow-sm text-ivory flex flex-col justify-between">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-ivory/60">
-                AI Mentor
+                {dict.dashboard.mentorCardTitle}
               </div>
               <div className="mt-2 font-display text-xl md:text-2xl">
-                Get help with your next step.
+                {dict.dashboard.mentorPromptTitle}
               </div>
               <p className="mt-2 text-sm text-ivory/70 leading-relaxed">
-                Ask about opportunities, applications, or what's missing from your portfolio.
+                {dict.dashboard.mentorCardSub}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                {["What opportunities should I apply to?", "What's missing from my portfolio?"].map(
+                {[dict.dashboard.mentorPromptOpportunities, dict.dashboard.mentorPromptPortfolio].map(
                   (p) => (
                     <Link
                       key={p}
@@ -448,7 +564,7 @@ function Dashboard() {
                 to="/mentor"
                 className="inline-flex items-center gap-2 rounded-xl bg-ivory px-5 py-2.5 text-sm font-semibold text-navy hover:opacity-90"
               >
-                Open AI Mentor →
+                {dict.dashboard.openMentor}
               </Link>
             </div>
           </div>

@@ -64,10 +64,12 @@ export function useProfile(user: User | null) {
   });
 }
 
+export type ProfileUpdate = Partial<Omit<ProfileRow, "id" | "role" | "email">>;
+
 export function useUpdateProfile(userId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (patch: Partial<ProfileRow>) => {
+    mutationFn: async (patch: ProfileUpdate) => {
       if (!userId) throw new Error("No user");
       const { error } = await supabase
         .from("profiles")
@@ -138,6 +140,37 @@ export type PortfolioRow = {
   created_at: string;
 };
 
+export type EvidenceRow = {
+  id: string;
+  user_id: string;
+  item_id: string | null;
+  kind: string;
+  storage_path_or_url: string;
+  title: string;
+  trust_level: string;
+  is_public: boolean;
+  file_size_bytes: number | null;
+  mime_type: string | null;
+  created_at: string;
+};
+
+export function useEvidence(user: User | null) {
+  return useQuery({
+    queryKey: ["portfolio-evidence", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      if (!user) return [] as EvidenceRow[];
+      const { data, error } = await (supabase as any)
+        .from("evidence")
+        .select("id, user_id, item_id, kind, storage_path_or_url, title, trust_level, is_public, file_size_bytes, mime_type, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as EvidenceRow[];
+    },
+  });
+}
+
 export function usePortfolio(user: User | null) {
   return useQuery({
     queryKey: ["portfolio", user?.id],
@@ -150,7 +183,12 @@ export function usePortfolio(user: User | null) {
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as PortfolioRow[];
+      return (data ?? []).map((row: any) => ({
+        ...row,
+        // The database stores portfolio links in the text[] "links" column.
+        // Keep the current UI contract as a single optional link.
+        link: Array.isArray(row.links) ? row.links[0] ?? null : null,
+      })) as PortfolioRow[];
     },
   });
 }
@@ -167,9 +205,10 @@ export function useAddPortfolio(userId: string | undefined) {
       link?: string;
     }) => {
       if (!userId) throw new Error("No user");
+      const { link, ...fields } = input;
       const { error } = await (supabase as any)
         .from("portfolio_items")
-        .insert({ user_id: userId, ...input });
+        .insert({ user_id: userId, ...fields, links: link ? [link] : [] });
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["portfolio", userId] }),
@@ -186,10 +225,17 @@ export function useUpdatePortfolio(userId: string | undefined) {
     }) => {
       const { id, patch, ...rest } = params;
       const updateData = patch || rest;
+      const { link, ...fields } = updateData as Record<string, any>;
+      if (!userId) throw new Error("No user");
+      const payload = {
+        ...fields,
+        ...(link !== undefined ? { links: link ? [link] : [] } : {}),
+      };
       const { error } = await (supabase as any)
         .from("portfolio_items")
-        .update(updateData)
-        .eq("id", id);
+        .update(payload)
+        .eq("id", id)
+        .eq("user_id", userId);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["portfolio", userId] }),
@@ -200,7 +246,12 @@ export function useRemovePortfolio(userId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("portfolio_items").delete().eq("id", id);
+      if (!userId) throw new Error("No user");
+      const { error } = await supabase
+        .from("portfolio_items")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", userId);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["portfolio", userId] }),
@@ -334,61 +385,66 @@ export function useAddChat(userId: string | undefined) {
 }
 
 // ---- Dynamic Opportunities ----
-import { OPPORTUNITIES, type Opportunity, type Category } from "@/lib/opportunities";
+import { type Opportunity, type Category } from "@/lib/opportunities";
+import { localizeOpportunities, type OpportunityLanguage } from "@/lib/opportunity-localization";
 
-export function useOpportunities() {
+export function useOpportunities(language: OpportunityLanguage = "en") {
   return useQuery({
     queryKey: ["opportunities"],
+    select: (opportunities) => localizeOpportunities(opportunities, language),
     queryFn: async () => {
-      try {
-        const today = new Date().toISOString().split("T")[0];
-        const { data, error } = await (supabase as any)
-          .from("opportunities")
-          .select("*")
-          .eq("status", "approved")
-          .or(`deadline.is.null,deadline.gte.${today}`)
-          .order("created_at", { ascending: false });
+      // The database is the source of truth for visibility and expiry. Do not
+      // merge the static catalogue here: doing so would re-introduce records
+      // that admins have expired, hidden, or sent for review.
+      const today = new Date().toISOString().slice(0, 10);
+      const { data, error } = await (supabase as any)
+        .from("opportunities")
+        .select("*")
+        .eq("status", "approved")
+        .or(`deadline_date.is.null,deadline_date.gte.${today}`)
+        .order("deadline_date", { ascending: true, nullsFirst: false });
 
-        if (error || !data || data.length === 0) {
-          return OPPORTUNITIES;
-        }
+      if (error) throw error;
 
-        const dbMapped: Opportunity[] = data.map((row: any) => ({
+      const rows = data ?? [];
+      return rows.map((row: any): Opportunity => {
+        const rawCost = row.cost_type ?? row.cost ?? "free";
+        const cost: Opportunity["cost"] =
+          rawCost === "paid" ? "paid" : rawCost === "stipend" ? "stipend" : "free";
+        const rawFormat = row.format ?? "online";
+        const format: Opportunity["format"] =
+          rawFormat === "offline" ? "in-person" : rawFormat === "in-person" ? "in-person" : rawFormat === "hybrid" ? "hybrid" : "online";
+
+        return {
           id: String(row.id),
+          localizationId: typeof row.slug === "string" ? row.slug : undefined,
           title: row.title,
-          org: row.org,
+          org: row.organization || row.org,
           category: (row.category || "Scholarships") as Category,
           description: row.description,
-          deadline: row.deadline || "2026-12-31",
-          minAge: row.min_age || undefined,
-          maxAge: row.max_age || undefined,
-          minGrade: row.min_grade || undefined,
-          maxGrade: row.max_grade || undefined,
-          countries: row.countries || "worldwide",
-          cost: row.cost || "free",
-          format: row.format || "online",
-          verified: row.verified || false,
-          requirements: row.requirements || [],
+          deadline: row.deadline_date || row.deadline || "",
+          minAge: row.min_age ?? undefined,
+          maxAge: row.max_age ?? undefined,
+          minGrade: row.min_grade ?? undefined,
+          maxGrade: row.max_grade ?? undefined,
+          countries: row.eligibility_countries?.length
+            ? row.eligibility_countries
+            : row.countries || "worldwide",
+          cost,
+          format,
+          verified: row.verified === true,
+          requirements: row.requirements_checklist?.en ?? row.requirements ?? [],
           tags: row.tags || [],
-          fields: row.fields || [],
-          url: row.url || undefined,
+          fields: row.directions?.length ? row.directions : row.fields || [],
+          url: row.official_url || row.url || undefined,
           sourceUrl:
-            row.source_channel && row.source_message_id
+            row.source_url ||
+            (row.source_channel && row.source_message_id
               ? `https://t.me/${row.source_channel}/${row.source_message_id}`
-              : row.url || undefined,
+              : row.url || undefined),
           sourceChannel: row.source_channel ? `@${row.source_channel}` : undefined,
-        }));
-
-        const existingTitles = new Set(dbMapped.map((o) => o.title.toLowerCase().trim()));
-        const uniqueStatic = OPPORTUNITIES.filter(
-          (o) => !existingTitles.has(o.title.toLowerCase().trim()),
-        );
-
-        return [...dbMapped, ...uniqueStatic];
-      } catch (err) {
-        console.warn("Failed to load DB opportunities, falling back to static:", err);
-        return OPPORTUNITIES;
-      }
+        };
+      });
     },
     staleTime: 1000 * 60 * 5,
   });
@@ -483,11 +539,13 @@ export function useParentStudentLinks(userId: string | undefined) {
   return useQuery({
     queryKey: ["parent-student-links", userId],
     enabled: !!userId,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       if (!userId) return [];
       const { data, error } = await (supabase as any)
         .from("parent_student_links")
-        .select("*")
+        .select("id,parent_id,student_id,status,created_at,updated_at")
         .or(`parent_id.eq.${userId},student_id.eq.${userId}`)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -547,14 +605,42 @@ export function useAddApplicationTask(userId: string | undefined) {
   });
 }
 
+export function useUpdateApplicationTask(userId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      title,
+      due_date,
+      notes,
+    }: {
+      id: string;
+      title: string;
+      due_date: string | null;
+      notes: string | null;
+    }) => {
+      if (!userId) throw new Error("No user");
+      const { error } = await (supabase as any)
+        .from("application_tasks")
+        .update({ title, due_date, notes, updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .eq("user_id", userId);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["app-tasks", userId] }),
+  });
+}
+
 export function useToggleApplicationTask(userId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, completed }: { id: string; completed: boolean }) => {
+      if (!userId) throw new Error("No user");
       const { error } = await (supabase as any)
         .from("application_tasks")
         .update({ completed, updated_at: new Date().toISOString() })
-        .eq("id", id);
+        .eq("id", id)
+        .eq("user_id", userId);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["app-tasks", userId] }),
@@ -565,7 +651,12 @@ export function useDeleteApplicationTask(userId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await (supabase as any).from("application_tasks").delete().eq("id", id);
+      if (!userId) throw new Error("No user");
+      const { error } = await (supabase as any)
+        .from("application_tasks")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", userId);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["app-tasks", userId] }),

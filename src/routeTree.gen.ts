@@ -15,6 +15,9 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as OpportunitiesRouteImport } from './routes/opportunities'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as WelcomeRouteImport } from './routes/welcome'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAnalyzeRouteImport } from './routes/_authenticated/analyze'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -24,6 +27,8 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedParentRouteImport } from './routes/_authenticated/parent'
 import { Route as AuthenticatedPortfolioRouteImport } from './routes/_authenticated/portfolio'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedGrowthStudioRouteImport } from './routes/_authenticated/growth-studio'
+import { Route as AuthenticatedSchoolRouteImport } from './routes/_authenticated/school'
 import { Route as AuthenticatedApplyGuideIdRouteImport } from './routes/_authenticated/apply-guide.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +58,21 @@ const PricingRoute = PricingRouteImport.update({
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -100,6 +120,16 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGrowthStudioRoute = AuthenticatedGrowthStudioRouteImport.update({
+  id: '/growth-studio',
+  path: '/growth-studio',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSchoolRoute = AuthenticatedSchoolRouteImport.update({
+  id: '/school',
+  path: '/school',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedApplyGuideIdRoute =
   AuthenticatedApplyGuideIdRouteImport.update({
     id: '/apply-guide/$id',
@@ -113,6 +143,9 @@ export interface FileRoutesByFullPath {
   '/opportunities': typeof OpportunitiesRoute
   '/pricing': typeof PricingRoute
   '/welcome': typeof WelcomeRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/support': typeof SupportRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/analyze': typeof AuthenticatedAnalyzeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -122,6 +155,8 @@ export interface FileRoutesByFullPath {
   '/parent': typeof AuthenticatedParentRoute
   '/portfolio': typeof AuthenticatedPortfolioRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/growth-studio': typeof AuthenticatedGrowthStudioRoute
+  '/school': typeof AuthenticatedSchoolRoute
   '/apply-guide/$id': typeof AuthenticatedApplyGuideIdRoute
 }
 export interface FileRoutesByTo {
@@ -130,6 +165,9 @@ export interface FileRoutesByTo {
   '/opportunities': typeof OpportunitiesRoute
   '/pricing': typeof PricingRoute
   '/welcome': typeof WelcomeRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/support': typeof SupportRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/analyze': typeof AuthenticatedAnalyzeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -139,6 +177,8 @@ export interface FileRoutesByTo {
   '/parent': typeof AuthenticatedParentRoute
   '/portfolio': typeof AuthenticatedPortfolioRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/growth-studio': typeof AuthenticatedGrowthStudioRoute
+  '/school': typeof AuthenticatedSchoolRoute
   '/apply-guide/$id': typeof AuthenticatedApplyGuideIdRoute
 }
 export interface FileRoutesById {
@@ -149,6 +189,9 @@ export interface FileRoutesById {
   '/opportunities': typeof OpportunitiesRoute
   '/pricing': typeof PricingRoute
   '/welcome': typeof WelcomeRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/support': typeof SupportRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/analyze': typeof AuthenticatedAnalyzeRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -168,6 +211,9 @@ export interface FileRouteTypes {
     | '/opportunities'
     | '/pricing'
     | '/welcome'
+    | '/privacy'
+    | '/terms'
+    | '/support'
     | '/admin'
     | '/analyze'
     | '/dashboard'
@@ -177,6 +223,8 @@ export interface FileRouteTypes {
     | '/parent'
     | '/portfolio'
     | '/profile'
+    | '/growth-studio'
+    | '/school'
     | '/apply-guide/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -185,6 +233,9 @@ export interface FileRouteTypes {
     | '/opportunities'
     | '/pricing'
     | '/welcome'
+    | '/privacy'
+    | '/terms'
+    | '/support'
     | '/admin'
     | '/analyze'
     | '/dashboard'
@@ -194,6 +245,8 @@ export interface FileRouteTypes {
     | '/parent'
     | '/portfolio'
     | '/profile'
+    | '/growth-studio'
+    | '/school'
     | '/apply-guide/$id'
   id:
     | '__root__'
@@ -203,6 +256,9 @@ export interface FileRouteTypes {
     | '/opportunities'
     | '/pricing'
     | '/welcome'
+    | '/privacy'
+    | '/terms'
+    | '/support'
     | '/_authenticated/admin'
     | '/_authenticated/analyze'
     | '/_authenticated/dashboard'
@@ -212,6 +268,8 @@ export interface FileRouteTypes {
     | '/_authenticated/parent'
     | '/_authenticated/portfolio'
     | '/_authenticated/profile'
+    | '/_authenticated/growth-studio'
+    | '/_authenticated/school'
     | '/_authenticated/apply-guide/$id'
   fileRoutesById: FileRoutesById
 }
@@ -222,6 +280,9 @@ export interface RootRouteChildren {
   OpportunitiesRoute: typeof OpportunitiesRoute
   PricingRoute: typeof PricingRoute
   WelcomeRoute: typeof WelcomeRoute
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
+  SupportRoute: typeof SupportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -266,6 +327,27 @@ declare module '@tanstack/react-router' {
       path: '/welcome'
       fullPath: '/welcome'
       preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -331,6 +413,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/growth-studio': {
+      id: '/_authenticated/growth-studio'
+      path: '/growth-studio'
+      fullPath: '/growth-studio'
+      preLoaderRoute: typeof AuthenticatedGrowthStudioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/school': {
+      id: '/_authenticated/school'
+      path: '/school'
+      fullPath: '/school'
+      preLoaderRoute: typeof AuthenticatedSchoolRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/apply-guide/$id': {
       id: '/_authenticated/apply-guide/$id'
       path: '/apply-guide/$id'
@@ -351,6 +447,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedParentRoute: typeof AuthenticatedParentRoute
   AuthenticatedPortfolioRoute: typeof AuthenticatedPortfolioRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedGrowthStudioRoute: typeof AuthenticatedGrowthStudioRoute
+  AuthenticatedSchoolRoute: typeof AuthenticatedSchoolRoute
   AuthenticatedApplyGuideIdRoute: typeof AuthenticatedApplyGuideIdRoute
 }
 
@@ -364,6 +462,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedParentRoute: AuthenticatedParentRoute,
   AuthenticatedPortfolioRoute: AuthenticatedPortfolioRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedGrowthStudioRoute: AuthenticatedGrowthStudioRoute,
+  AuthenticatedSchoolRoute: AuthenticatedSchoolRoute,
   AuthenticatedApplyGuideIdRoute: AuthenticatedApplyGuideIdRoute,
 }
 
@@ -377,6 +477,9 @@ const rootRouteChildren: RootRouteChildren = {
   OpportunitiesRoute: OpportunitiesRoute,
   PricingRoute: PricingRoute,
   WelcomeRoute: WelcomeRoute,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
+  SupportRoute: SupportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

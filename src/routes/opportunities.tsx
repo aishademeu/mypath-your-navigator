@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { memo, useCallback, useMemo, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { OpportunityCover } from "@/components/OpportunityCover";
 import {
   CATEGORIES,
   COUNTRIES,
@@ -12,6 +13,7 @@ import {
   type Opportunity,
 } from "@/lib/opportunities";
 import { rankOpportunities } from "@/lib/matching";
+import { countryMatches } from "@/lib/country-normalization";
 import {
   useSession,
   useProfile,
@@ -24,6 +26,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useI18n } from "@/lib/i18n";
+import { localizeCountry, localizeOpportunityField, localizeMatchBadge, localizeMatchReason } from "@/lib/opportunity-localization";
 
 export const Route = createFileRoute("/opportunities")({
   validateSearch: (search: Record<string, unknown>): { cat?: string; q?: string } => ({
@@ -54,9 +57,9 @@ const COSTS = ["free", "paid", "stipend"] as const;
 type CardProps = {
   opp: Opportunity;
   qualitativeBadge: string;
-  eligible: boolean;
+  eligibilityStatus: "eligible" | "ineligible" | "unknown";
   reason: string | null;
-  days: number;
+  days: number | null;
   saved: boolean;
   hydrated: boolean;
   onView: (opp: Opportunity) => void;
@@ -66,7 +69,7 @@ type CardProps = {
 const OpportunityCard = memo(function OpportunityCard({
   opp: o,
   qualitativeBadge,
-  eligible,
+  eligibilityStatus,
   reason,
   days,
   saved,
@@ -74,17 +77,22 @@ const OpportunityCard = memo(function OpportunityCard({
   onView,
   onSave,
 }: CardProps) {
-  const { dict } = useI18n();
+  const { dict, lang } = useI18n();
   const { user } = useSession();
   const addApplication = useAddApplication(user?.id);
-  const urgent = days <= 7;
+  const urgent = days !== null && days <= 7;
   const countdown =
-    days <= 0
-      ? dict.opportunities.lastDay
-      : dict.opportunities.daysLeft.replace("{n}", String(days));
+    days === null
+      ? dict.opportunities.noDeadline
+      : days <= 0
+        ? dict.opportunities.lastDay
+        : dict.opportunities.daysLeft.replace("{n}", String(days));
 
   return (
-    <div className="group relative flex flex-col justify-between rounded-3xl border border-navy/10 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-navy/25 hover:shadow-xl md:p-6">
+    <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-navy/10 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-navy/25 hover:shadow-xl md:p-6">
+      <div className="-mx-5 -mt-5 mb-4 overflow-hidden rounded-t-3xl md:-mx-6 md:-mt-6">
+        <OpportunityCover category={o.category} label={dict.categories[o.category as Category] ?? o.category} />
+      </div>
       <div>
         {/* Top Header: Category & Fit */}
         <div className="flex items-center justify-between gap-2">
@@ -92,13 +100,15 @@ const OpportunityCard = memo(function OpportunityCard({
             {dict.categories[o.category as Category] ?? o.category}
           </span>
           <div className="flex items-center gap-1.5">
-            {!eligible && (
-              <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-medium text-destructive">
-                {dict.opportunities.checkFit}
+            {eligibilityStatus !== "eligible" && (
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${eligibilityStatus === "unknown" ? "bg-amber-100 text-amber-800" : "bg-destructive/10 text-destructive"}`}>
+                {eligibilityStatus === "unknown"
+                  ? dict.opportunities.eligibilityUnknown
+                  : dict.opportunities.eligibilityIneligible}
               </span>
             )}
             <span className="rounded-full bg-gradient-to-r from-growth/20 to-lavender/30 px-3 py-1 text-[11px] font-bold text-navy">
-              {qualitativeBadge}
+              {localizeMatchBadge(qualitativeBadge, lang)}
             </span>
           </div>
         </div>
@@ -122,7 +132,7 @@ const OpportunityCard = memo(function OpportunityCard({
         {/* Why it matches */}
         {reason && (
           <div className="mt-3 rounded-2xl bg-lavender/15 px-3.5 py-2 text-xs text-navy/80 font-medium">
-            💡 {reason}
+            💡 {localizeMatchReason(reason, lang)}
           </div>
         )}
 
@@ -133,7 +143,7 @@ const OpportunityCard = memo(function OpportunityCard({
               key={t}
               className="rounded-full bg-ivory px-2.5 py-0.5 text-[11px] font-medium text-navy/60"
             >
-              #{t}
+              #{localizeOpportunityField(t, lang)}
             </span>
           ))}
         </div>
@@ -167,7 +177,7 @@ const OpportunityCard = memo(function OpportunityCard({
             <div className="flex gap-2">
               <button
                 onClick={() => onSave(o)}
-                title={saved ? "Saved" : "Save opportunity"}
+                title={saved ? dict.opportunities.saved : dict.opportunities.saveOpportunity}
                 className={`min-h-[44px] min-w-[44px] rounded-full border border-navy/15 px-3 py-2 text-base transition hover:border-navy/40 active:scale-[0.98] ${
                   saved ? "bg-gold/40 text-navy" : "bg-white text-navy/60"
                 }`}
@@ -220,7 +230,7 @@ function OpportunitiesPage() {
   const { data: saved } = useSavedOpportunities(user);
   const toggleSaved = useToggleSaved(user?.id);
 
-  const { data: rawOpportunities } = useOpportunities();
+  const { data: rawOpportunities, isError: opportunitiesLoadError, refetch: retryOpportunities } = useOpportunities(lang);
   // Expired listings drop out automatically: the deadline is compared to today.
   const openList = useMemo(() => openOpportunities(rawOpportunities), [rawOpportunities]);
 
@@ -237,6 +247,7 @@ function OpportunitiesPage() {
   );
 
   const savedIds = useMemo(() => new Set((saved ?? []).map((s) => s.opportunity_id)), [saved]);
+  const activeMatch = active ? rankOpportunities([active], ctx)[0] : null;
 
   const filtered = useMemo(() => {
     const ranked = rankOpportunities(openList, ctx);
@@ -245,13 +256,7 @@ function OpportunitiesPage() {
       .filter((r) => cat === "All" || r.opp.category === cat)
       .filter((r) => !eligibleOnly || r.eligible)
       .filter((r) => g == null || ((r.opp.minGrade ?? 6) <= g && (r.opp.maxGrade ?? 12) >= g))
-      .filter(
-        (r) =>
-          !country ||
-          !r.opp.countries ||
-          r.opp.countries === "worldwide" ||
-          (r.opp.countries as string[]).includes(country),
-      )
+      .filter((r) => countryMatches(country || null, r.opp.countries))
       .filter((r) => !format || r.opp.format === format)
       .filter((r) => !cost || r.opp.cost === cost)
       .filter(
@@ -324,8 +329,7 @@ function OpportunitiesPage() {
           </div>
           <div className="flex items-center gap-3">
             <span className="rounded-full bg-white px-4 py-2 text-xs font-semibold text-navy/70 shadow-sm border border-navy/10">
-              ⚡ {filtered.length} {filtered.length === 1 ? "Opportunity" : "Opportunities"}{" "}
-              Available
+              ⚡ {dict.opportunities.availableCount.replace("{n}", String(filtered.length))}
             </span>
           </div>
         </div>
@@ -386,7 +390,7 @@ function OpportunitiesPage() {
             <option value="">{dict.opportunities.anyCountry}</option>
             {COUNTRIES.map((c) => (
               <option key={c} value={c}>
-                {c}
+                {localizeCountry(c, lang)}
               </option>
             ))}
           </select>
@@ -455,12 +459,23 @@ function OpportunitiesPage() {
 
         {/* Grid List of Opportunities */}
         <div className="mt-8">
-          {filtered.length === 0 ? (
+          {opportunitiesLoadError ? (
+            <div role="alert" className="rounded-3xl border border-amber-200 bg-amber-50 p-10 text-center">
+              <div className="text-lg font-semibold text-navy">{dict.opportunities.loadError}</div>
+              <p className="mt-2 text-sm text-navy/60">{dict.opportunities.loadErrorHint}</p>
+              <button
+                onClick={() => void retryOpportunities()}
+                className="mt-4 rounded-full bg-navy px-5 py-2 text-xs font-semibold text-ivory"
+              >
+                {dict.opportunities.retry}
+              </button>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-navy/20 bg-white/60 p-16 text-center">
               <div className="text-3xl">🔍</div>
               <div className="mt-3 text-lg font-semibold text-navy">{dict.opportunities.empty}</div>
               <p className="mt-1 text-sm text-navy/50">
-                Попробуйте сбросить фильтры или изменить поисковый запрос.
+                {dict.opportunities.emptyHint}
               </p>
               <button
                 onClick={resetFilters}
@@ -471,12 +486,12 @@ function OpportunitiesPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.map(({ opp: o, qualitativeBadge, eligible, reasons }) => (
+              {filtered.map(({ opp: o, qualitativeBadge, eligibilityStatus, reasons }) => (
                 <OpportunityCard
                   key={o.id}
                   opp={o}
                   qualitativeBadge={qualitativeBadge}
-                  eligible={eligible}
+                  eligibilityStatus={eligibilityStatus}
                   reason={reasons[0] ?? null}
                   days={daysLeft(o.deadline)}
                   saved={savedIds.has(o.id)}
@@ -500,6 +515,12 @@ function OpportunitiesPage() {
             onClick={(e) => e.stopPropagation()}
             className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl md:p-8"
           >
+            <div className="-mx-6 -mt-6 mb-5 overflow-hidden md:-mx-8 md:-mt-8">
+              <OpportunityCover
+                category={active.category}
+                label={dict.categories[active.category as Category] ?? active.category}
+              />
+            </div>
             <div className="flex items-center justify-between">
               <span className="rounded-full bg-navy/5 px-3 py-1 text-xs font-semibold text-navy/70">
                 {dict.categories[active.category as Category] ?? active.category}
@@ -528,20 +549,37 @@ function OpportunitiesPage() {
 
             <p className="mt-4 text-base leading-relaxed text-navy/80">{active.description}</p>
 
+            {activeMatch && activeMatch.eligibilityStatus !== "eligible" && (
+              <div role="status" className={`mt-4 rounded-2xl p-4 text-sm ${activeMatch.eligibilityStatus === "unknown" ? "border border-amber-200 bg-amber-50 text-amber-950" : "border border-destructive/20 bg-destructive/5 text-navy"}`}>
+                <div className="font-semibold">
+                  {activeMatch.eligibilityStatus === "unknown"
+                    ? dict.opportunities.eligibilityUnknown
+                    : dict.opportunities.eligibilityIneligible}
+                </div>
+                <p className="mt-1 leading-relaxed">
+                  {activeMatch.eligibilityStatus === "unknown"
+                    ? dict.opportunities.eligibilityUnknownHint
+                    : dict.opportunities.eligibilityIneligibleHint}
+                </p>
+              </div>
+            )}
+
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl bg-ivory p-4">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-navy/50">
                   {dict.dashboard.deadline}
                 </div>
                 <div className="mt-1 font-display text-xl font-bold text-navy">
-                  {formatDate(active.deadline, lang, { dateStyle: "long" })}
+                  {active.deadline ? formatDate(active.deadline, lang, { dateStyle: "long" }) : dict.opportunities.noDeadline}
                 </div>
-                <div className="mt-1 text-xs font-semibold text-[#C23524]">
-                  ⏳{" "}
-                  {daysLeft(active.deadline) <= 0
-                    ? dict.opportunities.lastDay
-                    : dict.opportunities.daysLeft.replace("{n}", String(daysLeft(active.deadline)))}
-                </div>
+                {active.deadline && daysLeft(active.deadline) !== null && (
+                  <div className="mt-1 text-xs font-semibold text-[#C23524]">
+                    ⏳{" "}
+                    {daysLeft(active.deadline)! <= 0
+                      ? dict.opportunities.lastDay
+                      : dict.opportunities.daysLeft.replace("{n}", String(daysLeft(active.deadline)))}
+                  </div>
+                )}
               </div>
 
               <div className="rounded-2xl bg-ivory p-4">
@@ -552,7 +590,7 @@ function OpportunitiesPage() {
                   {active.requirements.length > 0 ? (
                     active.requirements.map((r) => <li key={r}>• {r}</li>)
                   ) : (
-                    <li>• Открытая регистрация</li>
+                    <li>• {dict.opportunities.openRegistration}</li>
                   )}
                 </ul>
               </div>
@@ -576,10 +614,10 @@ function OpportunitiesPage() {
                     •{" "}
                     {active.countries === "worldwide" || !active.countries
                       ? dict.opportunities.worldwide
-                      : (active.countries as string[]).join(", ")}
+                      : (active.countries as string[]).map((country) => localizeCountry(country, lang)).join(", ")}
                   </li>
-                  {active.format && <li>• Формат: {formatLabel(active.format)}</li>}
-                  {active.cost && <li>• Стоимость: {costLabel(active.cost)}</li>}
+                  {active.format && <li>• {dict.opportunities.formatPrefix}: {formatLabel(active.format)}</li>}
+                  {active.cost && <li>• {dict.opportunities.costPrefix}: {costLabel(active.cost)}</li>}
                 </ul>
               </div>
 
@@ -593,7 +631,7 @@ function OpportunitiesPage() {
                       key={f}
                       className="rounded-full bg-lavender/25 px-2.5 py-0.5 text-[11px] font-semibold text-navy"
                     >
-                      {f}
+                      {localizeOpportunityField(f, lang)}
                     </span>
                   ))}
                 </div>
@@ -604,7 +642,7 @@ function OpportunitiesPage() {
             {active.sourceUrl && (
               <div className="mt-4 flex items-center justify-between rounded-2xl bg-navy/5 px-4 py-3 text-xs text-navy/80">
                 <span>
-                  📢 Источник: <strong>{active.sourceChannel || "Telegram-канал"}</strong>
+                  📢 {dict.opportunities.sourcePrefix}: <strong>{active.sourceChannel || dict.opportunities.telegramChannel}</strong>
                 </span>
                 <a
                   href={active.sourceUrl}
@@ -612,7 +650,7 @@ function OpportunitiesPage() {
                   rel="noopener noreferrer"
                   className="font-bold text-navy underline hover:opacity-80 inline-flex items-center gap-1"
                 >
-                  Открыть в Telegram ↗
+                  {dict.opportunities.openTelegram} ↗
                 </a>
               </div>
             )}
@@ -638,7 +676,7 @@ function OpportunitiesPage() {
                   rel="noopener noreferrer"
                   className="rounded-full border border-navy/20 bg-white px-5 py-2.5 text-sm font-semibold text-navy hover:bg-navy/5 transition inline-flex items-center gap-1 shadow-sm"
                 >
-                  Официальный сайт ↗
+                  {dict.opportunities.officialWebsite} ↗
                 </a>
               )}
               <Link

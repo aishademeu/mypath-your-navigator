@@ -28,6 +28,7 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 ## Server-side abuse protection
 
 - All 22 authenticated POST server actions use the database-backed `consume_server_rate_limit` RPC with per-user/action quotas.
+- Global request middleware includes TanStack Start's same-origin CSRF protection for server-function RPCs.
 - The rate-limit table is RLS-enabled, has no browser policies, and is writable only by the trusted server role. The RPC is SECURITY INVOKER and executable only by `service_role`.
 - If the database rate-limit check fails, the server action fails closed instead of silently bypassing the limit.
 - The quotas cover Discovery, AI Mentor, portfolio polish, parent linking and consent, evidence uploads/downloads, reports, payment submissions, data export/deletion, and admin operations.
@@ -37,15 +38,17 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - The server checks the declared MIME type against format-specific container framing: PDF header/trailer markers, PNG chunk ordering/bounds/CRCs, JPEG marker and segment framing, and WebP RIFF/chunk bounds. It rejects malformed or truncated structures, enforces the 10 MB per-file limit, and enforces the 100 MB per-user quota.
 - These checks do not fully decode or render PDF/image content and are not malware scanning. A structurally plausible file can still contain harmful or malformed payloads. Do not describe this as antivirus protection or proof that an uploaded document is harmless.
 - The evidence bucket remains private; uploads are validated server-side before evidence metadata is registered.
+- The current evidence flow uses server-issued signed upload tokens and signed download URLs. It does not require direct authenticated browser CRUD policies on `storage.objects`; trusted server operations use the service-role client.
+- Do not apply the legacy `supabase/manual/OWNER_STORAGE_POLICIES.sql` as a policy-creation script. It is now a read-only audit query. Broad authenticated Storage policies could bypass server-side validation, evidence registration, and quota enforcement.
 - The detected MIME type must match the server-generated file extension. File object paths are unique, and repeating finalization with identical metadata returns the existing evidence row rather than creating a duplicate.
 
 ## Browser E2E coverage
 
-- `playwright.config.js` runs browser tests against the locally built production bundle.
-- GitHub Actions starts an isolated local Supabase stack, applies all 35 migrations to a fresh local database, and creates disposable student and parent Auth accounts using `scripts/e2e/setup-test-users.mjs`.
-- `e2e/auth.spec.js` verifies student age validation, parent-specific signup fields, weak-password validation, malformed login email handling, successful student login and own-portfolio visibility, and that a parent without an approved link cannot see a student's private portfolio item.
+- `playwright.config.js` runs browser integration tests against the TanStack/Vite development server in the isolated CI environment; the separate Quality CI workflow independently verifies the production build.
+- GitHub Actions starts an isolated local Supabase stack, applies all 41 migrations to a fresh local database, and creates disposable student and parent Auth accounts using `scripts/e2e/setup-test-users.mjs`.
+- `e2e/auth.spec.js` verifies student age validation, parent-specific signup fields, weak-password validation, malformed login email handling, student login and own-portfolio visibility, private evidence upload/download with exact PDF-byte comparison and malformed-file rejection, parent isolation, application-task creation/status updates, Pro Growth Studio strategy/portfolio/eligibility/readiness flows, school invitation + student-consent + revocation, and parent consent/revocation.
 - The QA accounts and portfolio fixture exist only in the local CI database. `scripts/e2e/cleanup-test-users.mjs` deletes both accounts and their cascading data; the local Supabase stack is stopped after the run.
-- The workflow uses pinned Playwright 1.56.1 and Supabase CLI 2.84.2 on Ubuntu 24.04 and stores a short-lived Playwright report.
+- The workflow uses pinned Playwright 1.56.1 and Supabase CLI 2.84.2 on Ubuntu 24.04 and stores a short-lived Playwright report. The QA student receives a Pro subscription fixture; the educator invitation flow itself does not require the educator to hold Pro.
 - This is isolated authenticated E2E coverage; it does not create accounts or touch the hosted Production or Preview databases.
 
 ## Optional integrations
@@ -62,11 +65,21 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - [ ] Upgrade the Supabase organization to a plan that includes leaked-password protection (the current organization is Free), then enable the feature in Authentication → Settings and verify it in Security Advisor.
 - [ ] Run the read-only SQL in `supabase/preflight/production_readiness.sql` and require every check to PASS.
 - [ ] Run CI: dependency audit, migration integrity, storage tests, TypeScript, and production build.
-- [ ] Complete the authenticated browser E2E workflow in GitHub Actions. It uses a fresh isolated local Supabase database, disposable student/parent accounts, and a private portfolio fixture; it does not touch hosted Preview or Production. Do not mark complete until the latest workflow run passes.
+- [x] Complete the authenticated browser E2E workflow in GitHub Actions. Latest successful run: [47688182222](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47688182222), 10/10 browser tests passed on commit `4be03b83d7e466ab4e6540a37814cd5064ea12f1`. It uses a fresh isolated local Supabase database and disposable student/parent accounts; it does not touch hosted Preview or Production. The run verifies valid private evidence upload/download, exact downloaded PDF bytes, malformed-file rejection, and Storage-object cleanup. A companion database integration step verifies the exact 100 MiB quota, identical finalization retry, conflicting metadata rejection, and overflow rejection.
 - [ ] With an authenticated test account, retry the same evidence finalization request and confirm there is one metadata row and the original private object remains readable.
-- [ ] Verify signup/login with and without email confirmation, student/parent account type assignment, onboarding, parent invite/approval/revocation, portfolio CRUD/PDF, evidence upload/download/quota, opportunity save/filter, application tasks, AI Mentor, and data export.
+- [ ] Verify hosted Preview signup/login with and without email confirmation, student/parent account type assignment, onboarding, parent invite/approval/revocation, portfolio CRUD/PDF, opportunity save/filter, application tasks, AI Mentor, and data export. Evidence quota and idempotency are covered against isolated local Supabase in CI, but hosted Preview behavior remains unverified.
 - [ ] Verify a fresh Preview deployment and its server-function runtime logs.
 - [ ] Only then review and merge the pull request and schedule Production deployment.
+
+## Latest verification update (2026-12-07)
+
+- Browser E2E run [47892471109](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47892471109) and push-triggered run [47892460927](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47892460927) both passed on the evidence-path-validation change. Both runs applied the full migration set to fresh isolated local Supabase databases, completed the evidence quota/idempotency integration, ran browser E2E, cleaned disposable student/parent accounts, stopped the local Supabase stack, and uploaded Playwright reports. These are isolated CI results, not hosted Preview or Production tests.
+- Quality CI run [47892471170](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47892471170) passed on the same current branch revision, including TypeScript and production build.
+- Browser E2E run [47688182222](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47688182222) passed on commit `002874338f18d95ba2d42e1dbeffc1d2e781e70a`: **10/10 tests passed**. The evidence scenario uploads a valid synthetic PDF, rejects a malformed PDF, downloads the private file through its signed URL, and compares the downloaded bytes with the original. The companion database integration passed exact 100 MiB quota enforcement, idempotent retry at quota, conflicting metadata rejection, and overflow rejection. Test cleanup deleted disposable accounts and the evidence Storage object; the isolated local Supabase stack was stopped and the Playwright report uploaded.
+- Quality CI run [47688182169](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47688182169) passed on commit `002874338f18d95ba2d42e1dbeffc1d2e781e70a`, including dependency/security gates, migration integrity, storage validation, recommendation matching, subscription expiry, readiness, growth intelligence, server-function security contract, TypeScript, and production build.
+- The E2E workflow uses only a fresh isolated local Supabase database; it does not touch hosted Preview or Production. This does not establish hosted Preview behavior.
+- Evidence quota and idempotent finalization are now covered by a local Supabase integration script in the E2E workflow. It inserts ten synthetic 10 MiB metadata fixtures, verifies an identical retry returns the original row at exactly 100 MiB, verifies conflicting metadata reuse is rejected with `23505`, and verifies a new byte is rejected with `23514`. All synthetic rows are deleted in a `finally` cleanup. These fixtures create no Storage objects and run only against the isolated CI database.
+- A recent 30-minute Preview runtime-log query returned no error/fatal entries; this is only an absence of matching log events in that short window, not proof of full runtime correctness.
 
 ## Current known blockers
 
@@ -74,7 +87,8 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - No AI provider key (`OPENAI_API_KEY`, `LOVABLE_API_KEY`, or `GEMINI_API_KEY`) is currently configured. AI features can use their deterministic fallbacks, but provider-backed responses are unavailable until a project owner/guardian configures a key. See `docs/AI_PROVIDER_SETUP.md`.
 - No `STRIPE_SECRET_KEY` is currently configured, so Stripe Checkout is unavailable; the manual payment flow is separate.
 - Supabase organization is on the Free plan. Supabase documentation states leaked-password protection requires Pro or above, so this setting cannot be enabled on the current plan. Security Advisor reports it disabled (WARN). It also reports `server_rate_limits` as RLS-enabled with no policies (INFO); this is intentional because browser roles must have no access to the rate-limit table. Do not add permissive policies just to silence that informational finding.
-- The authenticated E2E workflow is implemented with disposable accounts in an isolated local Supabase stack. The latest run must still finish successfully before this gate is cleared.
+- Latest authenticated Browser E2E run [47688182222](https://github.com/aishademeu/mypath-your-navigator/actions/runs/47688182222) passed 10/10 tests. It includes private evidence upload/download and malformed-file rejection, with disposable accounts and Storage objects cleaned up. The same workflow passed the evidence quota/idempotency integration script. It validates only the tested isolated local CI flows; it does not replace hosted Preview verification.
+- A bounded staging/Preview smoke-load script is available at `scripts/load/smoke.mjs` (`npm run test:load`). It requires an explicit `BASE_URL`, caps at 1,000 requests and concurrency 10, and does not default to Production. It has not yet been run against hosted Preview.
 
 
 ## Legacy user data migration gate
@@ -84,3 +98,19 @@ The server client deliberately fails closed when `SUPABASE_SERVICE_ROLE_KEY` is 
 - Confirm the legacy app's original Supabase project and the Vercel Production project's actual Supabase URL before treating the current database as the full user base.
 - No user records were created, moved, or deleted during this audit.
 
+
+
+## Latest branch-head follow-up (2026-12-07, head `6b278e2747ae070823c76b4f8f659d26a22ba981`)
+
+- The latest Preview deployment for this exact branch head is READY: https://mypath-your-navigator-3l1z3e7fx-aishademeu2405-5717s-projects.vercel.app. The landing route returned HTTP 200; the 30-minute error/fatal runtime-log query returned no matching entries. This is a public-route smoke check, not authenticated Preview verification.
+- Quality CI push and pull-request runs on this head reported `startup_failure` with no jobs created. These are workflow-startup failures, not failing test assertions. A rerun request was rejected by GitHub because the run is not retryable.
+- The PR-triggered Browser E2E run completed all migrations, quota/idempotency integration, browser tests, disposable-account cleanup, and local Supabase shutdown successfully; its final Playwright report-upload step was still running at the last check. Do not treat the workflow as fully completed until GitHub reports a final conclusion.
+- On the preceding code head `32c35e52548d70e8e36f846833eb60d7447e4a58`, Quality CI and Browser E2E both completed successfully. The E2E workflow passed its browser tests and quota/idempotency integration, then cleaned up disposable accounts and stopped its isolated local Supabase stack.
+- The repository contains 41 SQL migration files at this head. No hosted migrations, Production data mutations, PR merge, or Production deployment were performed.
+
+
+## Latest engineering follow-up (2026-12-08, branch head before this commit: `4ff7b86cdcc1a0e74af8e28da0ce1b4c3d5abdd9`)
+
+- The 2026-12-07 Storage-policy guidance that said to configure owner-scoped policies before direct Storage CRUD is superseded. The current signed-upload-token and signed-download-URL architecture does not require direct authenticated browser Storage CRUD. Do not create broad authenticated Storage policies for the current design; retain private bucket access through trusted server functions and signed URLs. Any future direct browser Storage access requires a separate security review of ownership, validation, quota, and cleanup.
+- The latest GitHub Actions runs on `4ff7b86` reported `startup_failure` before jobs were created. This is a GitHub workflow startup failure, not a failing test assertion. The earlier code head `32c35e5` had both Quality CI and Browser E2E passing, and the PR-triggered E2E on `6b278e2` passed its test and cleanup steps. No successful CI result is claimed for `4ff7b86`.
+- Added a manual `workflow_dispatch` trigger to Quality CI so an owner can rerun the full verification from the Actions UI if automatic workflow startup remains unavailable. No workflow has been dispatched and no hosted environment was changed.

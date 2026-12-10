@@ -1,0 +1,104 @@
+name: MyPath browser E2E
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Use the PR head branch so push and pull_request events share one concurrency group.
+  group: mypath-e2e-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  browser-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install app dependencies
+        run: npm ci
+      - name: Install pinned Playwright runner
+        run: npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Setup Supabase CLI
+        id: setup-supabase-cli
+        uses: supabase/setup-cli@v3
+        with:
+          version: 2.84.2
+      - name: Start isolated local Supabase stack
+        run: supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Apply all project migrations to local database
+        run: supabase db reset --local
+      - name: Export local Supabase credentials to job environment
+        shell: bash
+        run: |
+          supabase status -o env \
+            --override-name api.url=SUPABASE_URL \
+            --override-name auth.anon_key=SUPABASE_PUBLISHABLE_KEY \
+            --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY \
+            > /tmp/mypath-supabase-e2e.env
+          # Supabase CLI emits shell-quoted values. Source them for parsing, then
+          # write plain KEY=value records: GitHub's GITHUB_ENV parser does not
+          # strip shell quotes and would otherwise pass literal quotes to SDKs.
+          source /tmp/mypath-supabase-e2e.env
+          {
+            printf 'SUPABASE_URL=%s\n' "$SUPABASE_URL"
+            printf 'SUPABASE_PUBLISHABLE_KEY=%s\n' "$SUPABASE_PUBLISHABLE_KEY"
+            printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$SUPABASE_SERVICE_ROLE_KEY"
+            printf 'VITE_SUPABASE_URL=%s\n' "$SUPABASE_URL"
+            printf 'VITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$SUPABASE_PUBLISHABLE_KEY"
+          } >> "$GITHUB_ENV"
+      - name: Generate disposable QA credentials
+        shell: bash
+        run: |
+          student_password="$(openssl rand -hex 24)"
+          parent_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$student_password"
+          echo "::add-mask::$parent_password"
+          printf 'E2E_STUDENT_PASSWORD=%s\n' "$student_password" >> "$GITHUB_ENV"
+          printf 'E2E_PARENT_PASSWORD=%s\n' "$parent_password" >> "$GITHUB_ENV"
+      - name: Create disposable student and parent accounts
+        run: node scripts/e2e/setup-test-users.mjs
+        env:
+          E2E_STUDENT_EMAIL: student.qa@example.com
+          E2E_PARENT_EMAIL: parent.qa@example.com
+      - name: Verify evidence quota and idempotent finalization RPC
+        run: node scripts/e2e/test-evidence-quota.mjs
+        env:
+          E2E_STUDENT_EMAIL: student.qa@example.com
+      - name: Run browser E2E tests
+        run: npx playwright test
+        env:
+          E2E_STUDENT_EMAIL: student.qa@example.com
+          E2E_PARENT_EMAIL: parent.qa@example.com
+      - name: Clean up disposable test accounts
+        if: always()
+        run: node scripts/e2e/cleanup-test-users.mjs
+        env:
+          E2E_STUDENT_EMAIL: student.qa@example.com
+          E2E_PARENT_EMAIL: parent.qa@example.com
+      - name: Stop isolated Supabase stack
+        if: always() && steps.setup-supabase-cli.outcome == 'success'
+        run: supabase stop --no-backup
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mypath-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7

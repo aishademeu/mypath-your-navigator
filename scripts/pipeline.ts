@@ -3,7 +3,7 @@ import * as path from 'path';
 import { ALL_RAW_OPPORTUNITIES } from './data';
 import { OpportunityContract } from './data/types';
 
-const NOW = '2026-11-01';
+
 
 interface ValidationResult {
   valid: OpportunityContract[];
@@ -37,7 +37,8 @@ function normalizeUrl(u: string): string {
   }
 }
 
-export function runPipeline(): ValidationResult {
+export function runPipeline({ now = new Date() }: { now?: Date | string } = {}): ValidationResult {
+  const referenceDate = new Date(now).toISOString().slice(0, 10);
   console.log(`Starting MyPath Opportunity Pipeline with ${ALL_RAW_OPPORTUNITIES.length} raw records...`);
 
   const errors: string[] = [];
@@ -106,16 +107,21 @@ export function runPipeline(): ValidationResult {
       }
     }
 
-    // 6. Status calculation relative to NOW ('2026-11-01')
+    // 6. Status calculation. Annual estimates are not confirmed current-cycle deadlines.
     if (item.status !== 'hidden' && item.status !== 'needs_review') {
       if (item.deadline_type === 'fixed' && item.deadline_date) {
-        if (item.deadline_date < NOW) {
+        if (item.deadline_date < referenceDate) {
           item.status = 'expired';
         } else {
           item.status = 'active';
         }
+      } else if (item.deadline_type === 'unknown') {
+        item.status = 'needs_review';
+      } else if (item.deadline_type === 'annual_estimate') {
+        // Do not publish an annual estimate as an actionable current-cycle deadline.
+        item.status = 'needs_review';
       } else {
-        // rolling or annual_estimate
+        // Rolling opportunities may remain active when the provider confirms intake is open.
         item.status = 'active';
       }
     }
@@ -380,7 +386,11 @@ function generateSupabaseMigration(items: OpportunityContract[]) {
       ? `ARRAY[${o.excluded_countries.map((c) => `'${c}'`).join(',')}]::text[]`
       : `'{}'::text[]`;
     const langJson = JSON.stringify(o.language_requirements).replace(/'/g, "''");
-    const legacyStatus = o.status === 'hidden' ? 'hidden' : (o.status === 'expired' ? 'expired' : 'approved');
+    const legacyStatus = o.status === 'hidden' ? 'hidden'
+      : o.status === 'expired' ? 'expired'
+      : o.status === 'needs_review' ? 'needs_review'
+      : o.status === 'active' ? 'approved'
+      : 'pending_review';
 
     sqlStatements.push(`  -- Opportunity: ${o.slug}`);
     sqlStatements.push(`  INSERT INTO public.opportunities (`);
@@ -428,7 +438,7 @@ function updateFrontendOpportunities(items: OpportunityContract[]) {
   const filePath = path.resolve(process.cwd(), 'src/lib/opportunities.ts');
 
   // Convert contract items into the frontend Opportunity interface
-  const frontendOpps = items.map((o) => {
+  const frontendOpps = items.filter((o) => o.status === 'active').map((o) => {
     // Map category to frontend Category union
     let cat: string = 'Scholarships';
     if (o.category === 'competition') cat = 'Competitions';
@@ -461,7 +471,7 @@ function updateFrontendOpportunities(items: OpportunityContract[]) {
       org: o.organization,
       category: cat,
       description: o.description.en,
-      deadline: o.deadline_date || '2027-12-31',
+      deadline: o.deadline_type === 'fixed' ? (o.deadline_date || '') : '',
       minAge: o.min_age || undefined,
       maxAge: o.max_age || undefined,
       minGrade: o.min_grade || undefined,
@@ -498,7 +508,7 @@ export type Opportunity = {
   org: string;
   category: Category;
   description: string;
-  deadline: string; // ISO YYYY-MM-DD
+  deadline: string; // ISO YYYY-MM-DD; empty when no exact fixed date is published
   minAge?: number;
   maxAge?: number;
   minGrade?: number; // 6-12
@@ -564,4 +574,5 @@ export function opportunityById(id: string) {
 const result = runPipeline();
 console.log('Summary Stats:', result.summaryStats);
 exportArtifacts(result);
+updateFrontendOpportunities(result.valid);
 

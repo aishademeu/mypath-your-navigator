@@ -8,6 +8,31 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pg_trgm";
 
+-- Keep authorization helpers outside PostgREST's exposed public schema.
+-- The helper derives identity from the authenticated request; callers cannot
+-- supply another user's UUID to probe administrator status.
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA private TO authenticated;
+
+CREATE OR REPLACE FUNCTION private.is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog
+AS $function$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE id = (SELECT auth.uid())
+      AND role = 'admin'
+  );
+$function$;
+
+REVOKE ALL ON FUNCTION private.is_admin() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated;
+
 -- -----------------------------------------------------------------------------
 -- 1. PROFILES MIGRATION & EXTENSION
 -- -----------------------------------------------------------------------------
@@ -61,6 +86,16 @@ SET
     END
   )
 WHERE display_name IS NULL OR birth_year IS NULL;
+
+-- Existing profiles receive a conservative consent state. A minor must have
+-- explicit parental consent before any public portfolio fields are published.
+UPDATE public.profiles
+SET parental_consent = 'pending'
+WHERE parental_consent = 'none'
+  AND (
+    (age IS NOT NULL AND age < 16)
+    OR (birth_year IS NOT NULL AND birth_year > 2010)
+  );
 
 -- -----------------------------------------------------------------------------
 -- 2. OPPORTUNITIES TABLE MIGRATION
@@ -159,6 +194,18 @@ SET
     WHEN status = 'pending_review' THEN 'needs_review'
     ELSE status
   END;
+
+-- Ensure stable, unique slugs for the seed migration's ON CONFLICT target.
+WITH duplicate_slugs AS (
+  SELECT id, slug, count(*) OVER (PARTITION BY slug) AS duplicate_count
+  FROM public.opportunities
+  WHERE slug IS NOT NULL
+)
+UPDATE public.opportunities AS opportunity
+SET slug = duplicate_slugs.slug || '-' || substr(opportunity.id::text, 1, 8)
+FROM duplicate_slugs
+WHERE opportunity.id = duplicate_slugs.id
+  AND duplicate_slugs.duplicate_count > 1;
 
 -- -----------------------------------------------------------------------------
 -- 3. PORTFOLIOS & PORTFOLIO_ITEMS (SHARED CONTRACT)
@@ -401,10 +448,15 @@ DECLARE
   props_str text;
 BEGIN
   props_str := lower(NEW.props::text);
-  -- Check for email patterns or common sensitive keys
+  -- Event identifiers must be pseudonymous; never accept an email as an identity.
+  IF NEW.user_id_or_anon ~* '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' THEN
+    RAISE EXCEPTION 'PII is not allowed in event identity fields';
+  END IF;
+
+  -- Check event properties for email patterns or common sensitive keys.
   IF props_str ~* '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' OR
      props_str ~* '"(email|phone|password|secret|token|telegram_chat_id)"\s*:' THEN
-    RAISE EXCEPTION 'PII detected in event properties: %', NEW.props;
+    RAISE EXCEPTION 'PII detected in event properties';
   END IF;
   RETURN NEW;
 END;
@@ -425,7 +477,7 @@ WITH CHECK (true);
 
 CREATE POLICY "events select admin only" ON public.events
 FOR SELECT TO authenticated
-USING (public.is_admin(auth.uid()));
+USING (private.is_admin());
 
 -- REPORTS TABLE
 CREATE TABLE IF NOT EXISTS public.reports (
@@ -443,18 +495,23 @@ ALTER TABLE public.reports ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, INSERT ON public.reports TO authenticated, anon;
 GRANT ALL ON public.reports TO service_role;
 
-CREATE POLICY "reports insert" ON public.reports
-FOR INSERT TO authenticated, anon
-WITH CHECK (true);
+DROP POLICY IF EXISTS "reports insert" ON public.reports;
+CREATE POLICY "reports insert authenticated" ON public.reports
+FOR INSERT TO authenticated
+WITH CHECK (user_id IS NULL OR user_id = (SELECT auth.uid()));
+
+CREATE POLICY "reports insert anonymous" ON public.reports
+FOR INSERT TO anon
+WITH CHECK (user_id IS NULL);
 
 CREATE POLICY "reports read admin or own" ON public.reports
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 CREATE POLICY "reports update admin only" ON public.reports
 FOR UPDATE TO authenticated
-USING (public.is_admin(auth.uid()))
-WITH CHECK (public.is_admin(auth.uid()));
+USING (private.is_admin())
+WITH CHECK (private.is_admin());
 
 -- -----------------------------------------------------------------------------
 -- 10. CONSENT_LOG & AUDIT_LOG TABLES
@@ -474,7 +531,7 @@ GRANT ALL ON public.consent_log TO service_role;
 
 CREATE POLICY "own consent_log select" ON public.consent_log
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 CREATE POLICY "own consent_log insert" ON public.consent_log
 FOR INSERT TO authenticated
@@ -495,8 +552,8 @@ GRANT ALL ON public.audit_log TO service_role;
 
 CREATE POLICY "audit_log admin only" ON public.audit_log
 FOR ALL TO authenticated
-USING (public.is_admin(auth.uid()))
-WITH CHECK (public.is_admin(auth.uid()));
+USING (private.is_admin())
+WITH CHECK (private.is_admin());
 
 -- -----------------------------------------------------------------------------
 -- 11. ROW-LEVEL SECURITY POLICIES FOR NEW CONTRACT TABLES
@@ -506,7 +563,7 @@ WITH CHECK (public.is_admin(auth.uid()));
 DROP POLICY IF EXISTS "own portfolio select" ON public.portfolios;
 CREATE POLICY "own portfolio select" ON public.portfolios
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own portfolio modify" ON public.portfolios;
 CREATE POLICY "own portfolio modify" ON public.portfolios
@@ -518,7 +575,7 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "own evidence select" ON public.evidence;
 CREATE POLICY "own evidence select" ON public.evidence
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own evidence modify" ON public.evidence;
 CREATE POLICY "own evidence modify" ON public.evidence
@@ -530,7 +587,7 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "own applications select" ON public.applications;
 CREATE POLICY "own applications select" ON public.applications
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own applications modify" ON public.applications;
 CREATE POLICY "own applications modify" ON public.applications
@@ -542,7 +599,7 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "own reminders select" ON public.reminders;
 CREATE POLICY "own reminders select" ON public.reminders
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own reminders modify" ON public.reminders;
 CREATE POLICY "own reminders modify" ON public.reminders
@@ -554,7 +611,7 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "own mentor_messages select" ON public.mentor_messages;
 CREATE POLICY "own mentor_messages select" ON public.mentor_messages
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own mentor_messages modify" ON public.mentor_messages;
 CREATE POLICY "own mentor_messages modify" ON public.mentor_messages
@@ -566,7 +623,7 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "own payments select" ON public.payments;
 CREATE POLICY "own payments select" ON public.payments
 FOR SELECT TO authenticated
-USING (auth.uid() = user_id OR public.is_admin(auth.uid()));
+USING (auth.uid() = user_id OR private.is_admin());
 
 DROP POLICY IF EXISTS "own payments insert" ON public.payments;
 CREATE POLICY "own payments insert" ON public.payments
@@ -576,18 +633,18 @@ WITH CHECK (auth.uid() = user_id);
 DROP POLICY IF EXISTS "admin payments update" ON public.payments;
 CREATE POLICY "admin payments update" ON public.payments
 FOR UPDATE TO authenticated
-USING (public.is_admin(auth.uid()))
-WITH CHECK (public.is_admin(auth.uid()));
+USING (private.is_admin())
+WITH CHECK (private.is_admin());
 
 -- -----------------------------------------------------------------------------
 -- 12. SANITIZED PUBLIC PORTFOLIO VIEW (R-A1-03)
 -- -----------------------------------------------------------------------------
 -- NEVER exposes email, phone, birth_year, or telegram_chat_id!
--- Contact information is displayed ONLY IF show_contact = true AND parental_consent != 'pending'.
+-- Contact information is displayed ONLY IF show_contact = true AND parental_consent = 'given'.
 -- Items are included ONLY IF include_in_pdf = true.
 -- Evidence links are included ONLY IF evidence.is_public = true.
 
-CREATE OR REPLACE VIEW public.public_portfolios AS
+CREATE OR REPLACE VIEW public.public_portfolios WITH (security_barrier = true) AS
 SELECT 
   p.public_slug,
   p.export_locale,
@@ -600,7 +657,7 @@ SELECT
   pr.country_code,
   -- Contact fields: strictly gated by show_contact AND parental consent!
   CASE 
-    WHEN p.show_contact = true AND pr.parental_consent != 'pending' THEN pr.email 
+    WHEN p.show_contact = true AND pr.parental_consent = 'given' THEN pr.email 
     ELSE NULL 
   END as contact_email,
   -- Avatar: gated by show_photo
@@ -651,7 +708,9 @@ SELECT
   ) as items
 FROM public.portfolios p
 JOIN public.profiles pr ON p.user_id = pr.id
-WHERE p.is_public = true AND pr.parental_consent != 'pending';
+-- Public portfolios contain student-identifying information, so publishing
+-- any part of a student's profile requires explicit parental consent.
+WHERE p.is_public = true AND pr.parental_consent = 'given';
 
 -- Grant read access to public portfolio view
 GRANT SELECT ON public.public_portfolios TO authenticated, anon;
@@ -666,7 +725,7 @@ ON public.opportunities (status, deadline_date);
 CREATE INDEX IF NOT EXISTS idx_opportunities_directions_gin 
 ON public.opportunities USING GIN (directions);
 
-CREATE INDEX IF NOT EXISTS idx_opportunities_slug 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunities_slug 
 ON public.opportunities (slug);
 
 CREATE INDEX IF NOT EXISTS idx_applications_user_status 

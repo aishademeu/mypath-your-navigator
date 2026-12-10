@@ -1,4 +1,6 @@
 import type { Opportunity } from "./opportunities";
+import { evaluateEligibility } from "./eligibility.js";
+import { matchOpportunityInterests, matchesOpportunityType } from "./opportunity-matching";
 
 export type ProfileContext = {
   age?: number | null;
@@ -15,7 +17,8 @@ export type MatchResult = {
   qualitativeBadge: string; // "Top Fit" | "Good Match" | "Explore"
   eligible: boolean;
   reasons: string[]; // why it matches
-  blockers: string[]; // why it may not fit
+  blockers: string[]; // why it may not fit or what profile detail is missing
+  eligibilityStatus: "eligible" | "ineligible" | "unknown";
 };
 
 const FIELD_KEYWORDS: Record<string, string[]> = {
@@ -42,47 +45,23 @@ const FIELD_KEYWORDS: Record<string, string[]> = {
   "Human rights": ["human rights", "equity"],
 };
 
-function ageOk(opp: Opportunity, age?: number | null): boolean {
-  if (age == null) return true;
-  if (opp.minAge != null && age < opp.minAge) return false;
-  if (opp.maxAge != null && age > opp.maxAge) return false;
-  return true;
-}
-
-function gradeOk(opp: Opportunity, grade?: number | null): boolean {
-  if (grade == null) return true;
-  if (opp.minGrade != null && grade < opp.minGrade) return false;
-  if (opp.maxGrade != null && grade > opp.maxGrade) return false;
-  return true;
-}
-
-function countryOk(opp: Opportunity, country?: string | null): boolean {
-  if (!country) return true;
-  if (!opp.countries || opp.countries === "worldwide") return true;
-  return opp.countries.some((c) => c.toLowerCase() === country.toLowerCase());
-}
-
 export function matchOpportunity(opp: Opportunity, ctx: ProfileContext): MatchResult {
   const reasons: string[] = [];
   const blockers: string[] = [];
 
-  const ageFit = ageOk(opp, ctx.age);
-  const gradeFit = gradeOk(opp, ctx.grade);
-  const countryFit = countryOk(opp, ctx.country);
-  const eligible = ageFit && gradeFit && countryFit;
-
-  if (!ageFit) blockers.push(`Age range ${opp.minAge ?? "?"}–${opp.maxAge ?? "?"}`);
-  if (!gradeFit) blockers.push(`Grade ${opp.minGrade ?? "?"}–${opp.maxGrade ?? "?"}`);
-  if (!countryFit)
-    blockers.push(
-      `Available in ${Array.isArray(opp.countries) ? opp.countries.join(", ") : "select regions"}`,
-    );
+  const eligibility = evaluateEligibility(opp, ctx);
+  const eligible = eligibility.eligible;
+  const eligibilityStatus = eligibility.status;
+  blockers.push(...eligibility.blockers);
 
   // interest overlap
   const interests = ctx.interests ?? [];
-  const interestHits = opp.fields.filter((f) => interests.includes(f));
+  const interestHits = matchOpportunityInterests(opp.fields, opp.tags, interests);
   if (interestHits.length)
     reasons.push(`Aligns with your interest in ${interestHits.slice(0, 2).join(" & ")}`);
+
+  const categoryHit = matchesOpportunityType(opp.category, interests);
+  if (categoryHit) reasons.push("Matches your preferred opportunity type");
 
   // problems overlap via keywords
   const problems = ctx.problems ?? [];
@@ -115,20 +94,21 @@ export function matchOpportunity(opp: Opportunity, ctx: ProfileContext): MatchRe
     qualitativeBadge = "Check Eligibility";
   } else if (interestHits.length > 0 && problemHits > 0) {
     qualitativeBadge = "Top Fit";
-  } else if (interestHits.length > 0 || problemHits > 0) {
+  } else if (interestHits.length > 0 || problemHits > 0 || categoryHit) {
     qualitativeBadge = "Recommended";
   }
 
   // Internal rank score only for sorting
   let score = 50;
   score += interestHits.length * 20;
+  score += categoryHit ? 15 : 0;
   score += Math.min(problemHits, 3) * 10;
   if (!eligible) score -= 40;
 
   if (reasons.length === 0 && eligible)
     reasons.push("A broad, high-signal opportunity worth considering");
 
-  return { score, qualitativeBadge, eligible, reasons, blockers };
+  return { score, qualitativeBadge, eligible, eligibilityStatus, reasons, blockers };
 }
 
 export function rankOpportunities(all: Opportunity[], ctx: ProfileContext) {

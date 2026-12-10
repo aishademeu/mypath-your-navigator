@@ -1,0 +1,73 @@
+name: MyPath quality checks
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mypath-quality-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Dependency security audit
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const a=require('./npm-audit.json'); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(name + ': ' + v.severity + ', direct=' + v.isDirect + ', fix=' + JSON.stringify(v.fixAvailable)); console.log('Totals:', JSON.stringify(a.metadata?.vulnerabilities || {}))"
+      - name: Dependency security gate
+        run: npm audit --audit-level=high
+
+      - name: Database migration integrity
+        run: npm run check:migrations
+
+      - name: Opportunity catalog structural audit
+        run: npm run check:opportunity-catalog
+
+      - name: Opportunity catalog audit tests
+        run: npm run test:opportunity-catalog
+
+      - name: Opportunity quality report tests
+        run: npm run test:opportunity-quality
+
+      - name: Evidence storage validation tests
+        run: npm run test:storage
+
+      - name: Opportunity recommendation matching tests
+        run: npm run test:matching
+
+      - name: Subscription expiry state tests
+        run: npm run test:billing
+
+      - name: Readiness score tests
+        run: npm run test:readiness
+
+      - name: Growth intelligence tests
+        run: npm run test:intelligence
+
+      - name: Server function security contract
+        run: npm run check:server-functions
+
+      - name: TypeScript
+        run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-public-key
