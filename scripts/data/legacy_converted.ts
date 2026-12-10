@@ -44,11 +44,11 @@ export const LEGACY_CONVERTED: OpportunityContract[] = [
     citizenship_note: "Открыто для иностранных граждан, включая Казахстан.",
     language_requirements: ["en", "ru"],
     deadline_type: "fixed",
-    deadline_date: "2026-12-10",
+    deadline_date: "2026-11-01",
     cycle_year: 2027,
     status: "active",
     translation_source: "human",
-    verified_at: "2026-11-01T10:00:00Z",
+    verified_at: "2026-12-10T00:00:00Z",
     verified_by: "MyPath Verification Team",
     verification_note: "Верифицировано по od.globaluni.ru."
   },
