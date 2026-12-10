@@ -135,3 +135,11 @@ test("accepts needs_review as a non-publication review state", () => {
   ]);
   assert.deepEqual(report.errors, []);
 });
+
+
+test("warns when an active opportunity uses an unconfirmed annual deadline estimate", () => {
+  const report = auditOpportunityCatalog([
+    { ...base, deadline_type: "annual_estimate", deadline_date: "2027-04-01" },
+  ], { now: new Date("2026-12-10T00:00:00Z") });
+  assert.ok(report.warnings.some((item) => item.code === "active_annual_deadline_unconfirmed"));
+});
