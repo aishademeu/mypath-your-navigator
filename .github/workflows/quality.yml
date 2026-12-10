@@ -1,9 +1,6 @@
 name: MyPath quality checks
 
 on:
-  push:
-    branches:
-      - mypath-product-rebuild
   pull_request:
     branches:
       - main
