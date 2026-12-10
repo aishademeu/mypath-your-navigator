@@ -9250,8 +9250,8 @@
     "id": "cern-openlab-summer-student-2027",
     "slug": "cern-openlab-summer-student-2027",
     "title": {
-      "ru": "CERN OpenLab — Летняя программа для студентов",
-      "kk": "CERN OpenLab — Студенттерге арналған жазғы бағдарлама",
+      "ru": "CERN OpenLab — Летняя программа для студентов вузов",
+      "kk": "CERN OpenLab — Университет студенттеріне арналған жазғы бағдарлама",
       "en": "CERN OpenLab — Summer Student Programme"
     },
     "organization": "CERN (European Organization for Nuclear Research)",
@@ -9263,61 +9263,61 @@
       "data_science"
     ],
     "description": {
-      "ru": "CERN OpenLab Summer Student Programme — 9-недельная летняя программа для студентов университетов (не для школьников). Студенты работают с исследователями CERN над проектами в области CS, физики данных, электроники. Принимаются студенты из государств-членов CERN и государств-партнёров. Казахстан — ассоциированный партнёр CERN.",
-      "kk": "CERN OpenLab — 9 аптасы жазғы бағдарлама, университет студенттеріне арналған. CERN-дің мүше мемлекеттері мен серіктес мемлекеттер студенттері қабылданады. Қазақстан — CERN-нің байланысты серіктесі.",
-      "en": "CERN OpenLab Summer Student Programme is a 9-week summer program for university students (not secondary school). Students work with CERN researchers on CS, data physics, electronics projects. Kazakhstan is an associated CERN partner."
+      "ru": "Девятинедельная исследовательская программа CERN OpenLab на лето 2027 года для студентов бакалавриата и магистратуры в области компьютерных наук, математики, инженерии или физики. К июню 2027 года необходимо завершить не менее трёх лет очного университетского обучения. Программа не предназначена для учащихся школ.",
+      "kk": "CERN OpenLab-тың 2027 жылғы жазғы тоғыз апталық зерттеу бағдарламасы компьютерлік ғылымдар, математика, инженерия немесе физика салаларындағы бакалавриат және магистратура студенттеріне арналған. 2027 жылғы маусымға дейін университетте кемінде үш жыл күндізгі оқу аяқталуы керек. Бағдарлама мектеп оқушыларына арналмаған.",
+      "en": "The nine-week 2027 CERN openlab Summer Student Programme is for BSc and MSc students in computer science, mathematics, engineering, or physics who will have completed at least three years of full-time university study by June 2027. It is not a secondary-school programme."
     },
     "summary": {
-      "ru": "9-недельная программа CERN для студентов вузов. Казахстан — партнёр CERN, подать можно.",
-      "kk": "9 апталық CERN бағдарламасы жоо студенттері үшін. Қазақстан CERN серіктесі, өтінуге болады.",
-      "en": "9-week CERN program for university students. Kazakhstan is a CERN partner — eligible to apply."
+      "ru": "Программа CERN на 9 недель для студентов вузов; школьники не подходят. Заявки на цикл 2027 года принимаются до 21 января 2027.",
+      "kk": "Университет студенттеріне арналған CERN-нің 9 апталық бағдарламасы; мектеп оқушылары қатыса алмайды. 2027 жылғы өтінім мерзімі — 21 қаңтар.",
+      "en": "A 9-week CERN programme for university students only; secondary-school students are not eligible. The 2027 application deadline is 21 January."
     },
     "requirements_checklist": {
       "ru": [
-        "Студент бакалавриата (не школьник)",
-        "Гражданство страны-партнёра CERN (Казахстан входит)",
-        "Знания в области CS, физики или электроники",
-        "Уровень английского: B2"
+        "Студент бакалавриата или магистратуры по CS, математике, инженерии или физике",
+        "К июню 2027 года завершить не менее 3 лет очного университетского обучения",
+        "Сохранять статус студента на протяжении программы",
+        "Подготовить CV, академическую выписку, подтверждение обучения и академическую рекомендацию"
       ],
       "kk": [
-        "Бакалавриат студенті (мектеп оқушысы емес)",
-        "CERN серіктес елінің азаматтығы (Қазақстан кіреді)",
-        "CS, физика немесе электроника саласындағы білім",
-        "Ағылшын B2"
+        "Компьютерлік ғылымдар, математика, инженерия немесе физика бойынша бакалавриат/магистратура студенті болу",
+        "2027 жылғы маусымға дейін күндізгі университеттік оқудың кемінде 3 жылын аяқтау",
+        "Бағдарлама бойы студент мәртебесін сақтау",
+        "CV, академиялық транскрипт, оқу туралы анықтама және академиялық ұсыным дайындау"
       ],
       "en": [
-        "Bachelor-level university student (not secondary school)",
-        "Citizenship of CERN member or associate state (Kazakhstan included)",
-        "Background in CS, physics, or electronics",
-        "English B2"
+        "Be a BSc or MSc student in computer science, mathematics, engineering, or physics",
+        "Have completed at least 3 years of full-time university study by June 2027",
+        "Remain enrolled as a student throughout the programme",
+        "Prepare a CV, academic transcript, enrolment certificate, and academic reference"
       ]
     },
-    "official_url": "https://openlab.cern/education/cern-openlab-summer-student-programme",
-    "source_url": "https://openlab.cern/education",
+    "official_url": "https://openlab.cern/cern-openlab-summer-student-programme",
+    "source_url": "https://openlab.cern/faqs-summer-student-programme/",
     "cost_type": "stipend",
     "format": "offline",
     "location": "CERN, Geneva, Switzerland",
-    "min_grade": 12,
-    "max_grade": 12,
-    "min_age": 18,
-    "max_age": 25,
+    "min_grade": null,
+    "max_grade": null,
+    "min_age": null,
+    "max_age": null,
     "eligibility_countries": [],
     "excluded_countries": [],
-    "citizenship_rule": "other",
-    "citizenship_note": "Citizens of CERN member or associate states only. Kazakhstan is CERN associate partner.",
+    "citizenship_rule": "open",
+    "citizenship_note": "CERN openlab FAQ states that applicants of all nationalities are welcome; university-level eligibility requirements still apply.",
     "language_requirements": [
       "en_b2"
     ],
-    "deadline_type": "annual_estimate",
-    "deadline_date": "2027-01-31",
+    "deadline_type": "fixed",
+    "deadline_date": "2027-01-21",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "hidden",
     "translation_source": "human",
-    "verified_at": "2026-11-01",
-    "verified_by": "mypath_team",
-    "verification_note": "CERN openlab.cern confirmed. KZ CERN partnership confirmed per cern.ch/international-relations.",
+    "verified_at": "2026-12-10T00:00:00Z",
+    "verified_by": "MyPath Verification Team",
+    "verification_note": "Checked official 2027 programme page and FAQ on 10 Dec 2026. The 2027 call is open with a stated deadline of 21 Jan 2027 23:59 Geneva time. Eligibility requires BSc/MSc enrolment and at least three years of full-time university study by June 2027; all nationalities are welcome. Hidden in MyPath because it is not an opportunity for secondary-school students.",
     "created_at": "2026-11-01T00:00:00Z",
-    "updated_at": "2026-11-01T00:00:00Z"
+    "updated_at": "2026-12-10T00:00:00Z"
   },
   {
     "id": "international-physics-tournament-2027",
