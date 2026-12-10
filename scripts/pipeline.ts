@@ -115,8 +115,10 @@ export function runPipeline({ now = new Date() }: { now?: Date | string } = {}):
         } else {
           item.status = 'active';
         }
+      } else if (item.deadline_type === 'unknown') {
+        item.status = 'needs_review';
       } else {
-        // rolling or annual_estimate
+        // Rolling and annual estimates remain visible without a fabricated exact date.
         item.status = 'active';
       }
     }
@@ -429,7 +431,7 @@ function updateFrontendOpportunities(items: OpportunityContract[]) {
   const filePath = path.resolve(process.cwd(), 'src/lib/opportunities.ts');
 
   // Convert contract items into the frontend Opportunity interface
-  const frontendOpps = items.map((o) => {
+  const frontendOpps = items.filter((o) => o.status === 'active').map((o) => {
     // Map category to frontend Category union
     let cat: string = 'Scholarships';
     if (o.category === 'competition') cat = 'Competitions';
@@ -462,7 +464,7 @@ function updateFrontendOpportunities(items: OpportunityContract[]) {
       org: o.organization,
       category: cat,
       description: o.description.en,
-      deadline: o.deadline_date || '2027-12-31',
+      deadline: o.deadline_type === 'fixed' ? (o.deadline_date || '') : '',
       minAge: o.min_age || undefined,
       maxAge: o.max_age || undefined,
       minGrade: o.min_grade || undefined,
@@ -499,7 +501,7 @@ export type Opportunity = {
   org: string;
   category: Category;
   description: string;
-  deadline: string; // ISO YYYY-MM-DD
+  deadline: string; // ISO YYYY-MM-DD; empty when no exact fixed date is published
   minAge?: number;
   maxAge?: number;
   minGrade?: number; // 6-12
