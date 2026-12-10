@@ -11819,9 +11819,9 @@
     "id": "miteecs-primes-circle-2027",
     "slug": "miteecs-primes-circle-2027",
     "title": {
-      "ru": "MIT PRIMES Circle — Математика и CS для старшеклассников",
-      "kk": "MIT PRIMES Circle — Жоғары сынып оқушыларына математика мен CS",
-      "en": "MIT PRIMES Circle — Math and CS for High Schoolers"
+      "ru": "Menezes Challenge PRIMES Circle — математическая программа для школьников Бостона",
+      "kk": "Menezes Challenge PRIMES Circle — Бостондағы мектеп оқушыларына арналған математика бағдарламасы",
+      "en": "Menezes Challenge PRIMES Circle — Math Enrichment for Boston-Area Students"
     },
     "organization": "Massachusetts Institute of Technology (MIT)",
     "category": "research",
@@ -11832,60 +11832,61 @@
       "mentorship"
     ],
     "description": {
-      "ru": "MIT PRIMES Circle — волонтёрская программа MIT, где студенты MIT преподают математику и информатику старшеклассникам из групп с ограниченным доступом к ресурсам. Программа ведётся онлайн, доступна для учащихся из любой точки мира, включая Казахстан.",
-      "kk": "MIT PRIMES Circle — MIT студенттері ресурсқа шектеулі топтардан жоғары сынып оқушыларына математика мен информатика оқытатын ерікті бағдарлама. Онлайн, Қазақстанды қоса кез келген жерден қолжетімді.",
-      "en": "MIT PRIMES Circle is a volunteer program where MIT students teach math and CS to high schoolers from under-resourced backgrounds. Run online, accessible to students worldwide including Kazakhstan."
+      "ru": "Бесплатная весенняя программа математического углубления при MIT для старшеклассников, живущих на расстоянии поездки до кампуса в Бостоне. Занятия проходят на кампусе MIT; программа не является онлайн-курсом и не предназначена для школьников, живущих за пределами региона Бостона.",
+      "kk": "MIT жанындағы Бостон кампусына қатынай алатын жоғары сынып оқушыларына арналған тегін көктемгі математиканы тереңдету бағдарламасы. Сабақтар MIT кампусында өтеді; бұл онлайн курс емес және Бостон аймағынан тыс тұратын оқушыларға арналмаған.",
+      "en": "A free spring-term mathematics enrichment programme at MIT for high-school students who live within commuting distance of the Boston campus. Meetings are held on campus; this is not an online programme and is not open to students living outside the Boston area."
     },
     "summary": {
-      "ru": "MIT Circle: студенты MIT обучают математике и CS школьников онлайн. Открыто для КЗ.",
-      "kk": "MIT Circle: MIT студенттері мектеп оқушыларына онлайн математика мен CS оқытады. ҚЗ ашық.",
-      "en": "MIT Circle: MIT students teach math and CS to school students online. Open to Kazakhstan."
+      "ru": "Только для школьников, живущих рядом с Бостоном. Дедлайн на весну 2027 — 2 ноября 2026; набор закрыт. Не подходит международным онлайн-участникам.",
+      "kk": "Тек Бостон маңында тұратын мектеп оқушыларына арналған. 2027 көктемгі қабылдау мерзімі — 2026 жылғы 2 қараша; өтінім қабылдау жабық. Халықаралық онлайн қатысушыларға арналмаған.",
+      "en": "For high-school students living near Boston only. The Spring 2027 application deadline was November 2, 2026; applications are closed. Not open to international online participants."
     },
     "requirements_checklist": {
       "ru": [
-        "Возраст 14–18 лет",
-        "Уровень математики: выше среднего",
-        "Уровень английского: B2",
-        "Заявка с описанием интересов"
+        "Учиться в старшей школе",
+        "Жить на расстоянии ежедневной поездки до кампуса MIT в Бостоне",
+        "Предоставить школьную выписку и две рекомендации",
+        "Для цикла Spring 2027 срок подачи завершился 2 ноября 2026 года"
       ],
       "kk": [
-        "14–18 жас",
-        "Математика деңгейі: ортадан жоғары",
-        "Ағылшын B2",
-        "Қызығушылықтарды сипаттайтын өтінім"
+        "Жоғары сыныпта оқу",
+        "Бостондағы MIT кампусына күнделікті қатынай алатын жерде тұру",
+        "Мектеп үлгерімі туралы құжат пен екі ұсыным беру",
+        "2027 жылғы көктемгі кезеңге өтінім беру мерзімі 2026 жылғы 2 қарашада аяқталды"
       ],
       "en": [
-        "Age 14–18",
-        "Above-average math level",
-        "English B2",
-        "Application with description of interests"
+        "Be a high-school student",
+        "Live within commuting distance of MIT's Boston campus",
+        "Provide a school transcript and two recommendations",
+        "The Spring 2027 application deadline passed on November 2, 2026"
       ]
     },
     "official_url": "https://math.mit.edu/research/highschool/primes/circle/",
-    "source_url": "https://math.mit.edu/research/highschool/primes/circle/",
+    "source_url": "https://math.mit.edu/research/highschool/primes/circle/apply-circle.php",
     "cost_type": "free",
     "format": "online",
     "location": "Online (global)",
-    "min_grade": 8,
-    "max_grade": 11,
-    "min_age": 14,
-    "max_age": 18,
+    "min_grade": null,
+    "max_grade": null,
+    "min_age": null,
+    "max_age": null,
     "eligibility_countries": [],
     "excluded_countries": [],
     "citizenship_rule": "open",
     "language_requirements": [
       "en_b2"
     ],
-    "deadline_type": "annual_estimate",
-    "deadline_date": "2026-12-15",
+    "deadline_type": "fixed",
+    "deadline_date": "2026-11-02",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "hidden",
     "translation_source": "human",
-    "verified_at": "2026-11-01",
-    "verified_by": "mypath_team",
-    "verification_note": "math.mit.edu/research/highschool/primes/circle confirmed. Online access confirmed.",
+    "verified_at": "2026-12-10T00:00:00Z",
+    "verified_by": "MyPath Verification Team",
+    "verification_note": "Checked the official MIT PRIMES Circle application page on 10 Dec 2026. Spring 2027 application and recommendation deadline was 2 Nov 2026. The page explicitly describes PRIMES Circle as a local programme for high-school students living within commuting distance of Boston, with meetings on the MIT campus. Removed the incorrect online/global eligibility claim and corrected the deadline; hidden because it is closed and geographically unavailable to international students living in Kazakhstan.",
     "created_at": "2026-11-01T00:00:00Z",
-    "updated_at": "2026-11-01T00:00:00Z"
+    "updated_at": "2026-12-10T00:00:00Z",
+    "citizenship_note": "Eligibility is based on living within commuting distance of MIT's Boston campus, not citizenship; international students living elsewhere are not eligible."
   },
   {
     "id": "cyber-patriot-program-online-2027",
