@@ -46,6 +46,9 @@ jobs:
       - name: Opportunity catalog audit tests
         run: npm run test:opportunity-catalog
 
+      - name: Opportunity quality report tests
+        run: npm run test:opportunity-quality
+
       - name: Evidence storage validation tests
         run: npm run test:storage
 
