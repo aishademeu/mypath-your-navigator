@@ -1463,7 +1463,7 @@
       "cycle_year": 2027,
       "status": "active",
       "translation_source": "human",
-      "verified_at": "2026-11-01T10:00:00Z",
+      "verified_at": "2026-12-10T00:00:00Z",
       "verified_by": "MyPath Verification Team",
       "verification_note": "Checked official Technovation Challenge 2026–27 Submission Guidelines and Program Overview on 10 Dec 2026. Registration deadline is Mar 11, 2027 at 23:59 UTC; project submission deadline is May 5, 2027 at 5 p.m. PDT. Teams have 1–5 members; age divisions are based on age on Aug 1, 2027 (8–12, 13–15, 16–18). Program and competition are free and open globally; under-16 participants need parental approval for identifiable information."
     },
@@ -3044,22 +3044,22 @@
       },
       "requirements_checklist": {
         "ru": [
-          "Проверить соответствие требованиям YYGS по возрасту и классу на официальной странице Admissions",
-          "Подать заявку Regular Decision до 6 января 2027 года, 23:59 ET",
-          "Заявочный сбор $100; при подтверждённой нуждаемости запросить fee waiver через школьного представителя",
-          "Для финансовой помощи заполнить раздел aid и предоставить запрошенные документы; покрытие зависит от решения комиссии"
+          "Возраст 16–18 лет на 18 июля 2027 года",
+          "Ученик 10 или 11 класса (или международный эквивалент), выпуск в 2028 или 2029 году для Северного полушария",
+          "Свободный английский для интенсивной академической программы; участие в YYGS впервые",
+          "Regular Decision до 6 января 2027 года, 23:59 ET; финансовая помощь доступна заявителям из всех стран и зависит от подтверждённой нуждаемости"
         ],
         "kk": [
-          "YYGS Admissions ресми бетінен жас және сынып талаптарына сәйкестікті тексеру",
-          "Regular Decision өтінімін 2027 жылғы 6 қаңтар, 23:59 ET дейін жіберу",
-          "Өтінім ақысы $100; расталған мұқтаждық болса, мектеп өкілі арқылы fee waiver сұрау",
-          "Қаржылай көмек үшін aid бөлімін толтырып, сұралған құжаттарды тапсыру; көмек көлемін комиссия шешеді"
+          "2027 жылғы 18 шілдеде 16–18 жаста болу",
+          "10 немесе 11-сынып оқушысы (немесе халықаралық баламасы), Солтүстік жартышарда 2028 немесе 2029 жылы бітіру",
+          "Қарқынды академиялық бағдарламаға жеткілікті ағылшын тілі; YYGS-ке алғаш рет қатысу",
+          "Regular Decision мерзімі — 2027 жылғы 6 қаңтар, 23:59 ET; қаржылай көмек барлық елдерден келген талапкерлерге қолжетімді және расталған мұқтаждыққа байланысты"
         ],
         "en": [
-          "Confirm YYGS age and grade eligibility on the official Admissions page",
-          "Submit the Regular Decision application by January 6, 2027 at 11:59 p.m. ET",
-          "Application fee is $100; eligible students with demonstrated need may request a fee waiver through a school official",
-          "Complete the financial-aid section and submit requested documentation; aid amount is determined by YYGS"
+          "Be 16–18 years old by July 18, 2027",
+          "Be a current high-school sophomore or junior (or international equivalent), graduating in 2028 or 2029 in the Northern Hemisphere",
+          "Have sufficient English fluency for a rigorous academic curriculum and be a first-time YYGS participant",
+          "Regular Decision deadline: January 6, 2027 at 11:59 p.m. ET; need-based aid is open to applicants from all countries and depends on demonstrated need"
         ]
       },
       "official_url": "https://globalscholars.yale.edu",
@@ -3076,7 +3076,7 @@
       "eligibility_countries": [],
       "excluded_countries": [],
       "citizenship_rule": "open",
-      "citizenship_note": "Открыто для школьников из всех стран мира, включая Казахстан.",
+      "citizenship_note": "YYGS принимает заявки из всех стран; финансовая помощь также доступна заявителям из всех стран, но зависит от оценки нуждаемости.",
       "language_requirements": [
         "en"
       ],
@@ -3085,9 +3085,9 @@
       "cycle_year": 2027,
       "status": "active",
       "translation_source": "human",
-      "verified_at": "2026-11-01T10:00:00Z",
+      "verified_at": "2026-12-10T00:00:00Z",
       "verified_by": "MyPath Verification Team",
-      "verification_note": "Checked official YYGS Application Dates & Deadlines page on 10 Dec 2026. Regular Decision deadline is Jan 6, 2027 at 11:59 p.m. ET; fee is $100 and a fee waiver may reduce it to $0 for eligible applicants with demonstrated need. YYGS says partial or full tuition aid (up to 100%) is available to qualified applicants with significant need. Aid is not guaranteed; no claim of travel coverage. Verify age/grade eligibility on the admissions page before applying."
+      "verification_note": "Checked official YYGS Eligibility and Application Dates & Deadlines pages on 10 Dec 2026. Applicants must be 16–18 by July 18, 2027, be current high-school sophomores or juniors (or international equivalent), meet English fluency requirements, and be first-time YYGS participants. Applications and need-based financial aid are open to all countries. Regular Decision deadline: Jan 6, 2027 at 11:59 p.m. ET; application fee $100, with fee waiver possible for eligible students with demonstrated need. Need-based aid may cover partial or up to 100% of tuition; not guaranteed and travel coverage is not promised."
     },
   {
       "id": "pioneer-academics-research-2027",
@@ -3158,7 +3158,7 @@
       "cycle_year": 2027,
       "status": "needs_review",
       "translation_source": "human",
-      "verified_at": "2026-11-01T10:00:00Z",
+      "verified_at": "2026-12-10T00:00:00Z",
       "verified_by": "MyPath Verification Team",
       "verification_note": "Checked official Pioneer Research Institute and Admissions pages on 10 Dec 2026. The page header advertises a 2027 Spring-through-Summer deadline of Dec 13, 2026, but a section labels it the 2026 term; marked needs_review due to this internal year inconsistency. The same page lists tuition at $7,465 and possible lab-materials fee up to 2%; need-based scholarships are limited and conditional on reliable assessment of family need, not guaranteed. Confirm exact grade/age and Kazakhstan aid eligibility with Admissions."
     },
@@ -3511,7 +3511,7 @@
       "cycle_year": 2027,
       "status": "needs_review",
       "translation_source": "human",
-      "verified_at": "2026-11-01T10:00:00Z",
+      "verified_at": "2026-12-10T00:00:00Z",
       "verified_by": "MyPath Verification Team",
       "verification_note": "Checked CEE official Apply to RSI page and FAQ on 10 Dec 2026. RSI 2027 deadline is Dec 11, 2026 at 11:59 p.m. ET; applicants apply in grade 11 with one year remaining, and must be 16 by July 1, 2027. International applicants must contact CEE to confirm whether their country participates and follow that country's selection process. Tuition, housing and meals are covered for admitted participants. Marked needs_review because Kazakhstan participation is not confirmed."
     },
