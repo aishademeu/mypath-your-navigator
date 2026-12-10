@@ -433,11 +433,11 @@
     "deadline_type": "fixed",
     "deadline_date": "2026-11-20",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "expired",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Официальный календарь РНПЦ «Дарын» подтверждает проведение районного этапа 14–15 декабря 2026 года, но не указывает срок приёма заявок. Дата 20.11.2026 в этой записи не подтверждена календарём и требует отдельной проверки у организатора. Не считать регистрацию закрытой только на основании даты этапа."
+    "verification_note": "FAQ официальной платформы smart.daryn.kz сообщает, что регистрация на олимпиады в настоящее время закрыта; календарь РНПЦ «Дарын» подтверждает последующие этапы в декабре. Дата 20.11.2026 в записи отдельно не подтверждена и требует проверки; статус закрытого набора подтверждён FAQ."
   },
   {
     "id": "daryn-scientific-projects-competition-2027",
@@ -2766,13 +2766,13 @@
       "en"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-12-01",
+    "deadline_date": "2026-09-04",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "expired",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по civicsunplugged.org."
+    "verification_note": "Официальная страница CU Society указывает срок подачи заявок 4 сентября; публикация NCDD от 19.08.2026 подтверждает, что это набор 2026–2027 Civic Innovators Fellowship. По состоянию на 10.12.2026 набор закрыт."
   },
   {
     "id": "world-science-scholars-2027",
@@ -3322,13 +3322,13 @@
       "en"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-11-22",
+    "deadline_date": "2026-12-27",
     "cycle_year": 2027,
     "status": "active",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по lumiere-education.com."
+    "verification_note": "Проверено по официальной главной странице Lumiere Education 10.12.2026: для Winter Cohort указан текущий admission deadline 27 декабря. Дедлайн 22 ноября из прежней записи устарел; заменён на дату с официальной страницы."
   },
   {
     "id": "mit-beaver-works-summer-2027",
