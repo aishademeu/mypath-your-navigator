@@ -36,7 +36,7 @@ export function auditOpportunityCatalog(
 
     for (const field of ["official_url", "source_url"]) {
       let valid = false;
-      if (typeof item[field] === "string" && !/\\s/.test(item[field])) {
+      if (typeof item[field] === "string" && item[field].trim() === item[field] && ![...item[field]].some((char) => char.charCodeAt(0) <= 32)) {
         try {
           const parsed = new URL(item[field]);
           valid = ["http:", "https:"].includes(parsed.protocol) && Boolean(parsed.hostname);
