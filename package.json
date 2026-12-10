@@ -20,7 +20,8 @@
     "test:readiness": "node --test src/lib/readiness.test.js",
     "test:intelligence": "node --test src/lib/intelligence-core.test.js",
     "test:load": "node scripts/load/smoke.mjs",
-    "report:opportunity-quality": "node scripts/report-opportunity-quality.mjs"
+    "report:opportunity-quality": "node scripts/report-opportunity-quality.mjs",
+    "test:opportunity-quality": "node --test scripts/report-opportunity-quality.test.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.16",
