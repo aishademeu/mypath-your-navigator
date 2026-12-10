@@ -103,3 +103,14 @@ test("reports malformed records without crashing while sorting issue identifiers
   assert.ok(report.issues.length > 0);
   assert.ok(report.issues.every((issue) => issue.priority));
 });
+
+
+test("prioritizes active annual estimates as high-risk review issues", () => {
+  const report = buildOpportunityQualityReport([
+    { ...base, deadline_type: "annual_estimate", deadline_date: "2027-04-01" },
+  ], { now: new Date("2026-12-10T00:00:00Z") });
+
+  assert.ok(report.issues.some((issue) =>
+    issue.code === "active_annual_deadline_unconfirmed" && issue.priority === "high"
+  ));
+});
