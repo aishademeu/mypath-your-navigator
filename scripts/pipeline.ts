@@ -107,7 +107,7 @@ export function runPipeline({ now = new Date() }: { now?: Date | string } = {}):
       }
     }
 
-    // 6. Status calculation relative to NOW ('2026-11-01')
+    // 6. Status calculation. Annual estimates are not confirmed current-cycle deadlines.
     if (item.status !== 'hidden' && item.status !== 'needs_review') {
       if (item.deadline_type === 'fixed' && item.deadline_date) {
         if (item.deadline_date < referenceDate) {
@@ -117,8 +117,11 @@ export function runPipeline({ now = new Date() }: { now?: Date | string } = {}):
         }
       } else if (item.deadline_type === 'unknown') {
         item.status = 'needs_review';
+      } else if (item.deadline_type === 'annual_estimate') {
+        // Do not publish an annual estimate as an actionable current-cycle deadline.
+        item.status = 'needs_review';
       } else {
-        // Rolling and annual estimates remain visible without a fabricated exact date.
+        // Rolling opportunities may remain active when the provider confirms intake is open.
         item.status = 'active';
       }
     }
@@ -383,7 +386,11 @@ function generateSupabaseMigration(items: OpportunityContract[]) {
       ? `ARRAY[${o.excluded_countries.map((c) => `'${c}'`).join(',')}]::text[]`
       : `'{}'::text[]`;
     const langJson = JSON.stringify(o.language_requirements).replace(/'/g, "''");
-    const legacyStatus = o.status === 'hidden' ? 'hidden' : (o.status === 'expired' ? 'expired' : 'approved');
+    const legacyStatus = o.status === 'hidden' ? 'hidden'
+      : o.status === 'expired' ? 'expired'
+      : o.status === 'needs_review' ? 'needs_review'
+      : o.status === 'active' ? 'approved'
+      : 'pending_review';
 
     sqlStatements.push(`  -- Opportunity: ${o.slug}`);
     sqlStatements.push(`  INSERT INTO public.opportunities (`);
