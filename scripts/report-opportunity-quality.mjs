@@ -34,7 +34,7 @@ export function buildOpportunityQualityReport(records, options = {}) {
     if (
       item.status === "active" &&
       item.citizenship_rule === "open" &&
-      Array.isArray(item.eligibility_countries") &&
+      Array.isArray(item.eligibility_countries) &&
       item.eligibility_countries.length === 0 &&
       Array.isArray(item.excluded_countries) &&
       item.excluded_countries.length === 0
