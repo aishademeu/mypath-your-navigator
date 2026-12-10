@@ -482,8 +482,8 @@
         "Project passport submission and defense"
       ]
     },
-    "official_url": "https://daryn.kz",
-    "source_url": "https://daryn.kz",
+    "official_url": "https://daryn.kz/ru/",
+    "source_url": "https://daryn.kz/ru/",
     "cost_type": "free",
     "cost_amount": null,
     "cost_currency": null,
@@ -503,14 +503,14 @@
       "kk",
       "ru"
     ],
-    "deadline_type": "fixed",
-    "deadline_date": "2026-11-25",
+    "deadline_type": "annual_estimate",
+    "deadline_date": null,
     "cycle_year": 2027,
     "status": "active",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Официальный календарь РНПЦ «Дарын» подтверждает проведение второго тура областного этапа 18–19 декабря 2026 года, но не указывает срок приёма заявок. Дата 25.11.2026 в этой записи не подтверждена календарём и требует отдельной проверки у организатора. Не считать регистрацию закрытой только на основании даты этапа."
+    "verification_note": "Проверено по официальному календарю РНПЦ «Дарын» 10.12.2026: 18–19 декабря 2026 года запланирован второй тур (тестирование) областного этапа конкурса научных проектов для учащихся 8–11(12) классов. Календарь не подтверждает дату окончания приема заявок; ранее указанная дата 25.11.2026 удалена как неподтвержденная. Уточнять порядок участия и сроки у регионального организатора."
   },
   {
     "id": "astana-hub-teen-preincubator-2027",
@@ -1039,14 +1039,14 @@
       "stem"
     ],
     "description": {
-      "ru": "Престижная математическая олимпиада для учащихся 7–8 классов, эквивалентная по сложности и формату заключительному этапу всероссийской и республиканской олимпиад для старших классов. Служит главным трамплином в олимпийский резерв национальной сборной Казахстана.",
-      "kk": "7–8 сынып оқушыларына арналған жоғары деңгейлі математикалық олимпиада. Қазақстанның олимпиадалық ұлттық құрамасының резервіне өтудің негізгі бастамасы болып табылады.",
-      "en": "Premier mathematics competition designed specifically for advanced 7th and 8th graders, mirroring the rigor of national senior olympiads and serving as the feeder to Kazakhstan's international IMO pipeline."
+      "ru": "Математическая олимпиада для школьников, прежде всего учащихся 8-х классов; к участию также допускаются более младшие школьники не младше 6-го класса. В сезоне 2026–2027 дистанционный этап состоял из двух туров; участники, успешно прошедшие отбор, переходят на очный региональный этап.",
+      "kk": "Математика олимпиадасы негізінен 8-сынып оқушыларына арналған; 6-сыныптан төмен емес кіші сынып оқушылары да қатыса алады. 2026–2027 маусымында қашықтан іріктеу екі турдан тұрды, іріктеуден өткен қатысушылар аймақтық кезеңге өтеді.",
+      "en": "A mathematics olympiad primarily intended for Grade 8 students, with younger students eligible from Grade 6. In the 2026–2027 cycle, the remote qualifying stage had two rounds; qualifying participants advance to the in-person regional stage."
     },
     "summary": {
-      "ru": "Сложнейшая олимпиада по математике для 7–8 классов, путь в сборную Казахстана на мировую IMO.",
-      "kk": "7–8 сыныптарға арналған беделді математикалық олимпиада, ұлттық құрамаға жолдама.",
-      "en": "Prestigious mathematics competition for grades 7–8 feeding into Kazakhstan's national olympiad team."
+      "ru": "Математическая олимпиада для 7–8 классов и более младших участников; дистанционные туры сезона 2026–2027 завершились 6 декабря 2026 года.",
+      "kk": "7–8 сыныптарға және одан кіші қатысушыларға арналған математика олимпиадасы. 2026–2027 маусымының қашықтан турлары 2026 жылғы 6 желтоқсанда аяқталды.",
+      "en": "Mathematics olympiad for Grades 7–8 and eligible younger students. The 2026–2027 remote rounds ended on December 6, 2026."
     },
     "requirements_checklist": {
       "ru": [
@@ -1065,8 +1065,8 @@
         "Registration via Daryn"
       ]
     },
-    "official_url": "https://daryn.kz/euler",
-    "source_url": "https://smart.daryn.kz",
+    "official_url": "https://www.matol.kz/announce/279",
+    "source_url": "https://www.matol.kz/announce/279",
     "cost_type": "free",
     "cost_amount": null,
     "cost_currency": null,
@@ -1087,13 +1087,13 @@
       "kk"
     ],
     "deadline_type": "fixed",
-    "deadline_date": "2026-11-30",
+    "deadline_date": "2026-12-06",
     "cycle_year": 2027,
-    "status": "active",
+    "status": "expired",
     "translation_source": "human",
-    "verified_at": "2026-11-01T10:00:00Z",
+    "verified_at": "2026-12-10T00:00:00Z",
     "verified_by": "MyPath Verification Team",
-    "verification_note": "Верифицировано по регламенту олимпиады Эйлера."
+    "verification_note": "Проверено по объявлению ЦОП «Аль-Фараби» на matol.kz от 01.11.2026: дистанционные туры олимпиады прошли 08.11.2026 и 06.12.2026. Региональный этап запланирован на конец января 2027 года для участников, прошедших дистанционный этап. Новая регистрация на дистанционные туры текущего цикла закрыта; следующий цикл не подтвержден."
   },
   {
     "id": "silkway-math-olympiad-2027",
